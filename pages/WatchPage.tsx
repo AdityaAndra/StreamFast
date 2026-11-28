@@ -180,9 +180,9 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   }, [mediaType, season, episode, episodes, seasons]);
 
   /* ---------- player src (resume where you left off) ---------- */
-  // Multi-source fallback: CineLite first (its own backend, instant start, real 4K), then six
-  // third-party embeds in order. We switch to the next one if the current provider hasn't proved
-  // it's actually playing (a real ready/progress signal) within PROVIDER_TIMEOUT_MS.
+  // Multi-source fallback: VidFast first (Direct, our own full custom chrome), then six third-party
+  // Embed providers in order. We switch to the next one if the current provider hasn't proved it's
+  // actually alive (a real ready/progress signal) within PROVIDER_TIMEOUT_MS.
   const [providerIndex, setProviderIndex] = useState(0);
   const providerIndexRef = useRef(providerIndex);
   providerIndexRef.current = providerIndex;
@@ -401,14 +401,16 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   // same as the reset effect above, so the clock always measures the CURRENT provider's load time.
   useEffect(() => {
     // A manual "Servers & Mode" pick means the viewer chose this provider on purpose: never
-    // second-guess it by auto-advancing to the next one in the cascade.
-    if (notOut || manualProviderId) return;
+    // second-guess it by auto-advancing to the next one in the cascade. Likewise, never swap the
+    // provider out from under someone who has the menu open to read it — that's confusing even if
+    // they haven't picked yet. Closing the menu without picking resumes with a fresh timeout.
+    if (notOut || manualProviderId || modeMenu) return;
     const t = window.setTimeout(() => {
       if (readyRef.current) return; // this provider came up in time
       setProviderIndex((i) => (i + 1 < PROVIDERS.length ? i + 1 : i));
     }, PROVIDER_TIMEOUT_MS);
     return () => window.clearTimeout(t);
-  }, [src, notOut, manualProviderId]);
+  }, [src, notOut, manualProviderId, modeMenu]);
 
 
   /* ---------- progress saving (Continue Watching) ---------- */
@@ -1019,6 +1021,16 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
           // The player page reloading itself again and again (the old autoplay problem): turn autoplay off.
           loadCount.current += 1;
           if (autoplay && !readyRef.current && loadCount.current >= AUTOPLAY_MAX_LOADS) turnOffAutoplay();
+          // Vidora has no documented postMessage API at all (parseMessage always returns null), so
+          // it can never prove itself "ready" through a message — without this it would always get
+          // skipped by the fallback cascade after PROVIDER_TIMEOUT_MS, and the stuck-hint would show
+          // forever even while it's actually playing fine. The iframe's own load event is the one
+          // real signal we do have for it, so treat that as ready. Continue Watching still can't be
+          // saved for it either way — there's genuinely no progress data to read.
+          if (provider.id === 'vidora' && !readyRef.current) {
+            readyRef.current = true;
+            setReady(true);
+          }
         }}
         src={src}
         aria-label={title ? `${title} player` : 'Player'}
@@ -1067,11 +1079,16 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       )}
 
       {/* back arrow, in VidFast's own server-button spot and style; shows and hides with the controls */}
+      {/* Embed providers are cross-origin iframes: our page can never see mouse moves over them
+          (the same limitation the old VidFast mouse-sync-cover hack existed to work around), so a
+          fade-on-idle back arrow could only ever come back via an actual click into the iframe —
+          not by hovering near it, which looks broken. Keep it simply always visible in Embed,
+          matching the floating "Servers & Mode" button next to it; Direct keeps its normal fade. */}
       <button
         type="button"
         onClick={back}
         onMouseDown={keepPlayerFocus}
-        className={`sf-back ${!started || panel || serverMenu || chrome || paused ? '' : 'is-hidden'}`}
+        className={`sf-back ${!isDirect || !started || panel || serverMenu || chrome || paused ? '' : 'is-hidden'}`}
         aria-label="Back to browse"
       >
         <VfBack />
@@ -1086,7 +1103,11 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       {!isDirect && (
         <div className="sf-mode-float">
           {renderModeMenu()}
-          {!started && stuck && (
+          {/* "ready" (the provider proved it's alive at all — loaded its UI, sent a first status
+              message) is the right signal here, not "started" (actual playback). A provider the
+              viewer hasn't pressed Play on yet is loaded and fine, not broken — don't tell them
+              otherwise just because the video hasn't started moving. */}
+          {!ready && stuck && (
             <button type="button" className="sf-mode-stuck-hint" onClick={() => setModeMenu(true)}>
               Not loading? Try another source
             </button>
