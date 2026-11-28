@@ -301,13 +301,6 @@ html { scrollbar-gutter: stable; overscroll-behavior-y: none; }
 html.sf-scroll-locked { overflow: hidden; }
 /* While scrolling, rows ignore the pointer: no hover zoom, arrows or previews flickering on as cards pass under it. */
 html.sf-scrolling .nf-row, html.sf-scrolling main a { pointer-events: none; }
-/* The title window scrolls inside its own box, rendered via a portal outside <main> (see
-   TitlePage.tsx's markScrollActivity call, which is what makes html.sf-scrolling apply here at
-   all) — so it needs its own line rather than being reachable by "main a" above. A whole
-   descendant, not just its anchors/buttons, because a card's hover color (e.g. "More Like This")
-   is set on the card's own wrapper div, which still shows :hover from the pointer landing on it
-   once its covering link alone is pointer-events:none — the entire subtree needs it to really stop. */
-html.sf-scrolling .nf-title-modal * { pointer-events: none; }
 /* Scroll areas inside dialogs and menus don't hand the scroll on to the page behind them. */
 [data-lenis-prevent], [role="dialog"], [role="menu"] { overscroll-behavior: contain; }
 /* The title window's own "dialog" role sits on its INNER card (.nf-title-modal, for correct a11y
@@ -521,6 +514,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   background: #181818; color: #fff; box-shadow: rgba(0,0,0,0.75) 0 3px 10px;
   opacity: 0; transform: translate3d(0, 28px, 0) scale(0.96); transform-origin: 50% 0;
   transition: opacity 0.22s ease, transform 0.45s var(--nf-out);
+  /* This box is ~the whole height of the title window, clipped to rounded corners (just the top/
+     bottom edges, for the hero image) while the window scrolls underneath the fixed overlay above.
+     Rounding + clipping a box this large, while it moves, is a classic case where the browser can't
+     treat it as a cheap GPU layer slide and instead re-rasterizes it in software on every single
+     scroll frame — the real cause of the residual choppiness, independent of the hover-pause fix.
+     will-change promotes it to its own composited layer once, so scrolling only has to move that
+     already-rendered layer instead of repainting it per frame. */
+  will-change: transform;
 }
 /* Opened from a card: grows out of that card (transform-origin is set to the card's position). */
 .nf-title-modal.is-from-card { transform: scale(0.82); }
