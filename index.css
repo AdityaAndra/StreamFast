@@ -303,6 +303,15 @@ html.sf-scroll-locked { overflow: hidden; }
 html.sf-scrolling .nf-row, html.sf-scrolling main a { pointer-events: none; }
 /* Scroll areas inside dialogs and menus don't hand the scroll on to the page behind them. */
 [data-lenis-prevent], [role="dialog"], [role="menu"] { overscroll-behavior: contain; }
+/* The title window's own "dialog" role sits on its INNER card (.nf-title-modal, for correct a11y
+   semantics), not on the scrollable element itself (.nf-title-overlay, the actual overflow-y:auto
+   box, already covered above via [data-lenis-prevent]). The inner card has overflow:hidden purely
+   to clip the hero image's corners — it never scrolls on its own — so the broad [role="dialog"]
+   match above was unintentionally turning it into its own scroll boundary too: wheel/trackpad input
+   starting over its content (anywhere but the backdrop margins outside it) got contained right
+   there and never reached the real scrollable overlay, so scrolling only worked from the margins.
+   Undo that one unintended catch; the real container above still gets contain correctly. */
+.nf-title-modal { overscroll-behavior: auto; }
 
 /* ============ Row "View all" (Netflix "Explore All") ============ */
 .nf-row-link { display: inline-flex; align-items: baseline; gap: 0.6em; color: inherit; }
