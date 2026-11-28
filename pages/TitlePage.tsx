@@ -10,6 +10,7 @@ import { CardLogo } from '../components/ResultCard';
 import ErrorState from '../components/ErrorState';
 import Overlay from '../components/Overlay';
 import { prefetchLogos } from '../utils/artwork';
+import { markScrollActivity } from '../utils/smoothScroll';
 import { Link, navigate, readEntryState, saveEntryState, useCloseOnBack } from '../utils/router';
 import { personPath } from '../utils/person';
 import { takeTitleOrigin } from '../utils/motion';
@@ -797,6 +798,12 @@ const TitlePage: React.FC<TitlePageProps> = ({ mediaType, id, autoPlay, onClose 
   }, []);
   const saveRaf = useRef(0);
   const onScroll = useCallback(() => {
+    // This box scrolls on its own (overflow-y:auto); that scroll event never bubbles to window, so
+    // the usual page-scroll listener (utils/smoothScroll.ts) never sees it happening. Mark it here
+    // directly — otherwise isScrolling() stays permanently false for this whole gesture, and the
+    // hover-pause this window needs just as much as the main page's rows never kicks in (see the
+    // html.sf-scrolling rule in index.css, now also scoped to .nf-title-modal).
+    markScrollActivity();
     if (saveRaf.current || restoring.current) return;
     saveRaf.current = requestAnimationFrame(() => {
       saveRaf.current = 0;
