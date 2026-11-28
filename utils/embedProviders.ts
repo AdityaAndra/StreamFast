@@ -21,28 +21,17 @@
 
 export const PROVIDER_TIMEOUT_MS = 10000;
 
-/** One selectable option in a track/quality list a provider pushes to us (label is theirs). */
-export interface TrackOption {
-  value: string;
-  label: string;
-}
-
+// What one provider's embed can tell us via postMessage. Trimmed to exactly what WatchPage reads:
+// playback state for the pause screen / stuck-hint, progress for Continue Watching, and a readiness
+// signal for the fallback cascade. (Earlier revisions carried volume/subtitle/audio/quality fields
+// and a `commands` channel for a since-removed custom control bar — removed here since nothing
+// reads them anymore; add them back only alongside the UI that would actually use them.)
 export type ProviderMessage = {
   playing?: boolean;
   ended?: boolean;
   currentTime?: number;
   duration?: number;
   ready?: boolean;
-  // Pushed by the few providers whose embed actually reports these; we only ever use them to
-  // save Continue Watching progress in the background — Embed providers get no volume/subtitle/
-  // audio UI of ours, but we still listen quietly so resuming a title later works either way.
-  volume?: number;
-  muted?: boolean;
-  subtitle?: string;
-  subtitles?: TrackOption[];
-  audio?: string;
-  audios?: TrackOption[];
-  quality?: string;
   /** A command we sent was refused (e.g. sent before the stream was ready). Not fatal; surfaced for logging. */
   commandError?: { command: string; field?: string; reason: string };
 };
@@ -51,17 +40,14 @@ export interface EmbedProvider {
   id: string;
   name: string;
   origins: string[];
+  // Required by every provider, including VidFast — but WatchPage builds VidFast's URL itself
+  // (it needs VidFast-only options like its internal server list, which ProviderUrlOpts has no
+  // room for) and never calls VidFast.movieUrl/tvUrl. They stay here only to satisfy this shared
+  // interface; if you're looking for where VidFast's embed URL is actually built, see WatchPage's
+  // `src` useMemo instead.
   movieUrl: (tmdbId: number, opts: ProviderUrlOpts) => string;
   tvUrl: (tmdbId: number, season: number, episode: number, opts: ProviderUrlOpts) => string;
   parseMessage: (data: any) => ProviderMessage | null;
-  allowSandbox: boolean;
-  /** Messages our page can POST to the embed. Only VidFast (Direct) ever actually sends these —
-   *  Embed providers get no custom buttons to drive them, so these commands never fire for them. */
-  commands?: {
-    getState?: () => any;
-    playPause?: (action: 'play' | 'pause' | 'toggle') => any;
-    setState?: (patch: { volume?: number; muted?: boolean; subtitle?: string; audio?: string; quality?: string }) => any;
-  };
 }
 
 export interface ProviderUrlOpts {
@@ -96,7 +82,6 @@ const VidFast: EmbedProvider = {
     if (d.type === 'MEDIA_DATA') return { ready: true };
     return null;
   },
-  allowSandbox: true,
 };
 
 // Everything below is Embed: plain iframes, their own native player end to end. No hide=, no
@@ -117,7 +102,6 @@ const CineLite: EmbedProvider = {
     if (d.type === 'CINELITE_PLAYER_STATE') return { ready: true, playing: !!d.payload?.playing };
     return null;
   },
-  allowSandbox: true,
 };
 
 const Cinezo: EmbedProvider = {
@@ -135,7 +119,6 @@ const Cinezo: EmbedProvider = {
     if (d.type === 'MEDIA_DATA') return { ready: true };
     return null;
   },
-  allowSandbox: true,
 };
 
 const Vidora: EmbedProvider = {
@@ -145,7 +128,6 @@ const Vidora: EmbedProvider = {
   movieUrl: (id, o) => `https://vidora.ac/movie/${id}?${qs({ autoplay: o.autoplay, t: o.startAt, primaryColor: o.theme })}`,
   tvUrl: (id, s, e, o) => `https://vidora.ac/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, t: o.startAt, primaryColor: o.theme })}`,
   parseMessage: () => null,
-  allowSandbox: true,
 };
 
 // VidRift's own message is `vidrift:state` (resent whenever anything in it changes) and
@@ -171,7 +153,6 @@ const VidRift: EmbedProvider = {
     if (d.type === 'vidrift:command-error') return { commandError: { command: d.command, field: d.field, reason: d.reason } };
     return null;
   },
-  allowSandbox: false,
 };
 
 const VidZee: EmbedProvider = {
@@ -181,7 +162,6 @@ const VidZee: EmbedProvider = {
   movieUrl: (id, o) => `https://player.vidzee.wtf/embed/movie/${id}?${qs({ autoplay: o.autoplay, t: o.startAt })}`,
   tvUrl: (id, s, e, o) => `https://player.vidzee.wtf/embed/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, t: o.startAt })}`,
   parseMessage: (d) => (d && d.type === 'MEDIA_DATA' ? { ready: true } : null),
-  allowSandbox: true,
 };
 
 const VidRock: EmbedProvider = {
@@ -199,7 +179,6 @@ const VidRock: EmbedProvider = {
     if (d.type === 'MEDIA_DATA') return { ready: true };
     return null;
   },
-  allowSandbox: true,
 };
 
 // One continuous fallback chain: VidFast (Direct) first, then the six Embed providers in a row.
