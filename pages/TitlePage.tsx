@@ -797,6 +797,34 @@ const TitlePage: React.FC<TitlePageProps> = ({ mediaType, id, autoPlay, onClose 
     step();
   }, []);
   const saveRaf = useRef(0);
+  // history.replaceState (what saveEntryState calls, to remember where you were scrolled for Back)
+  // is a real, synchronous, main-thread browser API — not virtual-DOM-cheap — and browsers
+  // themselves rate-limit how often it can be called (Chrome: on the order of 100 times per 10s per
+  // document) specifically to stop exactly this kind of abuse. The previous code called it on every
+  // single ANIMATION FRAME while scrolling (the rAF-gated check below only dedupes multiple scroll
+  // events within one frame — during a sustained scroll gesture it still fires close to 60-144
+  // times a second). That blows past the browser's own throttle within about a second of scrolling,
+  // and — crucially — happens INSIDE a requestAnimationFrame callback, so any delay the browser
+  // itself imposes on the throttled call lands directly on the frame it's riding on: a real,
+  // measurable stutter source, not a GPU/compositing one. Saving at most once every
+  // SAVE_THROTTLE_MS while scrolling, with one final flush when it settles, keeps Back-navigation
+  // just as accurate while cutting the call rate by roughly 98%.
+  const SAVE_THROTTLE_MS = 250;
+  const lastSavedAt = useRef(0);
+  const pendingTY = useRef<number | null>(null);
+  const saveFlushTimer = useRef(0);
+  const flushScrollSave = useCallback(() => {
+    window.clearTimeout(saveFlushTimer.current);
+    saveFlushTimer.current = 0;
+    if (pendingTY.current === null) return;
+    const ty = pendingTY.current;
+    pendingTY.current = null;
+    // Only while this title's own step is the current one.
+    if (!restoring.current && /^\/(?:title\/)?(movie|tv)\/\d+/.test(window.location.pathname)) {
+      saveEntryState({ tY: ty });
+      lastSavedAt.current = performance.now();
+    }
+  }, []);
   const onScroll = useCallback(() => {
     // This box scrolls on its own (overflow-y:auto); that scroll event never bubbles to window, so
     // the usual page-scroll listener (utils/smoothScroll.ts) never sees it happening. Mark it here
@@ -808,11 +836,23 @@ const TitlePage: React.FC<TitlePageProps> = ({ mediaType, id, autoPlay, onClose 
     saveRaf.current = requestAnimationFrame(() => {
       saveRaf.current = 0;
       const box = scroller.current;
-      // Only while this title's own step is the current one.
-      if (box && !restoring.current && /^\/(?:title\/)?(movie|tv)\/\d+/.test(window.location.pathname)) saveEntryState({ tY: Math.round(box.scrollTop) });
+      if (!box || restoring.current) return;
+      pendingTY.current = Math.round(box.scrollTop);
+      if (performance.now() - lastSavedAt.current >= SAVE_THROTTLE_MS) flushScrollSave();
+      else {
+        window.clearTimeout(saveFlushTimer.current);
+        saveFlushTimer.current = window.setTimeout(flushScrollSave, SAVE_THROTTLE_MS);
+      }
     });
-  }, []);
-  useEffect(() => () => cancelAnimationFrame(saveRaf.current), []);
+  }, [flushScrollSave]);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(saveRaf.current);
+      window.clearTimeout(saveFlushTimer.current);
+      flushScrollSave(); // don't lose the last scroll position to the throttle window on unmount
+    },
+    [flushScrollSave]
+  );
 
   useEffect(() => {
     wantY.current = Number(readEntryState<number>('tY')) || 0;
