@@ -1129,7 +1129,17 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       {/* Direct only: our full custom chrome — bottom row with title in the middle, our buttons
           before the VidFast server menu. Embed providers get none of this. */}
       {isDirect && (
-        <div className={`sf-bottom ${panel || serverMenu || modeMenu || ((started || ready) && (chrome || paused)) ? 'is-on' : !started && stuck ? 'is-stuck' : ''}`}>
+        <div
+          className={`sf-bottom ${
+            panel || serverMenu || modeMenu
+              ? 'is-on has-menu'
+              : (started || ready) && (chrome || paused)
+                ? 'is-on'
+                : !started && stuck
+                  ? 'is-stuck'
+                  : ''
+          }`}
+        >
           <div className={`sf-title ${mediaType === 'tv' ? 'is-tv' : ''}`}>
             <span className="sf-title-main">{title}</span>
             {mediaType === 'tv' && (
