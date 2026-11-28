@@ -705,27 +705,24 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @media (prefers-reduced-motion: reduce) { .sf-pause, .sf-pause-body { transition-duration: 0.01s !important; } .sf-pause-body { transform: translateY(-50%) !important; } }
 
 
-/* ============ VidRift's own custom bar (its native chrome is fully hidden via hide=...) ============ */
-/* Scrubber: a real draggable seek bar, sitting just above the control row, same fade timing as sf-bottom. */
-.sf-scrub {
-  position: absolute; left: 3em; right: 3em; bottom: 8.6em; z-index: 3; height: 2.4em;
-  display: flex; align-items: center; cursor: pointer; opacity: 0; pointer-events: none;
-  transition: opacity 250ms ease;
-}
-.sf-scrub.is-on, .sf-scrub.is-stuck { opacity: 1; pointer-events: auto; }
-.sf-scrub-track { position: relative; width: 100%; height: 0.35em; border-radius: 1em; background: rgba(255, 255, 255, 0.25); }
-.sf-scrub-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 1em; }
-.sf-scrub-handle {
-  position: absolute; top: 50%; width: 1.3em; height: 1.3em; border-radius: 50%;
-  transform: translate(-50%, -50%); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
-}
-/* Elapsed / total time readout next to the volume slider. */
-.sf-vr-time { font-size: max(1.3em, 11px); font-weight: 500; color: rgba(255, 255, 255, 0.85); white-space: nowrap; padding: 0 0.4em; }
-/* VidFast's own icons sit further right than ours (see .sf-right above); VidRift has none left to clear, so our
-   whole row — now much longer with skip/play/time/fullscreen added — sits flush to the edge instead. */
-.sf-right.is-vidrift { right: 4.5em; }
-
-
 /* ============ "Servers & Mode" picker: Mode (Direct/Embed) + Source list, nested in one sf-menu ============ */
 .sf-menu-divider { border-top: 1.6px solid rgba(255, 255, 255, 0.1); margin-top: 0.4em; padding-top: 0.4em; }
 .sf-menu-row-indent { padding-left: calc(1.225em + 1.2em); }
+
+/* ============ Embed mode: the one thing of ours left on screen ============ */
+/* Floating "Servers & Mode" button, top-center — reverse-engineered position (position: absolute;
+   top ~15px; left: 50%, translateX(-50%)) from how other sites float the same toggle over a third-
+   party embed. Nothing else of ours renders in Embed mode: no bottom bar, no pause card. */
+.sf-mode-float {
+  position: absolute; top: 2em; left: 50%; transform: translateX(-50%); z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 0.6em;
+}
+.sf-mode-float .sf-btn { width: 4.4em; height: 4.4em; padding: 0.9em; border-radius: 999px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px); }
+.sf-mode-float .sf-menu { bottom: auto; top: calc(100% + 0.8em); right: auto; left: 50%; transform: translateX(-50%); }
+/* The one safety-net exception: if nothing has proven playback after 15s, a small hint re-opens the
+   same menu so the viewer can pick a different source — not drawn over their player, just beside our own button. */
+.sf-mode-stuck-hint {
+  font-size: max(1.3em, 11px); font-weight: 500; color: rgba(255, 255, 255, 0.85); white-space: nowrap;
+  padding: 0.5em 1em; border-radius: 999px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+}
+.sf-mode-stuck-hint:hover { color: #fff; }
