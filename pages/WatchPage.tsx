@@ -325,6 +325,15 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   wakeRef.current = wake;
   const wakeAtRef = useRef(wakeAt);
   wakeAtRef.current = wakeAt;
+  // While "Servers & Mode" is open its is-on is forced regardless of the idle timer (see sf-bottom/
+  // sf-back below), so the real idle timer can still run and silently expire in the background.
+  // Give the controls a fresh IDLE_MS grace period the moment the menu closes, so they don't vanish
+  // the instant it does — the viewer's mouse is still right there where the button was.
+  const prevModeMenuRef = useRef(false);
+  useEffect(() => {
+    if (prevModeMenuRef.current && !modeMenu) wakeRef.current();
+    prevModeMenuRef.current = modeMenu;
+  }, [modeMenu]);
   // When VidFast's player opened (its 3s timer starts then), and whether this video has started yet.
   const vfMountAt = useRef(0);
   const firstStartDone = useRef(false);
@@ -354,7 +363,9 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   const pausedRef = useRef(false);
   pausedRef.current = paused;
   useEffect(() => {
-    if (!paused || !started || panel || serverMenu) {
+    // Same as panel/serverMenu: browsing "Servers & Mode" is its own overlay — the Netflix-style
+    // pause card popping up behind/under it at the same time looks broken, so suppress it there too.
+    if (!paused || !started || panel || serverMenu || modeMenu) {
       setPauseShow(false);
       return;
     }
@@ -362,7 +373,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       if (!pauseShowRef.current && Date.now() - lastActive.current >= PAUSE_SCREEN_MS) setPauseShow(true);
     }, 200);
     return () => window.clearInterval(t);
-  }, [paused, started, panel, serverMenu]);
+  }, [paused, started, panel, serverMenu, modeMenu]);
   // New video (or server): hidden while VidFast loads. If nothing plays for a while, offer the server button.
   useEffect(() => {
     setStarted(false);
@@ -1088,7 +1099,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         type="button"
         onClick={back}
         onMouseDown={keepPlayerFocus}
-        className={`sf-back ${!isDirect || !started || panel || serverMenu || chrome || paused ? '' : 'is-hidden'}`}
+        className={`sf-back ${!isDirect || !started || panel || serverMenu || modeMenu || chrome || paused ? '' : 'is-hidden'}`}
         aria-label="Back to browse"
       >
         <VfBack />
@@ -1118,7 +1129,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       {/* Direct only: our full custom chrome — bottom row with title in the middle, our buttons
           before the VidFast server menu. Embed providers get none of this. */}
       {isDirect && (
-        <div className={`sf-bottom ${panel || serverMenu || ((started || ready) && (chrome || paused)) ? 'is-on' : !started && stuck ? 'is-stuck' : ''}`}>
+        <div className={`sf-bottom ${panel || serverMenu || modeMenu || ((started || ready) && (chrome || paused)) ? 'is-on' : !started && stuck ? 'is-stuck' : ''}`}>
           <div className={`sf-title ${mediaType === 'tv' ? 'is-tv' : ''}`}>
             <span className="sf-title-main">{title}</span>
             {mediaType === 'tv' && (
