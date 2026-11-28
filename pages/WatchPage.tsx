@@ -9,7 +9,7 @@ import { goBack, navigate, openTitleFromWatch } from '../utils/router';
 import { PlayIcon } from '../components/Icons';
 import { comingSentence, seedRelease, useRelease } from '../utils/release';
 import VIDFAST_SERVERS from '../data/vidfast-servers.json';
-import { PROVIDERS, PROVIDER_TIMEOUT_MS, TrackOption, SELECTABLE_PROVIDERS, DIRECT_PROVIDER_ID } from '../utils/embedProviders';
+import { PROVIDERS, PROVIDER_TIMEOUT_MS, DIRECT_PROVIDER_ID } from '../utils/embedProviders';
 
 const VIDFAST_ORIGINS = [
   'https://vidfast.pro', 'https://vidfast.in', 'https://vidfast.io', 'https://vidfast.me', 'https://vidfast.net',
@@ -117,73 +117,6 @@ const NfNowBars = () => (
     <rect x="31" y="12" width="4" height="12" />
   </svg>
 );
-/* Our own CineLite / VidRift controls, drawn in the same 24px VidFast icon style as everything above. */
-const VfPlaySmall = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
-  </svg>
-);
-const VfPauseSmall = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <rect x="6" y="5" width="4" height="14" rx="1" />
-    <rect x="14" y="5" width="4" height="14" rx="1" />
-  </svg>
-);
-const VfQuality = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="14" rx="2" />
-    <path d="M7 15l3-4 2.5 3L16 9l3 3" />
-  </svg>
-);
-const VfVolume = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" />
-    <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-const VfMuted = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" />
-    <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-const VfSubtitles = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="3" y="6" width="18" height="12" rx="2" />
-    <path d="M6.5 14.5h3M10.5 9.5h7M6.5 9.5h1.5M13.5 14.5h4" />
-  </svg>
-);
-const VfAudio = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 3a4 4 0 0 0-4 4v5a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4Z" />
-    <path d="M6 11a6 6 0 0 0 12 0M12 19v2" />
-  </svg>
-);
-/* VidRift's full custom bar: skip ±10s and our own fullscreen toggle (its native chrome is hidden entirely). */
-const VfSkipBack = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3 12a9 9 0 1 0 9-9" />
-    <path d="M3 5v5h5" />
-    <text x="12" y="15.5" fontSize="7.5" fontWeight="700" fill="currentColor" stroke="none" textAnchor="middle">10</text>
-  </svg>
-);
-const VfSkipForward = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M21 12a9 9 0 1 1-9-9" />
-    <path d="M21 5v5h-5" />
-    <text x="12" y="15.5" fontSize="7.5" fontWeight="700" fill="currentColor" stroke="none" textAnchor="middle">10</text>
-  </svg>
-);
-const VfFsEnter = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M9 20H5a1 1 0 0 1-1-1v-4M15 20h4a1 1 0 0 0 1-1v-4" />
-  </svg>
-);
-const VfFsExit = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 9h4a1 1 0 0 0 1-1V4M20 9h-4a1 1 0 0 1-1-1V4M4 15h4a1 1 0 0 1 1 1v4M20 15h-4a1 1 0 0 0-1 1v4" />
-  </svg>
-);
 /** "Servers & Mode" — the global provider/source picker (works for every provider, not just one). */
 const VfServers = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -192,14 +125,6 @@ const VfServers = () => (
     <path d="M7 7h.01M7 17h.01" strokeWidth="2.2" />
   </svg>
 );
-/** CineLite's own quality values (its docs list these five). */
-const CINELITE_QUALITIES: TrackOption[] = [
-  { value: 'auto', label: 'Auto' },
-  { value: '4k', label: '4K' },
-  { value: '1080p', label: '1080p' },
-  { value: '720p', label: '720p' },
-  { value: '480p', label: '480p' },
-];
 const SERVER_KEY = 'sf_server';
 const loadServer = () => {
   try {
@@ -218,15 +143,6 @@ const toSearchResult = (d: TitleDetails): SearchResult => {
     ? { ...base, media_type: 'movie', title: d.title || '', original_title: d.original_title || '', release_date: d.release_date || '' }
     : { ...base, media_type: 'tv', name: d.name || '', original_name: d.original_name || '', first_air_date: d.first_air_date || '' };
 };
-/** "1:02:03" for an hour or more, else "12:34". Used by VidRift's own scrubber/time readout. */
-const formatTime = (secs: number) => {
-  const s = Math.max(0, Math.floor(isFinite(secs) ? secs : 0));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const ss = String(s % 60).padStart(2, '0');
-  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
-};
-
 interface WatchPageProps {
   mediaType: 'movie' | 'tv';
   id: number;
@@ -270,20 +186,23 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   const [providerIndex, setProviderIndex] = useState(0);
   const providerIndexRef = useRef(providerIndex);
   providerIndexRef.current = providerIndex;
-  // "Servers & Mode" manual override (see the sf-mode-menu below): null while the usual
-  // auto-cascade is driving things; a provider id once the viewer has picked one themselves.
-  // Picking "Direct" sets this to CineLite's id; picking anything in "Embed" sets it to that
-  // provider's id (including VidRift's own two looks, native and our custom bar).
+  // "Servers & Mode" manual override (see the mode menu below): null while the usual auto-cascade
+  // is driving things (VidFast, then every Embed provider in turn, 10s each, same chain either
+  // way); a provider id once the viewer has picked one themselves. Whichever provider ends up
+  // active — auto-picked or manual — is what decides the on-screen look: VidFast is Direct (our
+  // full custom chrome), anything else is Embed (their own player, nothing of ours on top except
+  // the floating mode button).
   const [manualProviderId, setManualProviderId] = useState<string | null>(null);
   // "Servers & Mode" panel: open/closed, and whether its Embed section is expanded to show the
-  // Source list (closed by default each time the panel opens unless we're already on an embed
+  // source list (closed by default each time the panel opens unless we're already on an embed
   // provider, in which case it opens pre-expanded to show what's currently picked).
   const [modeMenu, setModeMenu] = useState(false);
   const [embedExpanded, setEmbedExpanded] = useState(false);
   const provider = useMemo(
-    () => (manualProviderId ? SELECTABLE_PROVIDERS.find((p) => p.id === manualProviderId) || PROVIDERS[providerIndex] : PROVIDERS[providerIndex]),
+    () => (manualProviderId ? PROVIDERS.find((p) => p.id === manualProviderId) || PROVIDERS[providerIndex] : PROVIDERS[providerIndex]),
     [manualProviderId, providerIndex],
   );
+  const isDirect = provider.id === DIRECT_PROVIDER_ID;
   const [defaultServer, setDefaultServer] = useState<string>(loadServer);
   const [server, setServer] = useState<string>(loadServer);
   // Where to restart after a server switch, tied to the episode it belongs to, so the next episode's
@@ -363,24 +282,6 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   const [paused, setPaused] = useState(false);
   const [panel, setPanel] = useState(false);
   const [serverMenu, setServerMenu] = useState(false);
-  const [qualityMenu, setQualityMenu] = useState(false);
-  const [vrState, setVrState] = useState<{ volume: number; muted: boolean; subtitle: string; subtitles: TrackOption[]; audio: string; audios: TrackOption[] }>({
-    volume: 1,
-    muted: false,
-    subtitle: 'off',
-    subtitles: [],
-    audio: '',
-    audios: [],
-  });
-  const [vrMenu, setVrMenu] = useState<'subtitles' | 'audio' | null>(null);
-  // VidRift's own scrubber: real currentTime/duration from vidrift:state, and a live drag preview
-  // (non-null only while the pointer is down) so incoming updates never fight a scrub in progress.
-  const [vrProgress, setVrProgress] = useState<{ currentTime: number; duration: number }>({ currentTime: 0, duration: 0 });
-  const [scrubTime, setScrubTime] = useState<number | null>(null);
-  const scrubRef = useRef<HTMLDivElement>(null);
-  // Whether OUR box (not the iframe) is the fullscreen element — drives the fullscreen icon and,
-  // for VidRift, is echoed back to the player so it knows the state fs=parent put it in charge of.
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const idle = useRef<number | undefined>(undefined);
   // Netflix-style pause screen: appears 2s after you pause (and stop moving the mouse), never blocks clicks.
   const [pauseShow, setPauseShow] = useState(false);
@@ -476,11 +377,6 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
     setPaused(false);
     setChrome(false);
     setStuck(false);
-    setQualityMenu(false);
-    setVrMenu(null);
-    setVrState({ volume: 1, muted: false, subtitle: 'off', subtitles: [], audio: '', audios: [] });
-    setVrProgress({ currentTime: 0, duration: 0 });
-    setScrubTime(null);
     setModeMenu(false);
     const t = window.setTimeout(() => setStuck(true), STUCK_MS);
     // Autoplay guard: never got ready -> load it again without autoplay.
@@ -563,29 +459,8 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
             setPaused(!msg.playing);
           }
         }
-        if (provider.id === 'vidrift' || provider.id === 'vidrift-custom') {
-          setVrState((v) => ({
-            volume: typeof msg.volume === 'number' ? msg.volume : v.volume,
-            muted: typeof msg.muted === 'boolean' ? msg.muted : v.muted,
-            subtitle: msg.subtitle ?? v.subtitle,
-            subtitles: msg.subtitles ?? v.subtitles,
-            audio: msg.audio ?? v.audio,
-            audios: msg.audios ?? v.audios,
-          }));
-          if (typeof msg.currentTime === 'number' || typeof msg.duration === 'number') {
-            setVrProgress((p) => ({
-              currentTime: typeof msg.currentTime === 'number' ? msg.currentTime : p.currentTime,
-              duration: typeof msg.duration === 'number' ? msg.duration : p.duration,
-            }));
-          }
-          // VidRift (fs=parent) asks us to own fullscreen: the viewer pressed F, double-clicked,
-          // or hit its (hidden) fullscreen button's keyboard equivalent.
-          if (typeof msg.fullscreenRequest === 'boolean') {
-            const box = rootRef.current;
-            if (msg.fullscreenRequest) box?.requestFullscreen?.().catch(() => undefined);
-            else if (document.fullscreenElement === box) document.exitFullscreen().catch(() => undefined);
-          }
-        }
+        // Continue Watching is tracked silently here regardless of which Embed provider this is —
+        // no UI reads msg.currentTime/duration beyond this, just the save-progress call below.
         if (typeof msg.currentTime === 'number' && msg.currentTime > 0) {
           lastTime.current = msg.currentTime;
           setStarted(true);
@@ -720,8 +595,6 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       if (e.key === 'Escape') {
         if (modeMenu) setModeMenu(false);
         else if (serverMenu) setServerMenu(false);
-        else if (qualityMenu) setQualityMenu(false);
-        else if (vrMenu) setVrMenu(null);
         else if (panel) setPanel(false);
         else if (!document.fullscreenElement) openTitleFromWatch(titlePath({ id, media_type: mediaType, title: item ? getTitle(item) : '' } as any));
       }
@@ -731,7 +604,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
-  }, [panel, serverMenu, qualityMenu, vrMenu, modeMenu, id, mediaType, item]);
+  }, [panel, serverMenu, modeMenu, id, mediaType, item]);
 
   useEffect(() => {
     if (item) document.title = `${getTitle(item)}${mediaType === 'tv' ? ` S${season}:E${episode}` : ''} — StreamFast`;
@@ -742,8 +615,12 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   const rootRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
+    // Embed providers are fully hands-off: their own fullscreen button (if any) targets their own
+    // iframe directly, standard browser behavior, nothing of ours intercepts it. Only VidFast
+    // (Direct) gets this redirect, so our own chrome (back arrow, bottom bar) stays on screen too.
     let wasOurs = false;
     const onFs = () => {
+      if (providerRef.current.id !== DIRECT_PROVIDER_ID) return;
       wakeRef.current(); // VidFast shows its controls when fullscreen changes
       const el = document.fullscreenElement;
       const box = rootRef.current;
@@ -754,12 +631,6 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         return;
       }
       wasOurs = !!box && el === box;
-      setIsFullscreen(wasOurs);
-      // VidRift (fs=parent, native or custom bar alike) expects to be told whenever our box's
-      // fullscreen state changes, so its own fullscreen icon state and phone sheets stay right
-      // (native look) or our echo stays in sync (custom bar).
-      const prov = providerRef.current;
-      if (prov.id === 'vidrift' || prov.id === 'vidrift-custom') sendCommandRef.current(prov.commands?.setFullscreenState?.(wasOurs));
     };
     document.addEventListener('fullscreenchange', onFs);
     return () => document.removeEventListener('fullscreenchange', onFs);
@@ -786,24 +657,113 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
     }
   };
 
-  // Send one of a provider's own commands (play/pause, volume, subtitle, audio, quality) to its iframe.
-  // Only CineLite and VidRift define any — for the rest, provider.commands is undefined and this never fires.
-  const sendCommand = useCallback(
-    (msg: any) => {
-      if (!msg) return;
-      iframeRef.current?.contentWindow?.postMessage(msg, provider.origins[0]);
-    },
-    [provider],
-  );
-  // A ref mirror so the fullscreenchange effect below (mount-once, empty deps) always posts through
-  // today's sendCommand/provider instead of the one that existed when the page first loaded.
-  const sendCommandRef = useRef(sendCommand);
-  sendCommandRef.current = sendCommand;
   // A ref mirror of the active provider itself (not just its cascade index — a manual "Servers &
-  // Mode" pick, like VidRift's custom bar, may not even be in the cascade list), for effects below
-  // that only run once (mount-time) and need today's provider, not the one from first render.
+  // Mode" pick may not even be at the current cascade index), for the fullscreenchange effect
+  // above, which only runs once (mount-time) and needs today's provider, not the one from first render.
   const providerRef = useRef(provider);
   providerRef.current = provider;
+
+  // "Servers & Mode" picker, reverse-engineered from how other sites wrap VidRift: a Direct/Embed
+  // mode row, Embed expanding to the source list. Rendered in two different spots depending on the
+  // active provider (see the two call sites below) — same content either way.
+  const renderModeMenu = () => (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => {
+          setEmbedExpanded(provider.id !== DIRECT_PROVIDER_ID);
+          setModeMenu((v) => !v);
+        }}
+        className={`sf-btn ${modeMenu ? 'is-active' : ''}`}
+        aria-expanded={modeMenu}
+        aria-haspopup="menu"
+        aria-label="Servers &amp; Mode"
+      >
+        <VfServers />
+      </button>
+      {modeMenu && (
+        <div role="menu" className="sf-menu" aria-label="Servers and mode">
+          <div
+            role="menuitemradio"
+            tabIndex={0}
+            aria-checked={provider.id === DIRECT_PROVIDER_ID}
+            onClick={() => {
+              setManualProviderId(DIRECT_PROVIDER_ID);
+              setModeMenu(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                setManualProviderId(DIRECT_PROVIDER_ID);
+                setModeMenu(false);
+              }
+            }}
+            className="sf-menu-row"
+          >
+            <span className="min-w-0 flex-1 text-left">
+              <span className="sf-menu-name" style={provider.id === DIRECT_PROVIDER_ID ? { color: playerTheme.hex } : undefined}>
+                Direct
+              </span>
+              <span className="sf-menu-details">Our own player, full controls</span>
+            </span>
+            <span className="sf-menu-end">{provider.id === DIRECT_PROVIDER_ID ? <VfPlaying /> : null}</span>
+          </div>
+          <div
+            role="menuitemradio"
+            tabIndex={0}
+            aria-checked={provider.id !== DIRECT_PROVIDER_ID}
+            onClick={() => setEmbedExpanded((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                setEmbedExpanded((v) => !v);
+              }
+            }}
+            className="sf-menu-row"
+          >
+            <span className="min-w-0 flex-1 text-left">
+              <span className="sf-menu-name" style={provider.id !== DIRECT_PROVIDER_ID ? { color: playerTheme.hex } : undefined}>
+                Embed
+              </span>
+              <span className="sf-menu-details">Third-party players, their own controls — pick one below</span>
+            </span>
+            <span className="sf-menu-end">{provider.id !== DIRECT_PROVIDER_ID ? <VfPlaying /> : <VfChevron />}</span>
+          </div>
+          {embedExpanded && (
+            <div className="sf-menu-divider" role="group" aria-label="Embed source">
+              {PROVIDERS.filter((p) => p.id !== DIRECT_PROVIDER_ID).map((p) => (
+                <div
+                  key={p.id}
+                  role="menuitemradio"
+                  tabIndex={0}
+                  aria-checked={provider.id === p.id}
+                  onClick={() => {
+                    setManualProviderId(p.id);
+                    setModeMenu(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      setManualProviderId(p.id);
+                      setModeMenu(false);
+                    }
+                  }}
+                  className="sf-menu-row sf-menu-row-indent"
+                >
+                  <span className="min-w-0 flex-1 text-left">
+                    <span className="sf-menu-name" style={provider.id === p.id ? { color: playerTheme.hex } : undefined}>
+                      {p.name}
+                    </span>
+                  </span>
+                  <span className="sf-menu-end">{provider.id === p.id ? <VfPlaying /> : null}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   /* ---------- hover sync ----------
      VidFast's player is its own page inside ours, so mouse moves over it never reach us, and its
@@ -956,8 +916,6 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
           mouseActivityRef.current(performance.now()); // a click inside the player: VidFast's timer restarts
           setServerMenu(false);
           setPanel(false);
-          setQualityMenu(false);
-          setVrMenu(null);
           setModeMenu(false);
         }
       }, 0);
@@ -1061,10 +1019,6 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
           // The player page reloading itself again and again (the old autoplay problem): turn autoplay off.
           loadCount.current += 1;
           if (autoplay && !readyRef.current && loadCount.current >= AUTOPLAY_MAX_LOADS) turnOffAutoplay();
-          // Ask providers that support it (CineLite, VidRift) for their current state once loaded.
-          if (provider.commands?.getState) {
-            window.setTimeout(() => sendCommand(provider.commands!.getState!()), 300);
-          }
         }}
         src={src}
         aria-label={title ? `${title} player` : 'Player'}
@@ -1074,7 +1028,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         referrerPolicy="origin"
       />
 
-      {FINE_POINTER && (
+      {FINE_POINTER && isDirect && (
         <div ref={gridRef} className="sf-grid" onMouseMove={onCover} onMouseDown={onCover} aria-hidden="true">
           {[0, 1, 2, 3].map((k) => (
             <i
@@ -1087,8 +1041,9 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         </div>
       )}
 
-      {/* Netflix-style pause screen (visual only: clicks and keys pass straight through) */}
-      {started && (
+      {/* Netflix-style pause screen (visual only: clicks and keys pass straight through) — Direct only;
+          Embed providers show whatever pause card they build themselves, nothing of ours on top. */}
+      {isDirect && started && (
         <div className={`sf-pause ${pauseShow ? 'is-on' : ''}`} aria-hidden={!pauseShow}>
           <div className="sf-pause-body">
             <p className="sf-pause-kicker">You&rsquo;re watching</p>
@@ -1122,401 +1077,45 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         <VfBack />
       </button>
 
-      {/* VidRift's own scrubber: a real draggable seek bar, since nothing like it exists for the other providers. */}
-      {provider.id === 'vidrift-custom' && (started || ready) && (
-        <div
-          ref={scrubRef}
-          className={`sf-scrub ${panel || serverMenu || (chrome || paused) ? 'is-on' : !started && stuck ? 'is-stuck' : ''}`}
-          role="slider"
-          tabIndex={0}
-          aria-label="Seek"
-          aria-valuemin={0}
-          aria-valuemax={vrProgress.duration || 0}
-          aria-valuenow={scrubTime ?? vrProgress.currentTime}
-          onMouseDown={keepPlayerFocus}
-          onPointerDown={(e) => {
-            const el = scrubRef.current;
-            if (!el || !vrProgress.duration) return;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            const r = el.getBoundingClientRect();
-            const frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-            setScrubTime(frac * vrProgress.duration);
-            mouseActivityRef.current(performance.now());
-          }}
-          onPointerMove={(e) => {
-            if (scrubTime === null || !vrProgress.duration) return;
-            const el = scrubRef.current;
-            if (!el) return;
-            const r = el.getBoundingClientRect();
-            const frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-            setScrubTime(frac * vrProgress.duration);
-            mouseActivityRef.current(performance.now());
-          }}
-          onPointerUp={(e) => {
-            e.currentTarget.releasePointerCapture(e.pointerId);
-            if (scrubTime !== null) {
-              sendCommand(provider.commands?.seek?.(scrubTime));
-              setScrubTime(null);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (!vrProgress.duration) return;
-            const step = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0;
-            if (!step) return;
-            e.preventDefault();
-            const t = Math.min(vrProgress.duration, Math.max(0, vrProgress.currentTime + step));
-            sendCommand(provider.commands?.seek?.(t));
-          }}
-        >
-          <div className="sf-scrub-track">
-            <div
-              className="sf-scrub-fill"
-              style={{ width: `${vrProgress.duration ? ((scrubTime ?? vrProgress.currentTime) / vrProgress.duration) * 100 : 0}%`, background: playerTheme.hex }}
-            />
-            <div
-              className="sf-scrub-handle"
-              style={{ left: `${vrProgress.duration ? ((scrubTime ?? vrProgress.currentTime) / vrProgress.duration) * 100 : 0}%`, background: playerTheme.hex }}
-            />
-          </div>
+      {/* Embed mode: their own player, end to end. The only thing of ours left on screen is this
+          floating "Servers & Mode" button, top-center — same spot 7movies.ws puts its own toggle
+          when wrapping a third-party embed. No bottom bar, no pause card, no Episodes button: all
+          of that is ours, and Embed means none of ours shows except this one way back out.
+          The one exception is the stuck-after-15s safety net (same net Direct has): if nothing
+          has proven playback yet, a small hint next to the button opens the same menu to retry. */}
+      {!isDirect && (
+        <div className="sf-mode-float">
+          {renderModeMenu()}
+          {!started && stuck && (
+            <button type="button" className="sf-mode-stuck-hint" onClick={() => setModeMenu(true)}>
+              Not loading? Try another source
+            </button>
+          )}
         </div>
       )}
 
-      {/* bottom row, on the player's control bar: title in the middle, our buttons before subtitles */}
-      <div className={`sf-bottom ${panel || serverMenu || ((started || ready) && (chrome || paused)) ? 'is-on' : !started && stuck ? 'is-stuck' : ''}`}>
-        <div className={`sf-title ${mediaType === 'tv' ? 'is-tv' : ''}`}>
-          <span className="sf-title-main">{title}</span>
-          {mediaType === 'tv' && (
-            <span className="sf-title-ep">
-              <b>E{episode}</b>
-              {current?.name ? ` ${current.name}` : ''}
-            </span>
-          )}
-        </div>
-
-        <div className={`sf-right ${provider.id === 'vidrift-custom' ? 'is-vidrift' : ''}`} onMouseDown={keepPlayerFocus}>
-          {/* Global "Servers & Mode" picker: works for every provider, not just one. Reverse-engineered
-              from how other sites wrap VidRift — "Direct" is our own-backend provider (CineLite),
-              "Embed" is every third-party iframe, including both looks of VidRift (its native bar,
-              and our own custom-built one). Picking anything here turns off the auto-fallback cascade. */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setEmbedExpanded(provider.id !== DIRECT_PROVIDER_ID);
-                setModeMenu((v) => !v);
-              }}
-              className={`sf-btn ${modeMenu ? 'is-active' : ''}`}
-              aria-expanded={modeMenu}
-              aria-haspopup="menu"
-              aria-label="Servers &amp; Mode"
-            >
-              <VfServers />
-            </button>
-            {modeMenu && (
-              <div role="menu" className="sf-menu" aria-label="Servers and mode">
-                <div
-                  role="menuitemradio"
-                  tabIndex={0}
-                  aria-checked={provider.id === DIRECT_PROVIDER_ID}
-                  onClick={() => {
-                    setManualProviderId(DIRECT_PROVIDER_ID);
-                    setModeMenu(false);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      setManualProviderId(DIRECT_PROVIDER_ID);
-                      setModeMenu(false);
-                    }
-                  }}
-                  className="sf-menu-row"
-                >
-                  <span className="min-w-0 flex-1 text-left">
-                    <span className="sf-menu-name" style={provider.id === DIRECT_PROVIDER_ID ? { color: playerTheme.hex } : undefined}>
-                      Direct
-                    </span>
-                    <span className="sf-menu-details">CineLite — plays instantly, its own backend</span>
-                  </span>
-                  <span className="sf-menu-end">{provider.id === DIRECT_PROVIDER_ID ? <VfPlaying /> : null}</span>
-                </div>
-                <div
-                  role="menuitemradio"
-                  tabIndex={0}
-                  aria-checked={provider.id !== DIRECT_PROVIDER_ID}
-                  onClick={() => setEmbedExpanded((v) => !v)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      setEmbedExpanded((v) => !v);
-                    }
-                  }}
-                  className="sf-menu-row"
-                >
-                  <span className="min-w-0 flex-1 text-left">
-                    <span className="sf-menu-name" style={provider.id !== DIRECT_PROVIDER_ID ? { color: playerTheme.hex } : undefined}>
-                      Embed
-                    </span>
-                    <span className="sf-menu-details">Third-party players — pick one below</span>
-                  </span>
-                  <span className="sf-menu-end">{provider.id !== DIRECT_PROVIDER_ID ? <VfPlaying /> : <VfChevron />}</span>
-                </div>
-                {embedExpanded && (
-                  <div className="sf-menu-divider" role="group" aria-label="Embed source">
-                    {SELECTABLE_PROVIDERS.filter((p) => p.id !== DIRECT_PROVIDER_ID).map((p) => (
-                      <div
-                        key={p.id}
-                        role="menuitemradio"
-                        tabIndex={0}
-                        aria-checked={provider.id === p.id}
-                        onClick={() => {
-                          setManualProviderId(p.id);
-                          setModeMenu(false);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            setManualProviderId(p.id);
-                            setModeMenu(false);
-                          }
-                        }}
-                        className="sf-menu-row sf-menu-row-indent"
-                      >
-                        <span className="min-w-0 flex-1 text-left">
-                          <span className="sf-menu-name" style={provider.id === p.id ? { color: playerTheme.hex } : undefined}>
-                            {p.name}
-                          </span>
-                        </span>
-                        <span className="sf-menu-end">{provider.id === p.id ? <VfPlaying /> : null}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+      {/* Direct only: our full custom chrome — bottom row with title in the middle, our buttons
+          before the VidFast server menu. Embed providers get none of this. */}
+      {isDirect && (
+        <div className={`sf-bottom ${panel || serverMenu || ((started || ready) && (chrome || paused)) ? 'is-on' : !started && stuck ? 'is-stuck' : ''}`}>
+          <div className={`sf-title ${mediaType === 'tv' ? 'is-tv' : ''}`}>
+            <span className="sf-title-main">{title}</span>
+            {mediaType === 'tv' && (
+              <span className="sf-title-ep">
+                <b>E{episode}</b>
+                {current?.name ? ` ${current.name}` : ''}
+              </span>
             )}
           </div>
-          {mediaType === 'tv' && (
-            <button type="button" onClick={() => setPanel((v) => !v)} className={`sf-btn ${panel ? 'is-active' : ''}`} aria-expanded={panel} aria-label="Episodes">
-              <VfEpisodes />
-            </button>
-          )}
 
-          {provider.id === 'cinelite' && (
-            <>
-              {/* Real play/pause: CineLite's channel-mode embed listens for CINELITE_CMD. */}
-              <button
-                type="button"
-                onClick={() => sendCommand(provider.commands?.playPause?.('toggle'))}
-                className="sf-btn"
-                aria-label={paused ? 'Play' : 'Pause'}
-              >
-                {paused ? <VfPlaySmall /> : <VfPauseSmall />}
+          <div className="sf-right" onMouseDown={keepPlayerFocus}>
+            {renderModeMenu()}
+            {mediaType === 'tv' && (
+              <button type="button" onClick={() => setPanel((v) => !v)} className={`sf-btn ${panel ? 'is-active' : ''}`} aria-expanded={panel} aria-label="Episodes">
+                <VfEpisodes />
               </button>
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setQualityMenu((v) => !v)}
-                  className={`sf-btn ${qualityMenu ? 'is-active' : ''}`}
-                  aria-expanded={qualityMenu}
-                  aria-haspopup="menu"
-                  aria-label="Quality"
-                >
-                  <VfQuality />
-                </button>
-                {qualityMenu && (
-                  <div role="menu" className="sf-menu" aria-label="Choose quality">
-                    {CINELITE_QUALITIES.map((q) => (
-                      <div
-                        key={q.value}
-                        role="menuitemradio"
-                        tabIndex={0}
-                        onClick={() => {
-                          sendCommand(provider.commands?.setState?.({ quality: q.value }));
-                          setQualityMenu(false);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            sendCommand(provider.commands?.setState?.({ quality: q.value }));
-                            setQualityMenu(false);
-                          }
-                        }}
-                        className="sf-menu-row"
-                      >
-                        <span className="min-w-0 flex-1 text-left">
-                          <span className="sf-menu-name">{q.label}</span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
+            )}
 
-          {provider.id === 'vidrift-custom' && (
-            <>
-              {/* Real play/pause + ±10s skip: VidRift's vidrift:play / vidrift:pause / vidrift:skip. */}
-              <button
-                type="button"
-                onClick={() => sendCommand(provider.commands?.skip?.(-10))}
-                className="sf-btn"
-                aria-label="Back 10 seconds"
-              >
-                <VfSkipBack />
-              </button>
-              <button
-                type="button"
-                onClick={() => sendCommand(provider.commands?.playPause?.(paused ? 'play' : 'pause'))}
-                className="sf-btn"
-                aria-label={paused ? 'Play' : 'Pause'}
-              >
-                {paused ? <VfPlaySmall /> : <VfPauseSmall />}
-              </button>
-              <button
-                type="button"
-                onClick={() => sendCommand(provider.commands?.skip?.(10))}
-                className="sf-btn"
-                aria-label="Forward 10 seconds"
-              >
-                <VfSkipForward />
-              </button>
-              {/* Real volume + mute: VidRift's vidrift:set / vidrift:state round-trip. */}
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => sendCommand(provider.commands?.setState?.({ muted: !vrState.muted }))}
-                  className="sf-btn"
-                  aria-pressed={vrState.muted}
-                  aria-label={vrState.muted ? 'Unmute' : 'Mute'}
-                >
-                  {vrState.muted || vrState.volume === 0 ? <VfMuted /> : <VfVolume />}
-                </button>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={vrState.muted ? 0 : vrState.volume}
-                  onChange={(e) => sendCommand(provider.commands?.setState?.({ volume: Number(e.target.value), muted: false }))}
-                  style={{ accentColor: playerTheme.hex }}
-                  className="h-1 w-[72px] cursor-pointer"
-                  aria-label="Volume"
-                />
-              </div>
-              {/* Real elapsed / total time, from the same vidrift:state the scrubber above reads. */}
-              <span className="sf-vr-time" aria-hidden="true">
-                {formatTime(scrubTime ?? vrProgress.currentTime)} / {formatTime(vrProgress.duration)}
-              </span>
-              {/* Real subtitle / audio tracks: only shown once VidRift's state has told us this title has any. */}
-              {vrState.subtitles.length > 0 && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setVrMenu((v) => (v === 'subtitles' ? null : 'subtitles'))}
-                    className={`sf-btn ${vrMenu === 'subtitles' ? 'is-active' : ''}`}
-                    aria-expanded={vrMenu === 'subtitles'}
-                    aria-haspopup="menu"
-                    aria-label="Subtitles"
-                  >
-                    <VfSubtitles />
-                  </button>
-                  {vrMenu === 'subtitles' && (
-                    <div role="menu" className="sf-menu" aria-label="Choose subtitles">
-                      {vrState.subtitles.map((s) => (
-                        <div
-                          key={s.value}
-                          role="menuitemradio"
-                          tabIndex={0}
-                          aria-checked={vrState.subtitle === s.value}
-                          onClick={() => {
-                            sendCommand(provider.commands?.setState?.({ subtitle: s.value }));
-                            setVrMenu(null);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              sendCommand(provider.commands?.setState?.({ subtitle: s.value }));
-                              setVrMenu(null);
-                            }
-                          }}
-                          className="sf-menu-row"
-                        >
-                          <span className="min-w-0 flex-1 text-left">
-                            <span className="sf-menu-name" style={vrState.subtitle === s.value ? { color: playerTheme.hex } : undefined}>
-                              {s.label}
-                            </span>
-                          </span>
-                          <span className="sf-menu-end">{vrState.subtitle === s.value ? <VfPlaying /> : null}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              {vrState.audios.length > 1 && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setVrMenu((v) => (v === 'audio' ? null : 'audio'))}
-                    className={`sf-btn ${vrMenu === 'audio' ? 'is-active' : ''}`}
-                    aria-expanded={vrMenu === 'audio'}
-                    aria-haspopup="menu"
-                    aria-label="Audio"
-                  >
-                    <VfAudio />
-                  </button>
-                  {vrMenu === 'audio' && (
-                    <div role="menu" className="sf-menu" aria-label="Choose audio language">
-                      {vrState.audios.map((a) => (
-                        <div
-                          key={a.value}
-                          role="menuitemradio"
-                          tabIndex={0}
-                          aria-checked={vrState.audio === a.value}
-                          onClick={() => {
-                            sendCommand(provider.commands?.setState?.({ audio: a.value }));
-                            setVrMenu(null);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              sendCommand(provider.commands?.setState?.({ audio: a.value }));
-                              setVrMenu(null);
-                            }
-                          }}
-                          className="sf-menu-row"
-                        >
-                          <span className="min-w-0 flex-1 text-left">
-                            <span className="sf-menu-name" style={vrState.audio === a.value ? { color: playerTheme.hex } : undefined}>
-                              {a.label}
-                            </span>
-                          </span>
-                          <span className="sf-menu-end">{vrState.audio === a.value ? <VfPlaying /> : null}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              {/* Our own fullscreen button: VidRift's is hidden (hide=fullscreen); fs=parent hands us the job. */}
-              <button
-                type="button"
-                onClick={() => {
-                  const box = rootRef.current;
-                  if (!box) return;
-                  if (document.fullscreenElement === box) document.exitFullscreen().catch(() => undefined);
-                  else box.requestFullscreen().catch(() => undefined);
-                }}
-                className="sf-btn"
-                aria-pressed={isFullscreen}
-                aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
-              >
-                {isFullscreen ? <VfFsExit /> : <VfFsEnter />}
-              </button>
-            </>
-          )}
-
-          {provider.id === 'vidfast' && (
             <div className="relative">
               <button
                 type="button"
@@ -1574,9 +1173,9 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
                 </div>
               )}
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Episodes panel: Netflix's own (season header, expanding episode rows, season list) */}
       {mediaType === 'tv' && panel && (
