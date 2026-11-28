@@ -525,7 +525,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 }
 /* Opened from a card: grows out of that card (transform-origin is set to the card's position). */
 .nf-title-modal.is-from-card { transform: scale(0.82); }
-.nf-title-overlay.is-open .nf-title-modal { opacity: 1; transform: none; }
+/* Reverse-engineered from Netflix's own title card: its resting transform is never "none" — it's
+   always an active (if identity) 3D transform (translateZ(0px) in its own inline style), which is
+   what actually keeps a box this size pinned to its own GPU layer permanently. will-change is only
+   a hint for an upcoming change and some engines will still tear the layer down once there's no
+   live transform value to justify it — which is exactly what our previous "transform: none" at
+   rest was doing, undoing the promotion the moment the open animation finished and scrolling began.
+   translateZ(0) is a visual no-op (0 depth) but forces the same persistent compositor layer Netflix
+   relies on, so scrolling only ever has to move that layer, never re-rasterize the rounded clip. */
+.nf-title-overlay.is-open .nf-title-modal { opacity: 1; transform: translateZ(0); }
 .nf-title-close {
   position: absolute; right: 1em; top: 1em; z-index: 5; display: flex; height: 36px; width: 36px; align-items: center; justify-content: center;
   border-radius: 9999px; background: #181818; color: #fff; transition: background-color 0.2s, transform 0.45s var(--sf-spring-soft);
