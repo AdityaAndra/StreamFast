@@ -837,29 +837,7 @@ const TitlePage: React.FC<TitlePageProps> = ({ mediaType, id, autoPlay, onClose 
       onTouchStart={() => (stopRestore.current = true)}
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
-      <div
-        ref={modalRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Title details"
-        className={`nf-title-modal outline-none ${origin ? 'is-from-card' : ''}`}
-        onWheel={(e) => {
-          // Belt-and-suspenders alongside the CSS fix (see index.css's .nf-title-modal override):
-          // forward the wheel delta to the real scroll container ourselves, so scrolling over this
-          // card's content is never at the mercy of native scroll-chaining through a non-scrolling,
-          // overflow:hidden wrapper — whatever the browser does with the native event, our own
-          // scrollTop update always happens. The card itself never scrolls (it has no overflow of
-          // its own), so this never competes with anything; it only ever moves the real container.
-          const box = scroller.current;
-          if (!box) return;
-          stopRestore.current = true;
-          const max = box.scrollHeight - box.clientHeight;
-          if (max <= 0) return;
-          box.scrollTop = Math.min(max, Math.max(0, box.scrollTop + e.deltaY));
-          e.preventDefault();
-        }}
-      >
+      <div ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Title details" className={`nf-title-modal outline-none ${origin ? 'is-from-card' : ''}`}>
         <button type="button" onClick={close} className="nf-title-close" aria-label="Close">
           <CloseIcon className="h-5 w-5" />
         </button>
