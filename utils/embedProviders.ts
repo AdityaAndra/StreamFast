@@ -3,12 +3,20 @@
  *
  * StreamFast tries each provider in order and switches to the next one if the current
  * provider hasn't reported real playback (a valid "ready" signal from the embed) within
- * PROVIDER_TIMEOUT_MS. CineLite is primary: its own-source backend plays instantly and
- * reports rich progress events. The rest are third-party iframe embeds kept as fail-safes,
- * each on its own backend so one outage never takes down more than one of them.
+ * PROVIDER_TIMEOUT_MS: VidFast first (our own fully custom-built player chrome, "Direct"),
+ * then six third-party iframe embeds in a row as fail-safes, each on its own backend so
+ * one outage never takes down more than one of them. Crossing from VidFast into any of the
+ * other six is also what flips the on-screen "Direct"/"Embed" look (see WatchPage) — it's
+ * purely a function of which provider is currently active, auto-picked or manually chosen.
  *
  * Every provider is free: all are plain iframes served from someone else's domain, same
- * cost (zero) as the current single-source VidFast setup. No server of our own is involved.
+ * cost (zero) as the original single-source VidFast setup. No server of our own is involved.
+ *
+ * The six Embed providers are deliberately left with nothing beyond the URL options their own
+ * docs describe for starting playback (autoplay, start position, their own branding color) —
+ * no hide=/fs=/ui=channel style flags that would strip or replace their native chrome. Embed
+ * means their own player, exactly as they built it: their own controls, their own pause
+ * screen, nothing of ours drawn on top.
  */
 
 export const PROVIDER_TIMEOUT_MS = 10000;
@@ -25,7 +33,9 @@ export type ProviderMessage = {
   currentTime?: number;
   duration?: number;
   ready?: boolean;
-  // Pushed by the few providers whose embed actually reports/accepts these (see `commands` below).
+  // Pushed by the few providers whose embed actually reports these; we only ever use them to
+  // save Continue Watching progress in the background — Embed providers get no volume/subtitle/
+  // audio UI of ours, but we still listen quietly so resuming a title later works either way.
   volume?: number;
   muted?: boolean;
   subtitle?: string;
@@ -35,8 +45,6 @@ export type ProviderMessage = {
   quality?: string;
   /** A command we sent was refused (e.g. sent before the stream was ready). Not fatal; surfaced for logging. */
   commandError?: { command: string; field?: string; reason: string };
-  /** VidRift only (fs=parent): the viewer pressed F / double-clicked and wants us to own fullscreen. */
-  fullscreenRequest?: boolean;
 };
 
 export interface EmbedProvider {
@@ -47,17 +55,12 @@ export interface EmbedProvider {
   tvUrl: (tmdbId: number, season: number, episode: number, opts: ProviderUrlOpts) => string;
   parseMessage: (data: any) => ProviderMessage | null;
   allowSandbox: boolean;
-  /** Messages our page can POST to the embed. Omit a method entirely when the provider has
-   *  no documented way to do that — most don't accept anything beyond their URL options. */
+  /** Messages our page can POST to the embed. Only VidFast (Direct) ever actually sends these —
+   *  Embed providers get no custom buttons to drive them, so these commands never fire for them. */
   commands?: {
-    /** Ask the embed to (re)send its current state once, right after it loads. */
     getState?: () => any;
     playPause?: (action: 'play' | 'pause' | 'toggle') => any;
     setState?: (patch: { volume?: number; muted?: boolean; subtitle?: string; audio?: string; quality?: string }) => any;
-    /** VidRift only: relative seek (±seconds), absolute seek, and reporting our own fullscreen state. */
-    skip?: (seconds: number) => any;
-    seek?: (time: number) => any;
-    setFullscreenState?: (on: boolean) => any;
   };
 }
 
@@ -73,36 +76,8 @@ const qs = (params: Record<string, string | number | boolean | undefined>) =>
     .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
     .join('&');
 
-// Every VidRift native control our own custom-bar overlay replaces (see WatchPage's "vidrift-custom"
-// block): nothing of its own chrome is left on screen once this takes effect. The plain "vidrift"
-// provider below hides only its episode list (matching how other sites embed it) and keeps everything
-// else — its own scrubber, play/pause, volume, subtitles, settings, pause card — exactly as VidRift built it.
-const VIDRIFT_HIDE = 'progress,play,volume,skip,time,title,server,next,episodes,subtitles,settings,lock,pip,cast,fullscreen,gradient,pausecard';
-
-const CineLite: EmbedProvider = {
-  id: 'cinelite',
-  name: 'CineLite',
-  origins: ['https://embed.cinelite.xyz'],
-  movieUrl: (id, o) => `https://embed.cinelite.xyz/${id}?${qs({ t: o.startAt, color: o.theme, ui: 'channel' })}`,
-  tvUrl: (id, s, e, o) => `https://embed.cinelite.xyz/${id}/${s}/${e}?${qs({ t: o.startAt, color: o.theme, ui: 'channel' })}`,
-  parseMessage: (d) => {
-    if (!d || typeof d !== 'object') return null;
-    if (d.type === 'CINELITE_PLAYBACK_PROGRESS') {
-      const p = d.payload || {};
-      return { ready: true, currentTime: p.currentTime, duration: p.duration, ended: !!p.completed };
-    }
-    if (d.type === 'CINELITE_PLAYER_STATE') return { ready: true, playing: !!d.payload?.playing };
-    return null;
-  },
-  allowSandbox: true,
-  commands: {
-    // Channel-mode (ui=channel, set in the URL above) listens for play/pause/toggle from our buttons.
-    playPause: (action) => ({ type: 'CINELITE_CMD', action }),
-    // CineLite only takes quality from us; it has no inbound volume/subtitle/audio message.
-    setState: (patch) => (patch.quality ? { type: 'CINELITE_SYNC_SETTINGS', preferredQuality: patch.quality } : null),
-  },
-};
-
+// Direct: our own fully custom-built player chrome (pause screen, title, episodes panel, bottom
+// bar, mouse-sync-cover) sits on top of VidFast's embed, driven by its minimal status-query API.
 const VidFast: EmbedProvider = {
   id: 'vidfast',
   name: 'VidFast',
@@ -119,6 +94,27 @@ const VidFast: EmbedProvider = {
       return { ready: typeof p.duration === 'number' && p.duration > 0, playing: p.playing, currentTime: p.currentTime, duration: p.duration, ended: p.event === 'ended' };
     }
     if (d.type === 'MEDIA_DATA') return { ready: true };
+    return null;
+  },
+  allowSandbox: true,
+};
+
+// Everything below is Embed: plain iframes, their own native player end to end. No hide=, no
+// fs=parent, no ui=channel — only the URL options each provider's own docs list for starting
+// playback (autoplay, start position, their own brand-color option where they offer one).
+const CineLite: EmbedProvider = {
+  id: 'cinelite',
+  name: 'CineLite',
+  origins: ['https://embed.cinelite.xyz'],
+  movieUrl: (id, o) => `https://embed.cinelite.xyz/${id}?${qs({ t: o.startAt, color: o.theme })}`,
+  tvUrl: (id, s, e, o) => `https://embed.cinelite.xyz/${id}/${s}/${e}?${qs({ t: o.startAt, color: o.theme })}`,
+  parseMessage: (d) => {
+    if (!d || typeof d !== 'object') return null;
+    if (d.type === 'CINELITE_PLAYBACK_PROGRESS') {
+      const p = d.payload || {};
+      return { ready: true, currentTime: p.currentTime, duration: p.duration, ended: !!p.completed };
+    }
+    if (d.type === 'CINELITE_PLAYER_STATE') return { ready: true, playing: !!d.payload?.playing };
     return null;
   },
   allowSandbox: true,
@@ -152,75 +148,30 @@ const Vidora: EmbedProvider = {
   allowSandbox: true,
 };
 
-const vidriftParseMessage = (d: any): ProviderMessage | null => {
-  if (!d || typeof d !== 'object' || typeof d.type !== 'string' || !d.type.startsWith('vidrift:')) return null;
-  if (d.type === 'vidrift:state') {
-    return {
-      ready: true,
-      playing: typeof d.paused === 'boolean' ? !d.paused : undefined,
-      currentTime: d.currentTime,
-      duration: d.duration,
-      ended: typeof d.currentTime === 'number' && typeof d.duration === 'number' && d.duration > 0 && d.currentTime >= d.duration - 0.5,
-      volume: d.volume,
-      muted: d.muted,
-      subtitle: d.subtitle,
-      subtitles: d.subtitles,
-      audio: d.audio,
-      audios: d.audios,
-      quality: d.quality,
-    };
-  }
-  if (d.type === 'vidrift:command-error') return { commandError: { command: d.command, field: d.field, reason: d.reason } };
-  if (d.type === 'vidrift:fullscreen') return { fullscreenRequest: !!d.on };
-  return null;
-};
-
-const vidriftCommands = {
-  getState: () => ({ type: 'vidrift:get-state' }),
-  playPause: (action: 'play' | 'pause' | 'toggle') => (action === 'pause' ? { type: 'vidrift:pause' } : action === 'play' ? { type: 'vidrift:play' } : null),
-  setState: (patch: { volume?: number; muted?: boolean; subtitle?: string; audio?: string; quality?: string }) => {
-    const { quality, ...rest } = patch; // VidRift takes quality too, but it's outside this task's scope
-    return Object.keys(rest).length ? { type: 'vidrift:set', ...rest } : null;
-  },
-  // Full custom bar extras: relative ±seconds skip, absolute seek (resume), and echoing our own
-  // fullscreen state back so the player (fs=parent) always agrees with what our page is doing.
-  skip: (seconds: number) => ({ type: 'vidrift:skip', seconds }),
-  seek: (time: number) => ({ type: 'vidrift:resume', currentTime: time }),
-  setFullscreenState: (on: boolean) => ({ type: 'vidrift:fullscreen-state', on }),
-};
-
-// VidRift, native look: like most sites that embed it (e.g. the one this was reverse-engineered
-// from), we hide only its episode list — our own panel replaces that — and leave every other
-// VidRift control exactly as it ships: its own scrubber, play/pause, volume, subtitles, settings,
-// quality/server picker and pause card. fs=parent still hands fullscreen to our page (same box as
-// our back arrow/title), so our top bar stays visible in fullscreen the same way it does elsewhere.
+// VidRift's own message is `vidrift:state` (resent whenever anything in it changes) and
+// `vidrift:command-error`. We only ever read this quietly for Continue Watching — no fs=parent,
+// no hide=, so VidRift owns fullscreen and every control itself, exactly as it ships.
 const VidRift: EmbedProvider = {
   id: 'vidrift',
   name: 'VidRift',
   origins: ['https://embed.vidrift.net'],
-  movieUrl: (id, o) =>
-    `https://embed.vidrift.net/embed/movie/${id}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme, hide: 'episodes', fs: 'parent' })}`,
-  tvUrl: (id, s, e, o) =>
-    `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme, hide: 'episodes', fs: 'parent' })}`,
-  parseMessage: vidriftParseMessage,
+  movieUrl: (id, o) => `https://embed.vidrift.net/embed/movie/${id}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme })}`,
+  tvUrl: (id, s, e, o) => `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme })}`,
+  parseMessage: (d) => {
+    if (!d || typeof d !== 'object' || typeof d.type !== 'string' || !d.type.startsWith('vidrift:')) return null;
+    if (d.type === 'vidrift:state') {
+      return {
+        ready: true,
+        playing: typeof d.paused === 'boolean' ? !d.paused : undefined,
+        currentTime: d.currentTime,
+        duration: d.duration,
+        ended: typeof d.currentTime === 'number' && typeof d.duration === 'number' && d.duration > 0 && d.currentTime >= d.duration - 0.5,
+      };
+    }
+    if (d.type === 'vidrift:command-error') return { commandError: { command: d.command, field: d.field, reason: d.reason } };
+    return null;
+  },
   allowSandbox: false,
-  commands: vidriftCommands,
-};
-
-// VidRift, our own full custom bar: hide=... removes VidRift's whole native bar/pause card — our
-// overlay (scrubber, play/pause, skip, volume, time, subtitles, audio, fullscreen) replaces every
-// one of these, built entirely from VidRift's own documented commands and state.
-const VidRiftCustom: EmbedProvider = {
-  id: 'vidrift-custom',
-  name: 'VidRift (Custom)',
-  origins: ['https://embed.vidrift.net'],
-  movieUrl: (id, o) =>
-    `https://embed.vidrift.net/embed/movie/${id}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme, hide: VIDRIFT_HIDE, fs: 'parent' })}`,
-  tvUrl: (id, s, e, o) =>
-    `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme, hide: VIDRIFT_HIDE, fs: 'parent' })}`,
-  parseMessage: vidriftParseMessage,
-  allowSandbox: false,
-  commands: vidriftCommands,
 };
 
 const VidZee: EmbedProvider = {
@@ -251,17 +202,13 @@ const VidRock: EmbedProvider = {
   allowSandbox: true,
 };
 
-// The auto-cascade order (also the fallback chain if a title doesn't play): CineLite first (its own
-// backend, instant start), VidRift in its native look, then the rest. "VidRift (Custom)" is never
-// auto-picked — it's the exact same backend as "VidRift", just with our own bar instead of its own,
-// so cascading through both would only waste the one real attempt VidRift gets.
-export const PROVIDERS: EmbedProvider[] = [CineLite, VidFast, Cinezo, Vidora, VidRift, VidZee, VidRock];
+// One continuous fallback chain: VidFast (Direct) first, then the six Embed providers in a row.
+// If the active one doesn't prove it's really playing within PROVIDER_TIMEOUT_MS, we move to the
+// next — all the way through the list, not just within one group. Whichever provider ends up
+// active also decides the on-screen look: VidFast is Direct-style (our full chrome), anything
+// else is Embed-style (their own player, "Servers & Mode" floats top-center, nothing else of ours).
+export const PROVIDERS: EmbedProvider[] = [VidFast, CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock];
 
-// Everything a viewer can manually pick from the "Servers & Mode" menu: the cascade list, plus our
-// custom-bar take on VidRift alongside its native one. "Direct" in that menu means CineLite
-// (DIRECT_PROVIDER_ID); every other entry — including both VidRift look is "Embed".
-export const SELECTABLE_PROVIDERS: EmbedProvider[] = [...PROVIDERS, VidRiftCustom];
+export const DIRECT_PROVIDER_ID = 'vidfast';
 
-export const DIRECT_PROVIDER_ID = 'cinelite';
-
-export const findProvider = (id: string) => SELECTABLE_PROVIDERS.find((p) => p.id === id);
+export const findProvider = (id: string) => PROVIDERS.find((p) => p.id === id);
