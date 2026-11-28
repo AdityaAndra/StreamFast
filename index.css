@@ -565,6 +565,21 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   transform: translateY(11.2em); transition: transform 250ms ease; will-change: transform;
 }
 .sf-bottom.is-on, .sf-bottom.is-stuck { transform: none; }
+/* VidFast's own remaining controls (play/pause, scrubber, volume, subtitles, settings, fullscreen,
+   cast) are drawn by its own cross-origin iframe and hide on ITS OWN idle timer, which only sees
+   real physical mouse movement over the open "hole" in our mouse-sync-cover (see the hover-sync
+   comment below) — never synthetic events, and never while the cursor instead rests on one of our
+   own buttons/menus (Episodes, Server, Servers & Mode), since those sit above the cover and catch
+   the real pointer themselves. We force OUR OWN row to stay up while any of those is open, but we
+   have no way to also keep VidFast's bar awake, so without this it can fade out on its own after
+   its own ~3s, visibly out of sync with ours staying put. This backdrop (only while a menu/panel is
+   actually open, not during ordinary hover) masks that strip the same way the pause screen's own
+   gradient already does, so a VidFast fade underneath is never visible instead of looking broken. */
+.sf-bottom.has-menu { z-index: 3; }
+.sf-bottom.has-menu::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -2.4em; bottom: -3em; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.72) 45%, rgba(0, 0, 0, 0.18) 85%, rgba(0, 0, 0, 0) 100%);
+}
 .sf-bottom > .sf-title, .sf-bottom > .sf-right { opacity: 0; transition: opacity 250ms ease; }
 .sf-bottom.is-on > .sf-title, .sf-bottom.is-on > .sf-right, .sf-bottom.is-stuck > .sf-right { opacity: 1; }
 .sf-bottom .sf-right { pointer-events: auto; }
