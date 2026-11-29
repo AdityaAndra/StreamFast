@@ -15,6 +15,8 @@ export interface Tile {
   /** Franchise tiles: the franchise's own title logo, shown instead of the name. */
   logo?: string | null;
   variant: 'light' | 'dark' | 'art';
+  /** Studio/production logos only: plain black line art, safe to CSS-invert to white on our dark tile. */
+  invert?: boolean;
 }
 
 export const BRAND_VIEW_ALL: Record<BrandKind, string> = {
@@ -43,7 +45,7 @@ export const useBrandTiles = (kind: BrandKind, mediaType?: 'movie' | 'tv', regio
     if (!companies.data && !companies.error) return undefined;
     return list.map((b) => {
       const logo = companies.data?.[String(b.logoId)]?.logo;
-      return { key: b.key, to: `/${kind === 'studios' ? 'studio' : 'production'}/${b.key}${qs}`, label: b.name, img: logo ? tmdbImage(logo, 'w300') : null, variant: 'light' };
+      return { key: b.key, to: `/${kind === 'studios' ? 'studio' : 'production'}/${b.key}${qs}`, label: b.name, img: logo ? tmdbImage(logo, 'w300') : null, variant: 'light', invert: b.invert };
     });
   }
   if (kind === 'providers') {
@@ -93,7 +95,14 @@ export const BrandTile: React.FC<{ tile: Tile }> = ({ tile }) => {
   return (
     <Link to={tile.to} aria-label={tile.label} className={`nf-brand hover:z-10 ${tile.variant === 'dark' ? 'is-dark' : ''}`}>
       {tile.img ? (
-        <img src={tile.img} alt="" loading="lazy" decoding="async" onLoad={() => setLoaded(true)} className={loaded ? 'is-loaded' : ''} />
+        <img
+          src={tile.img}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          className={`${loaded ? 'is-loaded' : ''} ${tile.invert ? 'is-mono' : ''}`}
+        />
       ) : (
         <span className="nf-brand-name">{tile.label}</span>
       )}
