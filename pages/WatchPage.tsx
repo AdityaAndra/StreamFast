@@ -30,9 +30,9 @@ const BLOCK = 3;
 const FINE_POINTER = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 /** VidFast adds a picture-in-picture button when the browser supports it (4 buttons on the right instead of 3). */
 const HAS_PIP = typeof document !== 'undefined' && !!(document as any).pictureInPictureEnabled;
-/** VidFast's servers, as its own server menu lists them (badge + details). "Auto" lets the player pick.
+/** VidFast's servers, as its own server menu lists them (badge + details).
     Kept in sync with VidFast every 6 hours by .github/workflows/vidfast-servers.yml: new servers appear here,
-    removed ones disappear (a saved default that no longer exists falls back to Auto). */
+    removed ones disappear (a saved default that no longer exists falls back to VidFast's own default server). */
 const SERVER_INFO: { name: string; badge: string; details: string }[] = (VIDFAST_SERVERS as { name: string; badge?: string; details?: string }[])
   .filter((x) => x && typeof x.name === 'string' && x.name)
   .map((x) => ({ name: x.name, badge: x.badge || '', details: x.details || '' }));
@@ -168,7 +168,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
     // Our page shows the title and server picker itself (Netflix layout), so hide VidFast's.
     // No autoPlay param: VidFast's player currently stalls on "Loading, one moment" when it is set
     // (tested Nov 2026), so the viewer presses Play once in the player instead.
-    const theme = `theme=${playerTheme.hex.replace('#', '')}&title=false&hideServer=true${server ? `&server=${server}` : ''}`;
+    const theme = `theme=${playerTheme.hex.replace('#', '')}&title=false&hideServer=true&sub=en${server ? `&server=${server}` : ''}`;
     let resume = (switchAt && switchAt.ep === epKey ? switchAt.t : undefined) ?? startAt;
     if (resume === undefined && saved?.progress.watched && saved.progress.duration) {
       const same = mediaType === 'movie' || (saved.progress.season === season && saved.progress.episode === episode);
@@ -648,17 +648,17 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
               className={`sf-btn ${serverMenu ? 'is-active' : ''}`}
               aria-expanded={serverMenu}
               aria-haspopup="menu"
-              aria-label={`Server: ${server || 'Auto'}`}
+              aria-label={server ? `Server: ${server}` : 'Server'}
             >
               <VfCloud />
             </button>
             {serverMenu && (
               <div role="menu" className="sf-menu" aria-label="Choose server">
-                {[{ name: '', badge: '', details: 'Best available server' }, ...SERVER_INFO].map((x) => {
+                {SERVER_INFO.map((x) => {
                   const on = server === x.name;
                   return (
                     <div
-                      key={x.name || 'auto'}
+                      key={x.name}
                       role="menuitemradio"
                       tabIndex={0}
                       aria-checked={on}
@@ -674,7 +674,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
                       <span className="sf-menu-badge">{x.badge ? <img src={x.badge} alt="" /> : <VfCloud />}</span>
                       <span className="min-w-0 flex-1 text-left">
                         <span className="sf-menu-name" style={on ? { color: playerTheme.hex } : undefined}>
-                          {x.name || 'Auto'}
+                          {x.name}
                         </span>
                         <span className="sf-menu-details">{x.details}</span>
                       </span>
@@ -687,7 +687,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
                           toggleDefault(x.name);
                         }}
                         aria-pressed={defaultServer === x.name}
-                        aria-label={defaultServer === x.name ? `${x.name || 'Auto'} is your default server` : `Make ${x.name || 'Auto'} your default server`}
+                        aria-label={defaultServer === x.name ? `${x.name} is your default server` : `Make ${x.name} your default server`}
                       >
                         <VfStar filled={defaultServer === x.name} />
                       </button>
