@@ -4,7 +4,7 @@ import SkeletonCarousel from './SkeletonCarousel';
 import { Link, BrandKind } from '../utils/router';
 import { usePerRow } from '../utils/artwork';
 import { tmdbImage } from '../utils/media';
-import { STUDIOS, PRODUCTION_HOUSES, FRANCHISE_IDS, franchiseLogo, getRegion, saveRegion, useCompanies, useCollections, useProviders, REGIONS } from '../utils/brands';
+import { STUDIOS, PRODUCTION_HOUSES, FRANCHISE_IDS, franchiseLogo, getRegion, saveRegion, useCompanies, useCollections, useProviders, REGIONS, PROVIDER_LOGO_OVERRIDES } from '../utils/brands';
 import type { RowDef } from '../utils/rows';
 
 export interface Tile {
@@ -15,6 +15,8 @@ export interface Tile {
   /** Franchise tiles: the franchise's own title logo, shown instead of the name. */
   logo?: string | null;
   variant: 'light' | 'dark' | 'art';
+  /** Plain monochrome wordmark logos only: safe to CSS-invert to the right color on our card. */
+  invert?: boolean;
 }
 
 export const BRAND_VIEW_ALL: Record<BrandKind, string> = {
@@ -49,13 +51,19 @@ export const useBrandTiles = (kind: BrandKind, mediaType?: 'movie' | 'tv', regio
   if (kind === 'providers') {
     if (!providers.data) return providers.error ? [] : undefined;
     const regionQs = regionOverride ? `region=${regionOverride}` : '';
-    return providers.data.providers.map((p) => ({
-      key: String(p.id),
-      to: `/provider/${p.id}${qs || regionQs ? `?${[qs.slice(1), regionQs].filter(Boolean).join('&')}` : ''}`,
-      label: p.name,
-      img: p.logo ? tmdbImage(p.logo, 'w185') : null,
-      variant: 'dark',
-    }));
+    return providers.data.providers.map((p) => {
+      const override = PROVIDER_LOGO_OVERRIDES[p.id];
+      return {
+        key: String(p.id),
+        to: `/provider/${p.id}${qs || regionQs ? `?${[qs.slice(1), regionQs].filter(Boolean).join('&')}` : ''}`,
+        label: p.name,
+        // Transparent wordmark override, shown the same way (and same card) as Studios/Production, when we
+        // have one verified; otherwise fall back to TMDB's own opaque app icon on the dark app-icon card.
+        img: override ? override.logo : (p.logo ? tmdbImage(p.logo, 'w185') : null),
+        variant: override ? 'light' : 'dark',
+        invert: override?.invert,
+      };
+    });
   }
   if (!collections.data) return collections.error ? [] : undefined;
   return FRANCHISE_IDS.flatMap((id) => {
@@ -93,7 +101,14 @@ export const BrandTile: React.FC<{ tile: Tile }> = ({ tile }) => {
   return (
     <Link to={tile.to} aria-label={tile.label} className={`nf-brand hover:z-10 ${tile.variant === 'dark' ? 'is-dark' : ''}`}>
       {tile.img ? (
-        <img src={tile.img} alt="" loading="lazy" decoding="async" onLoad={() => setLoaded(true)} className={loaded ? 'is-loaded' : ''} />
+        <img
+          src={tile.img}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          className={`${loaded ? 'is-loaded' : ''} ${tile.invert ? 'is-mono' : ''}`}
+        />
       ) : (
         <span className="nf-brand-name">{tile.label}</span>
       )}
