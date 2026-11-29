@@ -64,7 +64,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
     {/* Open source + bug reports. Buttons use the dedicated .nf-footer-btn style (small, quiet) -- NOT .nf-btn,
         which is the big hero CTA class (Play/More Info). A stale CDN read of this file earlier in the session
         re-introduced .nf-btn here by accident across several pushes; this is the corrected, verified state. */}
-    <div className="mb-9 flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-9 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-5">
       <div className="min-w-0">
         <p className="text-[15px] font-semibold text-white">Found a problem or have an idea?</p>
         <p className="mt-1 leading-relaxed">StreamFast is open source. Report a problem or request a new feature on GitHub: the page you're on is added for you.</p>
@@ -110,12 +110,11 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
       </div>
     </div>
 
-    {/* Both blocks now actually span the row (links block kept its intrinsic width before, leaving the whole
-        middle unused because the text block next to it was artificially capped at max-w-md and pushed flush
-        right) -- the text block now grows to fill the remaining space (flex-1) so it reaches into that middle
-        gap, with its own text centered *within that space* (not flush right), while its right edge still lands
-        at the same footer gutter as before -- nothing moved, the empty space between them is just gone. */}
-    <div className="mb-8 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+    {/* flex-wrap (not a sm: breakpoint) so this reflows off the ACTUAL rendered width of the 70% column,
+        not the full window width -- a sm: breakpoint was tripping at the wrong point because this row lives
+        inside that narrower column. The paragraph is capped at max-w-[29rem] so it reliably balances into
+        3 lines instead of 2, and items-center vertically centers it against the taller links list. */}
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-8">
       <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
         <FooterLink onClick={() => onNavigate('home')}>Home</FooterLink>
         <FooterLink onClick={() => onNavigate('tv-shows')}>TV Shows</FooterLink>
@@ -127,7 +126,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
         <ExtLink href={REPO + '/issues'}>Known issues</ExtLink>
         <ExtLink href="https://www.themoviedb.org/">Data by TMDB</ExtLink>
       </ul>
-      <p className="flex-1 text-[11px] leading-relaxed sm:text-center [text-wrap:balance]">
+      <p className="max-w-[29rem] flex-1 text-center text-[11px] leading-relaxed [text-wrap:balance]">
         This product uses the TMDB API but is not endorsed or certified by TMDB. IMDb ratings: information courtesy of IMDb (imdb.com), used with permission. Streams are provided by VidFast and other multiple sources.
       </p>
     </div>
