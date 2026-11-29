@@ -57,7 +57,7 @@ const ExtLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, 
 );
 
 const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) => (
-  <footer className="mx-auto max-w-[980px] px-[4%] pb-10 pt-16 text-[13px] text-[#808080]">
+  <footer className="px-[4%] pb-10 pt-16 text-[13px] text-[#808080]">
     {/* Open source + bug reports */}
     <div className="mb-9 flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -69,7 +69,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           href={REPO}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-footer-btn"
+          className="nf-btn nf-btn-grey"
           aria-label="StreamFast on GitHub (opens in a new tab)"
         >
           <GitHubIcon />
@@ -82,7 +82,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-footer-btn"
+          className="nf-btn nf-btn-grey"
           aria-label="Request a new feature on GitHub (opens in a new tab)"
         >
           <IdeaIcon />
@@ -96,7 +96,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-footer-btn is-primary"
+          className="nf-btn nf-btn-white"
           aria-label="Report a problem on GitHub (opens in a new tab)"
         >
           <BugIcon />
@@ -105,21 +105,26 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
       </div>
     </div>
 
-    <ul className="mb-8 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
-      <FooterLink onClick={() => onNavigate('home')}>Home</FooterLink>
-      <FooterLink onClick={() => onNavigate('tv-shows')}>TV Shows</FooterLink>
-      <FooterLink onClick={() => onNavigate('movies')}>Movies</FooterLink>
-      <FooterLink onClick={() => onNavigate('my-list')}>My Content</FooterLink>
-      <FooterLink onClick={onThemeSelect}>Player theme</FooterLink>
-      <FooterLink onClick={onExport}>Export history</FooterLink>
-      <ExtLink href={REPO}>Source code</ExtLink>
-      <ExtLink href={REPO + '/issues'}>Known issues</ExtLink>
-      <ExtLink href="https://www.themoviedb.org/">Data by TMDB</ExtLink>
-    </ul>
-    <p className="mb-2 text-[11px] leading-relaxed">
-      This product uses the TMDB API but is not endorsed or certified by TMDB. IMDb ratings: information courtesy of IMDb (imdb.com), used with permission. Streams are provided by VidFast.
-    </p>
-    <p className="flex flex-wrap items-center gap-x-2 text-[11px]">
+    {/* Full-width two-column spread — links on the left, attribution/legal text on the right — instead of
+        one narrow column stacked down the middle, so the footer uses the same side-to-side space as every
+        other full-width section on the site (same 4% gutter as the header and rows). */}
+    <div className="mb-8 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+        <FooterLink onClick={() => onNavigate('home')}>Home</FooterLink>
+        <FooterLink onClick={() => onNavigate('tv-shows')}>TV Shows</FooterLink>
+        <FooterLink onClick={() => onNavigate('movies')}>Movies</FooterLink>
+        <FooterLink onClick={() => onNavigate('my-list')}>My Content</FooterLink>
+        <FooterLink onClick={onThemeSelect}>Player theme</FooterLink>
+        <FooterLink onClick={onExport}>Export history</FooterLink>
+        <ExtLink href={REPO}>Source code</ExtLink>
+        <ExtLink href={REPO + '/issues'}>Known issues</ExtLink>
+        <ExtLink href="https://www.themoviedb.org/">Data by TMDB</ExtLink>
+      </ul>
+      <p className="max-w-md text-[11px] leading-relaxed sm:text-right">
+        This product uses the TMDB API but is not endorsed or certified by TMDB. IMDb ratings: information courtesy of IMDb (imdb.com), used with permission. Streams are provided by VidFast and other multiple sources.
+      </p>
+    </div>
+    <p className="flex flex-wrap items-center justify-center gap-x-2 text-center text-[11px]">
       <span>© {new Date().getFullYear()} StreamFast</span>
       <span aria-hidden="true">·</span>
       <a href={REPO} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white hover:underline">
