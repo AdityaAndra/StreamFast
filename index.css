@@ -223,16 +223,16 @@ img { -webkit-user-drag: none; }
    wrong for a secondary "report a problem" footer card, which should read as quiet and minimal, matching the
    card's own glass surface (bg-white/[0.03], border-white/[0.08]) rather than looking like another hero CTA. */
 .nf-footer-btn {
-  display: inline-flex; align-items: center; gap: 0.4em;
-  height: 34px; padding: 0 14px; border-radius: 9999px;
-  font-size: 13px; font-weight: 500; white-space: nowrap; line-height: 1;
+  display: inline-flex; align-items: center; gap: 0.35em;
+  height: 28px; padding: 0 11px; border-radius: 9999px;
+  font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1;
   background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.85);
   border: 0.8px solid rgba(255, 255, 255, 0.1);
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 .nf-footer-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.18); }
 .nf-footer-btn:active { transform: scale(0.96); }
-.nf-footer-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+.nf-footer-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
 .nf-footer-btn.is-primary { background: rgba(255, 255, 255, 0.92); color: #000; border-color: transparent; }
 .nf-footer-btn.is-primary:hover { background: #fff; }
 
