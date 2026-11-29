@@ -139,6 +139,12 @@ export const PROVIDER_LOGO_OVERRIDES: Record<number, ProviderLogoOverride> = {
   333: { logo: '/logos/channel-5.svg', invert: true }, // "5" / Channel 5 (plain black wordmark)
   593: { logo: '/logos/stv-player.svg' }, // STV Player (real red brand color)
   190: { logo: '/logos/curiosity-stream.svg' }, // Curiosity Stream (already white/orange, made for dark backgrounds)
+  130: { logo: '/logos/sky-store.png' }, // Sky Store (real logo: white "sky" + blue "store" pill)
+  189: { logo: '/logos/curzon-home-cinema.svg', invert: true }, // Curzon Home Cinema (plain black wordmark)
+  137: { logo: '/logos/uktv-play.svg' }, // UKTV Play -- rebranded "U" in July 2024 (TMDB's id/name are stale); real coral brand color
+  100: { logo: '/logos/guidedoc.png' }, // GuideDoc (real logo: "GUIDE" already white, "DOC" + icon already blue)
+  432: { logo: '/logos/flix-premiere.png' }, // Flix Premiere (their own white logo variant, made for dark backgrounds)
+  473: { logo: '/logos/revry.png' }, // Revry (real lime-green brand color)
 };
 
 export interface CompanyInfo { name: string; logo: string | null }
