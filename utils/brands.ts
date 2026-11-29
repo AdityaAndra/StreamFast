@@ -99,6 +99,26 @@ export const franchiseLogo = (id: number, size: 'w300' | 'w500' = 'w500') => {
 
 export const findBrand = (key: string) => [...STUDIOS, ...PRODUCTION_HOUSES].find((b) => b.key === key);
 
+/** TMDB's watch-provider API only ever returns a square, fully opaque app icon (confirmed by pixel scan:
+ *  zero transparent pixels on every provider checked) — there's no transparent-wordmark version to switch
+ *  to from that same source, unlike Studios/Production which pull transparent cutout logos straight from
+ *  TMDB's company-logo endpoint. So matching the Studio/Production treatment here means sourcing separate
+ *  transparent wordmark assets per provider (verified-legitimate, public-domain textlogos from Wikimedia
+ *  Commons, each checked live for true transparency and correct brand color before use) and overriding
+ *  TMDB's icon with them by provider id. `invert` marks a logo that's a plain monochrome wordmark on its
+ *  own (safe to flip color on our dark card), same convention as Brand.invert for Studios/Production. */
+export interface ProviderLogoOverride { logo: string; invert?: boolean }
+export const PROVIDER_LOGO_OVERRIDES: Record<number, ProviderLogoOverride> = {
+  8: { logo: '/logos/netflix.svg' }, // Netflix
+  9: { logo: '/logos/prime-video.svg' }, // Amazon Prime Video
+  350: { logo: '/logos/apple-tv.svg' }, // Apple TV
+  337: { logo: '/logos/disney-plus.svg' }, // Disney Plus
+  283: { logo: '/logos/crunchyroll.svg' }, // Crunchyroll
+  531: { logo: '/logos/paramount-plus.svg' }, // Paramount Plus
+  73: { logo: '/logos/tubi.svg' }, // Tubi TV
+  29: { logo: '/logos/sky-go.svg' }, // Sky Go
+};
+
 export interface CompanyInfo { name: string; logo: string | null }
 export interface CollectionInfo { name: string; overview: string; poster: string | null; backdrop: string | null; count: number }
 export interface ProviderInfo { id: number; name: string; logo: string | null }
