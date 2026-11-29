@@ -121,10 +121,15 @@ export const HoverPreviewProvider: React.FC<{ children: ReactNode }> = ({ childr
     window.addEventListener('scroll', close, { passive: true, capture: true });
     window.addEventListener('resize', close);
     window.addEventListener('keydown', onKey);
+    // Row paging (arrows / trackpad swipe) moves cards with a CSS transform, not real scrolling,
+    // so it never fires the 'scroll' listener above -- without this, paging a row while a preview
+    // is open left it stranded on screen, detached from the card it was anchored to.
+    window.addEventListener('nf-row-shift', close);
     return () => {
       window.removeEventListener('scroll', close, { capture: true } as any);
       window.removeEventListener('resize', close);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('nf-row-shift', close);
     };
   }, [active, close]);
 
