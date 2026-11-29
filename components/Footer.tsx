@@ -58,7 +58,9 @@ const ExtLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, 
 
 const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) => (
   <footer className="px-[4%] pb-10 pt-16 text-[13px] text-[#808080]">
-    {/* Open source + bug reports */}
+    {/* Open source + bug reports. Buttons use the dedicated .nf-footer-btn style (small, quiet) -- NOT .nf-btn,
+        which is the big hero CTA class (Play/More Info). A stale CDN read of this file earlier in the session
+        re-introduced .nf-btn here by accident across several pushes; this is the corrected, verified state. */}
     <div className="mb-9 flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="text-[15px] font-semibold text-white">Found a problem or have an idea?</p>
@@ -69,7 +71,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           href={REPO}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-grey"
+          className="nf-footer-btn"
           aria-label="StreamFast on GitHub (opens in a new tab)"
         >
           <GitHubIcon />
@@ -82,7 +84,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-grey"
+          className="nf-footer-btn"
           aria-label="Request a new feature on GitHub (opens in a new tab)"
         >
           <IdeaIcon />
@@ -96,7 +98,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-white"
+          className="nf-footer-btn is-primary"
           aria-label="Report a problem on GitHub (opens in a new tab)"
         >
           <BugIcon />
@@ -107,9 +109,9 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
 
     {/* Both blocks now actually span the row (links block kept its intrinsic width before, leaving the whole
         middle unused because the text block next to it was artificially capped at max-w-md and pushed flush
-        right) — the text block now grows to fill the remaining space (flex-1) so it reaches into that middle
+        right) -- the text block now grows to fill the remaining space (flex-1) so it reaches into that middle
         gap, with its own text centered *within that space* (not flush right), while its right edge still lands
-        at the same footer gutter as before — nothing moved, the empty space between them is just gone. */}
+        at the same footer gutter as before -- nothing moved, the empty space between them is just gone. */}
     <div className="mb-8 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
       <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
         <FooterLink onClick={() => onNavigate('home')}>Home</FooterLink>
