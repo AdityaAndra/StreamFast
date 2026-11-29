@@ -108,14 +108,19 @@ export const findBrand = (key: string) => [...STUDIOS, ...PRODUCTION_HOUSES].fin
  *  TMDB's icon with them by provider id. `invert` marks a logo that's a plain monochrome wordmark on its
  *  own (safe to flip color on our dark card), same convention as Brand.invert for Studios/Production. */
 export interface ProviderLogoOverride { logo: string; invert?: boolean }
+// Re-checked against the real dark-card gradient (#3a3a3a→#242424, ported from main) — Apple TV and Tubi are
+// plain black wordmarks that disappear on it, same as Studio/Production's own invert case; recolored
+// Prime Video's "video", Disney+'s wordmark, Crunchyroll's wordmark and Sky Go's "sky"/"go" text (their
+// own dark/navy/gray fills were also too low-contrast) directly in each asset instead of a blanket invert,
+// since those logos carry real brand color elsewhere that a filter:invert would distort.
 export const PROVIDER_LOGO_OVERRIDES: Record<number, ProviderLogoOverride> = {
   8: { logo: '/logos/netflix.svg' }, // Netflix
   9: { logo: '/logos/prime-video.svg' }, // Amazon Prime Video
-  350: { logo: '/logos/apple-tv.svg' }, // Apple TV
+  350: { logo: '/logos/apple-tv.svg', invert: true }, // Apple TV (plain black wordmark)
   337: { logo: '/logos/disney-plus.svg' }, // Disney Plus
   283: { logo: '/logos/crunchyroll.svg' }, // Crunchyroll
   531: { logo: '/logos/paramount-plus.svg' }, // Paramount Plus
-  73: { logo: '/logos/tubi.svg' }, // Tubi TV
+  73: { logo: '/logos/tubi.svg', invert: true }, // Tubi TV (plain black wordmark)
   29: { logo: '/logos/sky-go.svg' }, // Sky Go
 };
 
