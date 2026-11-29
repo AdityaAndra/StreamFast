@@ -99,7 +99,13 @@ const ResultCard: React.FC<ResultCardProps> = ({ item, onRemove, variant = 'land
       onMouseEnter={() => {
         if (ref.current) show({ item, el: ref.current, onRemove, variant });
         cancelPrefetch();
-        stopPrefetch.current = schedulePrefetch(item);
+        // Near-zero delay: the preview itself can open as soon as 180ms later (quick re-open between
+        // adjacent cards) or 330ms (cold open) — a 180ms prefetch gate left literally zero head start in
+        // the quick-open case, which is why the hover preview's maturity-rating badge visibly popped in
+        // after the preview was already on screen. TMDB responses are cheap and cached both in our own
+        // 10-minute in-memory cache and at the edge (Cache-Control s-maxage), so firing a little earlier
+        // on every hover (even a brief one) costs little.
+        stopPrefetch.current = schedulePrefetch(item, 20);
       }}
       onMouseLeave={() => {
         cancel();
