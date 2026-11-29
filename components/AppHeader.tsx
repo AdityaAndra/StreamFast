@@ -357,30 +357,13 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     onThemeSelect,
     overHero = false,
 }) => {
-    const [scrolled, setScrolled] = useState(false);
-
-    useEffect(() => {
-        let ticking = false;
-        let last = false;
-        const onScroll = () => {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(() => {
-                ticking = false;
-                // Only re-render when the header actually changes state (not on every scrolled frame).
-                const next = window.scrollY > 10;
-                if (next === last) return;
-                last = next;
-                setScrolled(next);
-            });
-        };
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
-
     const active: NavView | null = !isSearching && NAV_ITEMS.some((n) => n.id === view) ? (view as NavView) : null;
-    const solid = scrolled || isSearching || (!overHero && ['my-list', 'explore', 'languages', 'other'].includes(view));
+    // Netflix's own header never turns solid on scroll over a hero page — it's a fixed gradient the whole
+    // time (checked live: scrolling to y=1500 still reads the same linear-gradient background). Pages with
+    // no hero behind the header (My Content, Categories, Browse by Languages, etc.) still need a solid
+    // background so nav stays readable over whatever content scrolls under it — that part is unrelated to
+    // the Netflix behavior and stays as-is.
+    const solid = isSearching || (!overHero && ['my-list', 'explore', 'languages', 'other'].includes(view));
 
     return (
         <header className="sf-header fixed inset-x-0 top-0 z-40">

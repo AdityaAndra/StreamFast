@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { SearchResult, WatchProgress, SeasonDetails } from '../types';
-import { getSeasonDetails } from '../services/tmdb';
+import { getSeasonDetails, getTitleDetails, certificationOf, TitleDetails } from '../services/tmdb';
 import { useCachedData } from '../utils/useCachedData';
 import { useAppContext } from '../contexts/AppContext';
 import { usePlayer } from '../contexts/PlayerContext';
@@ -235,6 +235,10 @@ const PreviewCard: React.FC<{ req: PreviewRequest; closing: boolean; onClose: ()
   // Not out yet: no Play button (there's nothing to play); the pill shows its date instead.
   const notOut = useRelease(item) === 'soon';
   const genres = getGenres(item, 3);
+  // Reuses the same cache key ResultCard's prefetch already warms on hover, so there's usually
+  // no extra network request by the time the preview opens.
+  const { data: details } = useCachedData<TitleDetails>(`title:${item.media_type}:${item.id}`, () => getTitleDetails(item.media_type, item.id));
+  const cert = certificationOf(details);
   const cardImg = el.querySelector('img.nf-art:not([data-titled]), img[data-art]') as HTMLImageElement | null;
   // Landscape cards reuse the picture already on screen (shows instantly); otherwise a new image fades in.
   const fromCard = variant === 'landscape' ? cardImg?.currentSrc || '' : '';
@@ -395,6 +399,7 @@ const PreviewCard: React.FC<{ req: PreviewRequest; closing: boolean; onClose: ()
         <div className="mb-[0.6em] flex flex-wrap items-center gap-x-[0.5em] gap-y-1 font-medium">
           <ImdbRating item={item} size="sm" />
           <span className="border border-white/40 px-[0.4em] text-[11px] leading-[1.6] text-[#bcbcbc]">{item.media_type === 'movie' ? 'Movie' : 'Series'}</span>
+          {cert && <span className="border border-white/40 px-[0.45em] text-[11px] leading-[1.6] text-[#bcbcbc]">{cert}</span>}
           {year && <span className="text-[#bcbcbc]">{year}</span>}
           <QualityPill item={item} hd="short" className="rounded-[3px] border border-white/40 px-[0.3em] text-[10px] font-bold leading-[1.5] text-[#bcbcbc]" />
         </div>
