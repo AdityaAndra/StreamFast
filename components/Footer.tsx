@@ -69,7 +69,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           href={REPO}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-grey"
+          className="nf-footer-btn"
           aria-label="StreamFast on GitHub (opens in a new tab)"
         >
           <GitHubIcon />
@@ -82,7 +82,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-grey"
+          className="nf-footer-btn"
           aria-label="Request a new feature on GitHub (opens in a new tab)"
         >
           <IdeaIcon />
@@ -96,7 +96,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-white"
+          className="nf-footer-btn is-primary"
           aria-label="Report a problem on GitHub (opens in a new tab)"
         >
           <BugIcon />
