@@ -65,6 +65,14 @@ const QUICK_WINDOW_MS = 700;
 /** Leaving the preview waits a moment, so brushing past its edge doesn't snap it shut. */
 const CLOSE_DELAY_MS = 120;
 const CLOSE_ANIM_MS = 260;
+/** A row's own paging transition (RowShell's .nf-track transition is 0.72s) moves cards under a
+ *  pointer that never itself moved. Browsers still resolve :hover against whatever element now sits
+ *  there once the transition settles, which fired a brand-new, unrequested preview on whatever card
+ *  ended up under the cursor after clicking a row's arrow -- confirmed live: paging away from a hovered
+ *  card, then paging back, popped a preview open on a title the pointer never actually touched. Any
+ *  show() request arriving within this window of an 'nf-row-shift' event is ignored; a real subsequent
+ *  pointer move still opens a preview normally once this window has passed. */
+const ROW_SHIFT_SUPPRESS_MS = 800;
 /** The picture shows this long before the trailer fades in over it. */
 const TRAILER_DELAY_MS = 0;  // starts loading at once; it plays hidden for its first ~4s (see TrailerFrame)
 
@@ -74,6 +82,7 @@ export const HoverPreviewProvider: React.FC<{ children: ReactNode }> = ({ childr
   const timer = useRef<number | null>(null);
   const counter = useRef(0);
   const lastLeave = useRef(0);
+  const suppressUntil = useRef(0);
   const location = useLocationString();
 
   const clear = () => {
@@ -83,6 +92,7 @@ export const HoverPreviewProvider: React.FC<{ children: ReactNode }> = ({ childr
 
   const show = useCallback((req: PreviewRequest) => {
     if (!CAN_HOVER) return;
+    if (Date.now() < suppressUntil.current) return;
     clear();
     const delay = Date.now() - lastLeave.current < QUICK_WINDOW_MS ? QUICK_OPEN_MS : OPEN_DELAY_MS;
     const open = () => {
@@ -132,6 +142,16 @@ export const HoverPreviewProvider: React.FC<{ children: ReactNode }> = ({ childr
       window.removeEventListener('nf-row-shift', close);
     };
   }, [active, close]);
+
+  // Separate from the close-on-shift effect above: this one must run even when no preview is open,
+  // so a row-shift suppresses a *new* preview from popping open too, not just close an existing one.
+  useEffect(() => {
+    const onRowShift = () => {
+      suppressUntil.current = Date.now() + ROW_SHIFT_SUPPRESS_MS;
+    };
+    window.addEventListener('nf-row-shift', onRowShift);
+    return () => window.removeEventListener('nf-row-shift', onRowShift);
+  }, []);
 
   useEffect(() => {
     remove();
