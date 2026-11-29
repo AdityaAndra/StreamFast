@@ -45,7 +45,14 @@ export const useBrandTiles = (kind: BrandKind, mediaType?: 'movie' | 'tv', regio
     if (!companies.data && !companies.error) return undefined;
     return list.map((b) => {
       const logo = companies.data?.[String(b.logoId)]?.logo;
-      return { key: b.key, to: `/${kind === 'studios' ? 'studio' : 'production'}/${b.key}${qs}`, label: b.name, img: logo ? tmdbImage(logo, 'w300') : null, variant: 'light' };
+      return {
+        key: b.key,
+        to: `/${kind === 'studios' ? 'studio' : 'production'}/${b.key}${qs}`,
+        label: b.name,
+        img: b.logoOverride || (logo ? tmdbImage(logo, 'w300') : null),
+        variant: 'light',
+        invert: b.invert,
+      };
     });
   }
   if (kind === 'providers') {
