@@ -105,9 +105,11 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
       </div>
     </div>
 
-    {/* Full-width two-column spread — links on the left, attribution/legal text on the right — instead of
-        one narrow column stacked down the middle, so the footer uses the same side-to-side space as every
-        other full-width section on the site (same 4% gutter as the header and rows). */}
+    {/* Both blocks now actually span the row (links block kept its intrinsic width before, leaving the whole
+        middle unused because the text block next to it was artificially capped at max-w-md and pushed flush
+        right) — the text block now grows to fill the remaining space (flex-1) so it reaches into that middle
+        gap, with its own text centered *within that space* (not flush right), while its right edge still lands
+        at the same footer gutter as before — nothing moved, the empty space between them is just gone. */}
     <div className="mb-8 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
       <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
         <FooterLink onClick={() => onNavigate('home')}>Home</FooterLink>
@@ -120,7 +122,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
         <ExtLink href={REPO + '/issues'}>Known issues</ExtLink>
         <ExtLink href="https://www.themoviedb.org/">Data by TMDB</ExtLink>
       </ul>
-      <p className="max-w-md text-[11px] leading-relaxed sm:text-right">
+      <p className="flex-1 text-[11px] leading-relaxed sm:text-center">
         This product uses the TMDB API but is not endorsed or certified by TMDB. IMDb ratings: information courtesy of IMDb (imdb.com), used with permission. Streams are provided by VidFast and other multiple sources.
       </p>
     </div>
