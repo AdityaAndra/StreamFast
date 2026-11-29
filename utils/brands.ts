@@ -129,6 +129,16 @@ export const PROVIDER_LOGO_OVERRIDES: Record<number, ProviderLogoOverride> = {
   531: { logo: '/logos/paramount-plus.svg' }, // Paramount Plus
   73: { logo: '/logos/tubi.svg', invert: true }, // Tubi TV (plain black wordmark)
   29: { logo: '/logos/sky-go.svg' }, // Sky Go
+  38: { logo: '/logos/bbc-iplayer.svg' }, // BBC iPlayer (real pink brand color)
+  11: { logo: '/logos/mubi.svg', invert: true }, // MUBI (plain black wordmark)
+  224: { logo: '/logos/bfi-player.svg', invert: true }, // BFI Player (plain black wordmark)
+  41: { logo: '/logos/itvx.svg' }, // ITVX (real yellow-green brand color)
+  99: { logo: '/logos/shudder.svg' }, // Shudder (real red brand color)
+  188: { logo: '/logos/youtube-premium.svg' }, // YouTube Premium (red play icon kept, black "Premium" text recolored white)
+  223: { logo: '/logos/hayu.svg' }, // Hayu (real coral brand color)
+  333: { logo: '/logos/channel-5.svg', invert: true }, // "5" / Channel 5 (plain black wordmark)
+  593: { logo: '/logos/stv-player.svg' }, // STV Player (real red brand color)
+  190: { logo: '/logos/curiosity-stream.svg' }, // Curiosity Stream (already white/orange, made for dark backgrounds)
 };
 
 export interface CompanyInfo { name: string; logo: string | null }
