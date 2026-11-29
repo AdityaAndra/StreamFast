@@ -240,7 +240,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
     // Our page shows the title and server picker itself (Netflix layout), so hide VidFast's.
     // autoPlay: the video starts by itself once loaded (it used to make the player load over and over;
     // VidFast fixed that, and the guard below turns it off again if it ever comes back).
-    const theme = `theme=${playerTheme.hex.replace('#', '')}&title=false&hideServer=true${server ? `&server=${server}` : ''}${autoplay ? '&autoPlay=true' : ''}`;
+    const theme = `theme=${playerTheme.hex.replace('#', '')}&title=false&hideServer=true&sub=en${server ? `&server=${server}` : ''}${autoplay ? '&autoPlay=true' : ''}`;
     let resume = (switchAt && switchAt.ep === epKey ? switchAt.t : undefined) ?? startAt;
     if (resume === undefined && saved?.progress.watched && saved.progress.duration) {
       const same = mediaType === 'movie' || (saved.progress.season === season && saved.progress.episode === episode);
