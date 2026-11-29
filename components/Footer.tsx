@@ -127,7 +127,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
         <ExtLink href={REPO + '/issues'}>Known issues</ExtLink>
         <ExtLink href="https://www.themoviedb.org/">Data by TMDB</ExtLink>
       </ul>
-      <p className="flex-1 text-[11px] leading-relaxed sm:text-center">
+      <p className="flex-1 text-[11px] leading-relaxed sm:text-center [text-wrap:balance]">
         This product uses the TMDB API but is not endorsed or certified by TMDB. IMDb ratings: information courtesy of IMDb (imdb.com), used with permission. Streams are provided by VidFast and other multiple sources.
       </p>
     </div>
