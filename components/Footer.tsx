@@ -69,10 +69,10 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           href={REPO}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-grey !gap-2 !px-4 !py-2 !text-[14px]"
+          className="nf-btn nf-btn-grey"
           aria-label="StreamFast on GitHub (opens in a new tab)"
         >
-          <GitHubIcon className="h-[18px] w-[18px]" />
+          <GitHubIcon />
           GitHub
         </a>
         <a
@@ -82,10 +82,10 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-grey !gap-2 !px-4 !py-2 !text-[14px]"
+          className="nf-btn nf-btn-grey"
           aria-label="Request a new feature on GitHub (opens in a new tab)"
         >
-          <IdeaIcon className="h-[18px] w-[18px]" />
+          <IdeaIcon />
           Request a feature
         </a>
         <a
@@ -96,10 +96,10 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-white !gap-2 !px-4 !py-2 !text-[14px]"
+          className="nf-btn nf-btn-white"
           aria-label="Report a problem on GitHub (opens in a new tab)"
         >
-          <BugIcon className="h-[18px] w-[18px]" />
+          <BugIcon />
           Report a problem
         </a>
       </div>
