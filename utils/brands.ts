@@ -8,46 +8,51 @@ export interface Brand {
   ids: string;
   /** company whose logo represents the brand */
   logoId: number;
+  /** Logo artwork is plain black/near-black line art with no real color (checked by eye against each PNG's
+   *  actual pixels) — safe to CSS-invert to white on our dark tile. Omitted (falsy) for logos that already
+   *  carry real color/gradient art (e.g. Warner Bros.' blue-sky shield, Marvel's red box, DreamWorks' moon),
+   *  which must never be inverted or they come out blank/wrong-colored. */
+  invert?: boolean;
 }
 
 /** Franchise studios (Marvel, DC, Pixar…) */
 export const STUDIOS: Brand[] = [
   { key: 'marvel', name: 'Marvel Studios', ids: '420|7505|38679', logoId: 420 },
   { key: 'dc', name: 'DC', ids: '429|9993|128064', logoId: 429 },
-  { key: 'pixar', name: 'Pixar', ids: '3', logoId: 3 },
-  { key: 'disney-animation', name: 'Walt Disney Animation Studios', ids: '6125', logoId: 6125 },
-  { key: 'lucasfilm', name: 'Lucasfilm', ids: '1', logoId: 1 },
+  { key: 'pixar', name: 'Pixar', ids: '3', logoId: 3, invert: true },
+  { key: 'disney-animation', name: 'Walt Disney Animation Studios', ids: '6125', logoId: 6125, invert: true },
+  { key: 'lucasfilm', name: 'Lucasfilm', ids: '1', logoId: 1, invert: true },
   { key: 'dreamworks', name: 'DreamWorks Animation', ids: '521', logoId: 521 },
-  { key: 'illumination', name: 'Illumination', ids: '6704', logoId: 6704 },
-  { key: 'ghibli', name: 'Studio Ghibli', ids: '10342', logoId: 10342 },
+  { key: 'illumination', name: 'Illumination', ids: '6704', logoId: 6704, invert: true },
+  { key: 'ghibli', name: 'Studio Ghibli', ids: '10342', logoId: 10342, invert: true },
   { key: 'sony-animation', name: 'Sony Pictures Animation', ids: '2251', logoId: 2251 },
-  { key: 'laika', name: 'Laika', ids: '11537', logoId: 11537 },
+  { key: 'laika', name: 'Laika', ids: '11537', logoId: 11537, invert: true },
   { key: 'blue-sky', name: 'Blue Sky Studios', ids: '9383', logoId: 9383 },
   { key: 'aardman', name: 'Aardman', ids: '297', logoId: 297 },
-  { key: 'toho', name: 'Toho', ids: '882', logoId: 882 },
+  { key: 'toho', name: 'Toho', ids: '882', logoId: 882, invert: true },
 ];
 
 /** Big production companies */
 export const PRODUCTION_HOUSES: Brand[] = [
   { key: 'warner-bros', name: 'Warner Bros. Pictures', ids: '174', logoId: 174 },
   { key: 'universal', name: 'Universal Pictures', ids: '33', logoId: 33 },
-  { key: 'paramount', name: 'Paramount Pictures', ids: '4', logoId: 4 },
-  { key: 'disney', name: 'Walt Disney Pictures', ids: '2', logoId: 2 },
-  { key: 'columbia', name: 'Columbia Pictures', ids: '5', logoId: 5 },
-  { key: '20th-century', name: '20th Century Studios', ids: '25|127928', logoId: 25 },
-  { key: 'lionsgate', name: 'Lionsgate', ids: '1632', logoId: 1632 },
-  { key: 'a24', name: 'A24', ids: '41077', logoId: 41077 },
-  { key: 'legendary', name: 'Legendary Pictures', ids: '923', logoId: 923 },
-  { key: 'blumhouse', name: 'Blumhouse Productions', ids: '3172', logoId: 3172 },
+  { key: 'paramount', name: 'Paramount Pictures', ids: '4', logoId: 4, invert: true },
+  { key: 'disney', name: 'Walt Disney Pictures', ids: '2', logoId: 2, invert: true },
+  { key: 'columbia', name: 'Columbia Pictures', ids: '5', logoId: 5, invert: true },
+  { key: '20th-century', name: '20th Century Studios', ids: '25|127928', logoId: 25, invert: true },
+  { key: 'lionsgate', name: 'Lionsgate', ids: '1632', logoId: 1632, invert: true },
+  { key: 'a24', name: 'A24', ids: '41077', logoId: 41077, invert: true },
+  { key: 'legendary', name: 'Legendary Pictures', ids: '923', logoId: 923, invert: true },
+  { key: 'blumhouse', name: 'Blumhouse Productions', ids: '3172', logoId: 3172, invert: true },
   { key: 'amblin', name: 'Amblin Entertainment', ids: '56', logoId: 56 },
-  { key: 'new-line', name: 'New Line Cinema', ids: '12', logoId: 12 },
+  { key: 'new-line', name: 'New Line Cinema', ids: '12', logoId: 12, invert: true },
   { key: 'mgm', name: 'Metro-Goldwyn-Mayer', ids: '21', logoId: 21 },
-  { key: 'skydance', name: 'Skydance', ids: '82819', logoId: 82819 },
-  { key: 'bad-robot', name: 'Bad Robot', ids: '11461', logoId: 11461 },
-  { key: 'plan-b', name: 'Plan B Entertainment', ids: '81', logoId: 81 },
+  { key: 'skydance', name: 'Skydance', ids: '82819', logoId: 82819, invert: true },
+  { key: 'bad-robot', name: 'Bad Robot', ids: '11461', logoId: 11461, invert: true },
+  { key: 'plan-b', name: 'Plan B Entertainment', ids: '81', logoId: 81, invert: true },
   { key: 'working-title', name: 'Working Title Films', ids: '10163', logoId: 10163 },
-  { key: 'focus', name: 'Focus Features', ids: '10146', logoId: 10146 },
-  { key: 'miramax', name: 'Miramax', ids: '14', logoId: 14 },
+  { key: 'focus', name: 'Focus Features', ids: '10146', logoId: 10146, invert: true },
+  { key: 'miramax', name: 'Miramax', ids: '14', logoId: 14, invert: true },
 ];
 
 /** TMDB collections ("Popular Franchises") */
