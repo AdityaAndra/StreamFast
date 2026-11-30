@@ -122,13 +122,13 @@ const TextCredits: React.FC<{ label: string; items: (string | Person)[]; onMore?
       <span className="text-[#777]">{label}: </span>
       {items.map((it, i) => (
         <React.Fragment key={typeof it === 'string' ? it : it.id}>
-          {i > 0 && <span className="text-[#ddd]">, </span>}
+          {i > 0 && <span className="text-white">, </span>}
           {typeof it === 'string' ? (
-            <span className="text-[#ddd]">{it}</span>
+            <span className="text-white">{it}</span>
           ) : (
             // "Name as Role" stays on one line (it used to break between first and last name).
             <span className="inline-block max-w-full overflow-hidden text-ellipsis whitespace-nowrap align-bottom">
-              <Link to={it.to || personPath(it)} className="text-[#ddd] transition-colors hover:text-white hover:underline">
+              <Link to={it.to || personPath(it)} className="text-white transition-colors hover:text-white hover:underline">
                 {it.name}
               </Link>
               {it.role && <span className="text-[#a3a3a3]"> as {it.role}</span>}
@@ -238,7 +238,7 @@ const Episodes: React.FC<{ item: SearchResult; seasons: TitleDetails['seasons'];
   return (
     <section className="px-[5%] pt-8" aria-labelledby="nf-episodes">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h3 id="nf-episodes" className="text-[24px] font-bold text-white">Episodes</h3>
+        <h3 id="nf-episodes" className="text-[24px] font-medium text-white">Episodes</h3>
         {options.length > 1 ? (
           <select value={season} onChange={(e) => { const s = Number(e.target.value); setSeason(s); setOpen(false); saveEntryState({ tSeason: s, tEpsAll: false }); }} aria-label="Season" className="nf-season-select">
             {options.map((s) => (
@@ -289,11 +289,11 @@ const Episodes: React.FC<{ item: SearchResult; seasons: TitleDetails['seasons'];
                   </span>
                   <span className="min-w-0">
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className="truncate text-[16px] font-bold text-white">
+                      <span className="truncate text-[16px] font-medium text-white">
                         <span className="sm:hidden">{ep.episode_number}. </span>
                         {ep.name}
                       </span>
-                      {runtime ? <span className="flex-shrink-0 text-[15px] text-white">{hm(runtime)}</span> : null}
+                      {runtime ? <span className="flex-shrink-0 text-[16px] text-white">{hm(runtime)}</span> : null}
                     </span>
                     <span className="mt-1.5 overflow-hidden text-[14px] leading-[1.45] text-[#d2d2d2] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] [display:-webkit-box]">
                       {ep.overview || 'No description available.'}
