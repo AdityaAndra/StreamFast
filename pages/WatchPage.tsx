@@ -126,6 +126,7 @@ const VfServers = () => (
   </svg>
 );
 const SERVER_KEY = 'sf_server';
+const TOUR_SERVER_KEY = 'sf_tour_server_seen';
 const loadServer = () => {
   try {
     const v = localStorage.getItem(SERVER_KEY);
@@ -198,6 +199,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   // provider, in which case it opens pre-expanded to show what's currently picked).
   const [modeMenu, setModeMenu] = useState(false);
   const [embedExpanded, setEmbedExpanded] = useState(false);
+  const [showServerTour, setShowServerTour] = useState(false);
   const provider = useMemo(
     () => (manualProviderId ? PROVIDERS.find((p) => p.id === manualProviderId) || PROVIDERS[providerIndex] : PROVIDERS[providerIndex]),
     [manualProviderId, providerIndex],
@@ -689,6 +691,27 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   const providerRef = useRef(provider);
   providerRef.current = provider;
 
+  // First-time guide: point at the real "Servers & Mode" button once, so a new viewer knows it's
+  // there before they'd ever need it. Shown once per browser (localStorage), dismissed either by
+  // skipping it directly or by using the button it points at (that's the tour succeeding, not
+  // being skipped, but either way it's seen and never shows again).
+  const dismissServerTour = useCallback(() => {
+    setShowServerTour(false);
+    try {
+      localStorage.setItem(TOUR_SERVER_KEY, '1');
+    } catch {}
+  }, []);
+  useEffect(() => {
+    let seen = true;
+    try {
+      seen = localStorage.getItem(TOUR_SERVER_KEY) === '1';
+    } catch {}
+    if (!seen) {
+      const t = window.setTimeout(() => setShowServerTour(true), 1200);
+      return () => window.clearTimeout(t);
+    }
+  }, []);
+
   // "Servers & Mode" picker, reverse-engineered from how other sites wrap VidRift: a Direct/Embed
   // mode row, Embed expanding to the source list. Rendered in two different spots depending on the
   // active provider (see the two call sites below) — same content either way.
@@ -697,6 +720,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       <button
         type="button"
         onClick={() => {
+          if (showServerTour) dismissServerTour();
           setEmbedExpanded(provider.id !== DIRECT_PROVIDER_ID);
           setModeMenu((v) => !v);
         }}
@@ -707,6 +731,14 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       >
         <VfServers />
       </button>
+      {showServerTour && !modeMenu && (
+        <div className="sf-tour-tip" role="dialog" aria-label="Guide">
+          <p>Tap here to switch servers or change the player mode.</p>
+          <button type="button" className="sf-tour-skip" onClick={dismissServerTour}>
+            Skip tour
+          </button>
+        </div>
+      )}
       {modeMenu && (
         <div role="menu" className="sf-menu" aria-label="Servers and mode">
           <div
@@ -1146,7 +1178,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
           className={`sf-bottom ${
             panel || serverMenu || modeMenu
               ? 'is-on has-menu'
-              : (started || ready) && (chrome || paused)
+              : showServerTour || ((started || ready) && (chrome || paused))
                 ? 'is-on'
                 : !started && stuck
                   ? 'is-stuck'
