@@ -29,7 +29,7 @@ Browse like Netflix, press Play, and watch right in the site.
 
 ## ✨ What it is
 
-StreamFast is a Netflix replica: the same dark look, billboard banner, sliding rows, hover previews, title windows and full-screen player. Everything (titles, artwork, cast, seasons, ratings) comes live from [TMDB](https://www.themoviedb.org/), and videos play through the [VidFast](https://vidfast.vc) player embedded in the page. No account needed: your lists and progress are saved in your browser. Create a free account if you want them on all your devices.
+StreamFast is a Netflix replica: the same dark look, billboard banner, sliding rows, hover previews, title windows and full-screen player. Everything (titles, artwork, cast, seasons, ratings) comes live from [TMDB](https://www.themoviedb.org/), and videos play through [VidFast](https://vidfast.vc) by default, with six more third-party embed players (CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock) to switch to if one works better for a title. No account needed: your lists and progress are saved in your browser. Create a free account if you want them on all your devices.
 
 > The site streams nothing itself and hosts no video files. It only shows public title data and embeds a third-party player.
 
@@ -65,7 +65,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### ▶️ Player
 - Full-screen, in-site player with a Netflix-style back arrow, title and episode name
 - **Episodes panel** (Netflix design) to jump to any season or episode, with a *Now playing* marker
-- **Server picker** to switch video source mid-episode, keeping your place; star one as your default. Subtitles default to English
+- **Servers & Mode** picker: Direct (our own VidFast player, pick a server and star a default; subtitles default to English) or Embed (CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock, with automatic fallback to the next one if the current source is slow to load) — switches mid-episode, keeping your place
 - **Pause screen** like Netflix: after a moment paused, the screen dims and shows *You're watching*, the logo, the episode and its description
 - Our controls fade in and out together with the player's own controls
 - **Resume where you left off** for movies and episodes, and **auto-play the next episode**
@@ -99,7 +99,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 | App | React 19, TypeScript (strict), Vite |
 | Styling | Tailwind CSS (built at build time), custom Netflix-style CSS |
 | Data | [TMDB API](https://developer.themoviedb.org/) and [Wikidata](https://www.wikidata.org/) (person facts and awards), IMDb ratings dataset |
-| Player | [VidFast](https://vidfast.vc) embed |
+| Player | [VidFast](https://vidfast.vc) by default, or an alternate embed (CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock) |
 | Hosting | [Vercel](https://vercel.com) (static site + serverless functions) |
 | Accounts & sync | [Supabase](https://supabase.com) (Auth + Postgres with row-level security) |
 | Checks | GitHub Actions type check on every push, and an hourly keep-awake check |
@@ -177,7 +177,7 @@ vercel.json        Rewrites and security headers
 
 ## ⚠️ Disclaimer
 
-StreamFast is a personal, non-commercial project made to recreate the Netflix experience. It is not affiliated with Netflix, TMDB or VidFast. It does not host, upload or control any video content: all playback comes from a third-party embed. This product uses the TMDB API but is not endorsed or certified by TMDB.
+StreamFast is a personal, non-commercial project made to recreate the Netflix experience. It is not affiliated with Netflix, TMDB, VidFast, or any of its alternate third-party embed players. It does not host, upload or control any video content: all playback comes from a third-party embed. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 <div align="center">
 
