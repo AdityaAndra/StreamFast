@@ -87,6 +87,8 @@ img { -webkit-user-drag: none; }
   color: #fff; letter-spacing: -0.005em;
 }
 .nf-row-title a { color: inherit; }
+/* Netflix's own /latest page uses a smaller row-title size than Home/Movies/TV — measured 21.504px at 1536px viewport. */
+.nf-latest-page .nf-row-title { font-size: max(16px, 1.4vw); }
 
 .nf-slider { position: relative; padding: 0 var(--nf-gutter); }
 .nf-track { display: flex; transition: transform 0.72s var(--nf-slide); }
