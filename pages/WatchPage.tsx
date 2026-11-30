@@ -9,6 +9,7 @@ import { goBack, navigate, openTitleFromWatch } from '../utils/router';
 import { PlayIcon } from '../components/Icons';
 import { comingSentence, seedRelease, useRelease } from '../utils/release';
 import VIDFAST_SERVERS from '../data/vidfast-servers.json';
+import { PROVIDERS, PROVIDER_TIMEOUT_MS, DIRECT_PROVIDER_ID } from '../utils/embedProviders';
 
 const VIDFAST_ORIGINS = [
   'https://vidfast.pro', 'https://vidfast.in', 'https://vidfast.io', 'https://vidfast.me', 'https://vidfast.net',
@@ -116,6 +117,14 @@ const NfNowBars = () => (
     <rect x="31" y="12" width="4" height="12" />
   </svg>
 );
+/** "Servers & Mode" — the global provider/source picker (works for every provider, not just one). */
+const VfServers = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="6" rx="1.5" />
+    <rect x="3" y="14" width="18" height="6" rx="1.5" />
+    <path d="M7 7h.01M7 17h.01" strokeWidth="2.2" />
+  </svg>
+);
 const SERVER_KEY = 'sf_server';
 const loadServer = () => {
   try {
@@ -134,7 +143,6 @@ const toSearchResult = (d: TitleDetails): SearchResult => {
     ? { ...base, media_type: 'movie', title: d.title || '', original_title: d.original_title || '', release_date: d.release_date || '' }
     : { ...base, media_type: 'tv', name: d.name || '', original_name: d.original_name || '', first_air_date: d.first_air_date || '' };
 };
-
 interface WatchPageProps {
   mediaType: 'movie' | 'tv';
   id: number;
@@ -172,6 +180,29 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   }, [mediaType, season, episode, episodes, seasons]);
 
   /* ---------- player src (resume where you left off) ---------- */
+  // Multi-source fallback: VidFast first (Direct, our own full custom chrome), then six third-party
+  // Embed providers in order. We switch to the next one if the current provider hasn't proved it's
+  // actually alive (a real ready/progress signal) within PROVIDER_TIMEOUT_MS.
+  const [providerIndex, setProviderIndex] = useState(0);
+  const providerIndexRef = useRef(providerIndex);
+  providerIndexRef.current = providerIndex;
+  // "Servers & Mode" manual override (see the mode menu below): null while the usual auto-cascade
+  // is driving things (VidFast, then every Embed provider in turn, 10s each, same chain either
+  // way); a provider id once the viewer has picked one themselves. Whichever provider ends up
+  // active — auto-picked or manual — is what decides the on-screen look: VidFast is Direct (our
+  // full custom chrome), anything else is Embed (their own player, nothing of ours on top except
+  // the floating mode button).
+  const [manualProviderId, setManualProviderId] = useState<string | null>(null);
+  // "Servers & Mode" panel: open/closed, and whether its Embed section is expanded to show the
+  // source list (closed by default each time the panel opens unless we're already on an embed
+  // provider, in which case it opens pre-expanded to show what's currently picked).
+  const [modeMenu, setModeMenu] = useState(false);
+  const [embedExpanded, setEmbedExpanded] = useState(false);
+  const provider = useMemo(
+    () => (manualProviderId ? PROVIDERS.find((p) => p.id === manualProviderId) || PROVIDERS[providerIndex] : PROVIDERS[providerIndex]),
+    [manualProviderId, providerIndex],
+  );
+  const isDirect = provider.id === DIRECT_PROVIDER_ID;
   const [defaultServer, setDefaultServer] = useState<string>(loadServer);
   const [server, setServer] = useState<string>(loadServer);
   // Where to restart after a server switch, tied to the episode it belongs to, so the next episode's
@@ -192,6 +223,13 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   const lastTime = useRef(0);
   const volKey = useRef('');
   useEffect(() => setSwitchAt(undefined), [season, episode]);
+  // A fresh title starts back at the primary source; a provider that works (or fails) for one
+  // episode of the same show is kept for the next episode too, instead of retrying a dead primary
+  // every time.
+  useEffect(() => {
+    setProviderIndex(0);
+    setManualProviderId(null); // a fresh title always starts back on the usual auto-cascade
+  }, [id]);
 
   // When VidFast moves to the next episode on its own we only update the address bar: the player is
   // already playing that episode, so rebuilding its address would reload it from the start.
@@ -210,12 +248,20 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       if (same && saved.progress.watched > 30 && !nearEnd) resume = Math.floor(saved.progress.watched);
     }
     const t = resume ? `&startAt=${resume}` : '';
+    if (provider.id === 'vidfast') {
+      return mediaType === 'movie'
+        ? `${VIDFAST_EMBED_MOVIE}${id}?${theme}${t}`
+        : `${VIDFAST_EMBED_TV}${id}/${season}/${episode}?nextButton=true&autoNext=true&${theme}${t}`;
+    }
+    // Other providers: build their own URL shape. They don't have VidFast's internal server list,
+    // so `server` (VidFast-only) isn't passed; `resume` and the page theme still apply to all.
+    const opts = { autoplay, startAt: resume, theme: playerTheme.hex.replace('#', '') };
     return mediaType === 'movie'
-      ? `${VIDFAST_EMBED_MOVIE}${id}?${theme}${t}`
-      : `${VIDFAST_EMBED_TV}${id}/${season}/${episode}?nextButton=true&autoNext=true&${theme}${t}`;
-    // Only rebuild when the episode changes, not on every progress save.
+      ? provider.movieUrl(id, opts)
+      : provider.tvUrl(id, season!, episode!, opts);
+    // Only rebuild when the episode or the active provider changes, not on every progress save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mediaType, id, season, episode, playerTheme.hex, server, switchAt, autoplay]);
+  }, [mediaType, id, season, episode, playerTheme.hex, server, switchAt, autoplay, provider]);
   srcRef.current = src;
 
   /* ---------- overlay chrome ----------
@@ -279,6 +325,15 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   wakeRef.current = wake;
   const wakeAtRef = useRef(wakeAt);
   wakeAtRef.current = wakeAt;
+  // While "Servers & Mode" is open its is-on is forced regardless of the idle timer (see sf-bottom/
+  // sf-back below), so the real idle timer can still run and silently expire in the background.
+  // Give the controls a fresh IDLE_MS grace period the moment the menu closes, so they don't vanish
+  // the instant it does — the viewer's mouse is still right there where the button was.
+  const prevModeMenuRef = useRef(false);
+  useEffect(() => {
+    if (prevModeMenuRef.current && !modeMenu) wakeRef.current();
+    prevModeMenuRef.current = modeMenu;
+  }, [modeMenu]);
   // When VidFast's player opened (its 3s timer starts then), and whether this video has started yet.
   const vfMountAt = useRef(0);
   const firstStartDone = useRef(false);
@@ -308,7 +363,9 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   const pausedRef = useRef(false);
   pausedRef.current = paused;
   useEffect(() => {
-    if (!paused || !started || panel || serverMenu) {
+    // Same as panel/serverMenu: browsing "Servers & Mode" is its own overlay — the Netflix-style
+    // pause card popping up behind/under it at the same time looks broken, so suppress it there too.
+    if (!paused || !started || panel || serverMenu || modeMenu) {
       setPauseShow(false);
       return;
     }
@@ -316,7 +373,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       if (!pauseShowRef.current && Date.now() - lastActive.current >= PAUSE_SCREEN_MS) setPauseShow(true);
     }, 200);
     return () => window.clearInterval(t);
-  }, [paused, started, panel, serverMenu]);
+  }, [paused, started, panel, serverMenu, modeMenu]);
   // New video (or server): hidden while VidFast loads. If nothing plays for a while, offer the server button.
   useEffect(() => {
     setStarted(false);
@@ -331,6 +388,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
     setPaused(false);
     setChrome(false);
     setStuck(false);
+    setModeMenu(false);
     const t = window.setTimeout(() => setStuck(true), STUCK_MS);
     // Autoplay guard: never got ready -> load it again without autoplay.
     const g = autoplay
@@ -348,6 +406,35 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       startPending.current = null;
     };
   }, [src]);
+
+  // The guard above only ever turns autoplay off, with no way back on short of closing the tab — so one
+  // bad load (e.g. buffering while seeking to resume) silently killed autoplay for every later video too.
+  // A clean ready signal, from any provider, is proof the environment is fine now: clear the stale flag
+  // so the next video gets a fresh chance.
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      sessionStorage.removeItem(AUTOPLAY_OFF_KEY);
+    } catch {
+      /* private mode */
+    }
+  }, [ready]);
+
+  // Multi-source fallback: if this provider hasn't proved it's playing within PROVIDER_TIMEOUT_MS,
+  // move to the next one. Resets whenever the src changes (new episode, or an earlier switch),
+  // same as the reset effect above, so the clock always measures the CURRENT provider's load time.
+  useEffect(() => {
+    // A manual "Servers & Mode" pick means the viewer chose this provider on purpose: never
+    // second-guess it by auto-advancing to the next one in the cascade. Likewise, never swap the
+    // provider out from under someone who has the menu open to read it — that's confusing even if
+    // they haven't picked yet. Closing the menu without picking resumes with a fresh timeout.
+    if (notOut || manualProviderId || modeMenu) return;
+    const t = window.setTimeout(() => {
+      if (readyRef.current) return; // this provider came up in time
+      setProviderIndex((i) => (i + 1 < PROVIDERS.length ? i + 1 : i));
+    }, PROVIDER_TIMEOUT_MS);
+    return () => window.clearTimeout(t);
+  }, [src, notOut, manualProviderId, modeMenu]);
 
 
   /* ---------- progress saving (Continue Watching) ---------- */
@@ -372,7 +459,47 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      if (!VIDFAST_ORIGINS.includes(e.origin) || !e.data) return;
+      if (!e.data) return;
+      if (provider.id !== 'vidfast') {
+        // Generic path for the other six providers: we don't replicate VidFast's exact idle-timer
+        // choreography for them (that was reverse-engineered specifically for VidFast's timing),
+        // just enough to know the provider is alive, save progress, and feed the fallback timer below.
+        if (!provider.origins.includes(e.origin)) return;
+        const msg = provider.parseMessage(e.data);
+        if (!msg) return;
+        if (msg.commandError) {
+          // Not fatal: the control just didn't apply (e.g. sent before the stream was ready).
+          console.warn('[player]', provider.name, 'rejected', msg.commandError.command, msg.commandError.reason);
+        }
+        if (msg.ready && !readyRef.current) {
+          readyRef.current = true;
+          setReady(true);
+        }
+        if (typeof msg.playing === 'boolean') {
+          playingRef.current = msg.playing;
+          if (msg.playing) setStarted(true);
+          // CineLite and VidRift report play/pause for real, so our pause screen and Play/Pause
+          // button can follow it (the other providers never send this, so this never fires for them).
+          if (pausedRef.current !== !msg.playing) {
+            pausedRef.current = !msg.playing;
+            setPaused(!msg.playing);
+          }
+        }
+        // Continue Watching is tracked silently here regardless of which Embed provider this is —
+        // no UI reads msg.currentTime/duration beyond this, just the save-progress call below.
+        if (typeof msg.currentTime === 'number' && msg.currentTime > 0) {
+          lastTime.current = msg.currentTime;
+          setStarted(true);
+          const now = Date.now();
+          if (now - lastSave.current >= SAVE_EVERY_MS && typeof msg.duration === 'number' && msg.duration > 0) {
+            lastSave.current = now;
+            const { season: cs, episode: ce } = live.current;
+            save(mediaType === 'tv' ? { season: cs, episode: ce, watched: msg.currentTime, duration: msg.duration } : { watched: msg.currentTime, duration: msg.duration });
+          }
+        }
+        return;
+      }
+      if (!VIDFAST_ORIGINS.includes(e.origin)) return;
       if (e.data.type === 'MEDIA_DATA') {
         // VidFast's own saved progress for this title (sent every few seconds).
         const entry = e.data.data?.[`${mediaType === 'movie' ? 'm' : 't'}${id}`];
@@ -485,14 +612,15 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [mediaType, id, save]);
+  }, [mediaType, id, save, provider]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (serverMenu) setServerMenu(false);
+        if (modeMenu) setModeMenu(false);
+        else if (serverMenu) setServerMenu(false);
         else if (panel) setPanel(false);
         else if (!document.fullscreenElement) openTitleFromWatch(titlePath({ id, media_type: mediaType, title: item ? getTitle(item) : '' } as any));
       }
@@ -502,7 +630,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
-  }, [panel, serverMenu, id, mediaType, item]);
+  }, [panel, serverMenu, modeMenu, id, mediaType, item]);
 
   useEffect(() => {
     if (item) document.title = `${getTitle(item)}${mediaType === 'tv' ? ` S${season}:E${episode}` : ''} — StreamFast`;
@@ -513,8 +641,12 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
   const rootRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
+    // Embed providers are fully hands-off: their own fullscreen button (if any) targets their own
+    // iframe directly, standard browser behavior, nothing of ours intercepts it. Only VidFast
+    // (Direct) gets this redirect, so our own chrome (back arrow, bottom bar) stays on screen too.
     let wasOurs = false;
     const onFs = () => {
+      if (providerRef.current.id !== DIRECT_PROVIDER_ID) return;
       wakeRef.current(); // VidFast shows its controls when fullscreen changes
       const el = document.fullscreenElement;
       const box = rootRef.current;
@@ -550,6 +682,114 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       /* ignore */
     }
   };
+
+  // A ref mirror of the active provider itself (not just its cascade index — a manual "Servers &
+  // Mode" pick may not even be at the current cascade index), for the fullscreenchange effect
+  // above, which only runs once (mount-time) and needs today's provider, not the one from first render.
+  const providerRef = useRef(provider);
+  providerRef.current = provider;
+
+  // "Servers & Mode" picker, reverse-engineered from how other sites wrap VidRift: a Direct/Embed
+  // mode row, Embed expanding to the source list. Rendered in two different spots depending on the
+  // active provider (see the two call sites below) — same content either way.
+  const renderModeMenu = () => (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => {
+          setEmbedExpanded(provider.id !== DIRECT_PROVIDER_ID);
+          setModeMenu((v) => !v);
+        }}
+        className={`sf-btn ${modeMenu ? 'is-active' : ''}`}
+        aria-expanded={modeMenu}
+        aria-haspopup="menu"
+        aria-label="Servers &amp; Mode"
+      >
+        <VfServers />
+      </button>
+      {modeMenu && (
+        <div role="menu" className="sf-menu" aria-label="Servers and mode">
+          <div
+            role="menuitemradio"
+            tabIndex={0}
+            aria-checked={provider.id === DIRECT_PROVIDER_ID}
+            onClick={() => {
+              setManualProviderId(DIRECT_PROVIDER_ID);
+              setModeMenu(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                setManualProviderId(DIRECT_PROVIDER_ID);
+                setModeMenu(false);
+              }
+            }}
+            className="sf-menu-row"
+          >
+            <span className="min-w-0 flex-1 text-left">
+              <span className="sf-menu-name" style={provider.id === DIRECT_PROVIDER_ID ? { color: playerTheme.hex } : undefined}>
+                Direct
+              </span>
+              <span className="sf-menu-details">Our own player, full controls</span>
+            </span>
+            <span className="sf-menu-end">{provider.id === DIRECT_PROVIDER_ID ? <VfPlaying /> : null}</span>
+          </div>
+          <div
+            role="menuitemradio"
+            tabIndex={0}
+            aria-checked={provider.id !== DIRECT_PROVIDER_ID}
+            onClick={() => setEmbedExpanded((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                setEmbedExpanded((v) => !v);
+              }
+            }}
+            className="sf-menu-row"
+          >
+            <span className="min-w-0 flex-1 text-left">
+              <span className="sf-menu-name" style={provider.id !== DIRECT_PROVIDER_ID ? { color: playerTheme.hex } : undefined}>
+                Embed
+              </span>
+              <span className="sf-menu-details">Third-party players, their own controls — pick one below</span>
+            </span>
+            <span className="sf-menu-end">{provider.id !== DIRECT_PROVIDER_ID ? <VfPlaying /> : <VfChevron />}</span>
+          </div>
+          {embedExpanded && (
+            <div className="sf-menu-divider" role="group" aria-label="Embed source">
+              {PROVIDERS.filter((p) => p.id !== DIRECT_PROVIDER_ID).map((p) => (
+                <div
+                  key={p.id}
+                  role="menuitemradio"
+                  tabIndex={0}
+                  aria-checked={provider.id === p.id}
+                  onClick={() => {
+                    setManualProviderId(p.id);
+                    setModeMenu(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      setManualProviderId(p.id);
+                      setModeMenu(false);
+                    }
+                  }}
+                  className="sf-menu-row sf-menu-row-indent"
+                >
+                  <span className="min-w-0 flex-1 text-left">
+                    <span className="sf-menu-name" style={provider.id === p.id ? { color: playerTheme.hex } : undefined}>
+                      {p.name}
+                    </span>
+                  </span>
+                  <span className="sf-menu-end">{provider.id === p.id ? <VfPlaying /> : null}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   /* ---------- hover sync ----------
      VidFast's player is its own page inside ours, so mouse moves over it never reach us, and its
@@ -702,6 +942,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
           mouseActivityRef.current(performance.now()); // a click inside the player: VidFast's timer restarts
           setServerMenu(false);
           setPanel(false);
+          setModeMenu(false);
         }
       }, 0);
     window.addEventListener('blur', onBlur);
@@ -719,6 +960,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       e.preventDefault();
       setServerMenu(false);
       setPanel(false);
+      setModeMenu(false);
       refocusPlayer();
     };
     window.addEventListener('keydown', onKey);
@@ -803,6 +1045,16 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
           // The player page reloading itself again and again (the old autoplay problem): turn autoplay off.
           loadCount.current += 1;
           if (autoplay && !readyRef.current && loadCount.current >= AUTOPLAY_MAX_LOADS) turnOffAutoplay();
+          // Vidora has no documented postMessage API at all (parseMessage always returns null), so
+          // it can never prove itself "ready" through a message — without this it would always get
+          // skipped by the fallback cascade after PROVIDER_TIMEOUT_MS, and the stuck-hint would show
+          // forever even while it's actually playing fine. The iframe's own load event is the one
+          // real signal we do have for it, so treat that as ready. Continue Watching still can't be
+          // saved for it either way — there's genuinely no progress data to read.
+          if (provider.id === 'vidora' && !readyRef.current) {
+            readyRef.current = true;
+            setReady(true);
+          }
         }}
         src={src}
         aria-label={title ? `${title} player` : 'Player'}
@@ -812,7 +1064,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         referrerPolicy="origin"
       />
 
-      {FINE_POINTER && (
+      {FINE_POINTER && isDirect && (
         <div ref={gridRef} className="sf-grid" onMouseMove={onCover} onMouseDown={onCover} aria-hidden="true">
           {[0, 1, 2, 3].map((k) => (
             <i
@@ -825,8 +1077,9 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         </div>
       )}
 
-      {/* Netflix-style pause screen (visual only: clicks and keys pass straight through) */}
-      {started && (
+      {/* Netflix-style pause screen (visual only: clicks and keys pass straight through) — Direct only;
+          Embed providers show whatever pause card they build themselves, nothing of ours on top. */}
+      {isDirect && started && (
         <div className={`sf-pause ${pauseShow ? 'is-on' : ''}`} aria-hidden={!pauseShow}>
           <div className="sf-pause-body">
             <p className="sf-pause-kicker">You&rsquo;re watching</p>
@@ -850,93 +1103,134 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
       )}
 
       {/* back arrow, in VidFast's own server-button spot and style; shows and hides with the controls */}
+      {/* Embed providers are cross-origin iframes: our page can never see mouse moves over them
+          (the same limitation the old VidFast mouse-sync-cover hack existed to work around), so a
+          fade-on-idle back arrow could only ever come back via an actual click into the iframe —
+          not by hovering near it, which looks broken. Keep it simply always visible in Embed,
+          matching the floating "Servers & Mode" button next to it; Direct keeps its normal fade. */}
       <button
         type="button"
         onClick={back}
         onMouseDown={keepPlayerFocus}
-        className={`sf-back ${!started || panel || serverMenu || chrome || paused ? '' : 'is-hidden'}`}
+        className={`sf-back ${!isDirect || !started || panel || serverMenu || modeMenu || chrome || paused ? '' : 'is-hidden'}`}
         aria-label="Back to browse"
       >
         <VfBack />
       </button>
 
-      {/* bottom row, on the player's control bar: title in the middle, our buttons before subtitles */}
-      <div className={`sf-bottom ${panel || serverMenu || ((started || ready) && (chrome || paused)) ? 'is-on' : !started && stuck ? 'is-stuck' : ''}`}>
-        <div className={`sf-title ${mediaType === 'tv' ? 'is-tv' : ''}`}>
-          <span className="sf-title-main">{title}</span>
-          {mediaType === 'tv' && (
-            <span className="sf-title-ep">
-              <b>E{episode}</b>
-              {current?.name ? ` ${current.name}` : ''}
-            </span>
+      {/* Embed mode: their own player, end to end. The only thing of ours left on screen is this
+          floating "Servers & Mode" button, top-center — same spot 7movies.ws puts its own toggle
+          when wrapping a third-party embed. No bottom bar, no pause card, no Episodes button: all
+          of that is ours, and Embed means none of ours shows except this one way back out.
+          The one exception is the stuck-after-15s safety net (same net Direct has): if nothing
+          has proven playback yet, a small hint next to the button opens the same menu to retry. */}
+      {!isDirect && (
+        <div className="sf-mode-float">
+          {renderModeMenu()}
+          {/* "ready" (the provider proved it's alive at all — loaded its UI, sent a first status
+              message) is the right signal here, not "started" (actual playback). A provider the
+              viewer hasn't pressed Play on yet is loaded and fine, not broken — don't tell them
+              otherwise just because the video hasn't started moving. */}
+          {!ready && stuck && (
+            <button type="button" className="sf-mode-stuck-hint" onClick={() => setModeMenu(true)}>
+              Not loading? Try another source
+            </button>
           )}
         </div>
+      )}
 
-        <div className="sf-right" onMouseDown={keepPlayerFocus}>
-          {mediaType === 'tv' && (
-            <button type="button" onClick={() => setPanel((v) => !v)} className={`sf-btn ${panel ? 'is-active' : ''}`} aria-expanded={panel} aria-label="Episodes">
-              <VfEpisodes />
-            </button>
-          )}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setServerMenu((v) => !v)}
-              className={`sf-btn ${serverMenu ? 'is-active' : ''}`}
-              aria-expanded={serverMenu}
-              aria-haspopup="menu"
-              aria-label={server ? `Server: ${server}` : 'Server'}
-            >
-              <VfCloud />
-            </button>
-            {serverMenu && (
-              <div role="menu" className="sf-menu" aria-label="Choose server">
-                {SERVER_INFO.map((x) => {
-                  const on = server === x.name;
-                  return (
-                    <div
-                      key={x.name}
-                      role="menuitemradio"
-                      tabIndex={0}
-                      aria-checked={on}
-                      onClick={() => chooseServer(x.name)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          chooseServer(x.name);
-                        }
-                      }}
-                      className="sf-menu-row"
-                    >
-                      <span className="sf-menu-badge">{x.badge ? <img src={x.badge} alt="" /> : <VfCloud />}</span>
-                      <span className="min-w-0 flex-1 text-left">
-                        <span className="sf-menu-name" style={on ? { color: playerTheme.hex } : undefined}>
-                          {x.name}
-                        </span>
-                        <span className="sf-menu-details">{x.details}</span>
-                      </span>
-                      <button
-                        type="button"
-                        className={`sf-menu-star ${defaultServer === x.name ? 'is-default' : ''}`}
-                        style={{ color: playerTheme.hex }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleDefault(x.name);
-                        }}
-                        aria-pressed={defaultServer === x.name}
-                        aria-label={defaultServer === x.name ? `${x.name} is your default server` : `Make ${x.name} your default server`}
-                      >
-                        <VfStar filled={defaultServer === x.name} />
-                      </button>
-                      <span className="sf-menu-end">{on ? <VfPlaying /> : <VfChevron />}</span>
-                    </div>
-                  );
-                })}
-              </div>
+      {/* Direct only: our full custom chrome — bottom row with title in the middle, our buttons
+          before the VidFast server menu. Embed providers get none of this. */}
+      {isDirect && (
+        <div
+          className={`sf-bottom ${
+            panel || serverMenu || modeMenu
+              ? 'is-on has-menu'
+              : (started || ready) && (chrome || paused)
+                ? 'is-on'
+                : !started && stuck
+                  ? 'is-stuck'
+                  : ''
+          }`}
+        >
+          <div className={`sf-title ${mediaType === 'tv' ? 'is-tv' : ''}`}>
+            <span className="sf-title-main">{title}</span>
+            {mediaType === 'tv' && (
+              <span className="sf-title-ep">
+                <b>E{episode}</b>
+                {current?.name ? ` ${current.name}` : ''}
+              </span>
             )}
           </div>
+
+          <div className="sf-right" onMouseDown={keepPlayerFocus}>
+            {renderModeMenu()}
+            {mediaType === 'tv' && (
+              <button type="button" onClick={() => setPanel((v) => !v)} className={`sf-btn ${panel ? 'is-active' : ''}`} aria-expanded={panel} aria-label="Episodes">
+                <VfEpisodes />
+              </button>
+            )}
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setServerMenu((v) => !v)}
+                className={`sf-btn ${serverMenu ? 'is-active' : ''}`}
+                aria-expanded={serverMenu}
+                aria-haspopup="menu"
+                aria-label={server ? `Server: ${server}` : 'Server'}
+              >
+                <VfCloud />
+              </button>
+              {serverMenu && (
+                <div role="menu" className="sf-menu" aria-label="Choose server">
+                  {SERVER_INFO.map((x) => {
+                    const on = server === x.name;
+                    return (
+                      <div
+                        key={x.name}
+                        role="menuitemradio"
+                        tabIndex={0}
+                        aria-checked={on}
+                        onClick={() => chooseServer(x.name)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            chooseServer(x.name);
+                          }
+                        }}
+                        className="sf-menu-row"
+                      >
+                        <span className="sf-menu-badge">{x.badge ? <img src={x.badge} alt="" /> : <VfCloud />}</span>
+                        <span className="min-w-0 flex-1 text-left">
+                          <span className="sf-menu-name" style={on ? { color: playerTheme.hex } : undefined}>
+                            {x.name}
+                          </span>
+                          <span className="sf-menu-details">{x.details}</span>
+                        </span>
+                        <button
+                          type="button"
+                          className={`sf-menu-star ${defaultServer === x.name ? 'is-default' : ''}`}
+                          style={{ color: playerTheme.hex }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleDefault(x.name);
+                          }}
+                          aria-pressed={defaultServer === x.name}
+                          aria-label={defaultServer === x.name ? `${x.name} is your default server` : `Make ${x.name} your default server`}
+                        >
+                          <VfStar filled={defaultServer === x.name} />
+                        </button>
+                        <span className="sf-menu-end">{on ? <VfPlaying /> : <VfChevron />}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Episodes panel: Netflix's own (season header, expanding episode rows, season list) */}
       {mediaType === 'tv' && panel && (
