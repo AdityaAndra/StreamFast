@@ -13,7 +13,9 @@
  * cost (zero) as the original single-source VidFast setup. No server of our own is involved.
  *
  * The six Embed providers are deliberately left with nothing beyond the URL options their own
- * docs describe for starting playback (autoplay, start position, their own branding color) —
+ * docs describe for starting playback (autoplay, start position, their own branding color) and,
+ * on the few where a real embedder-facing parameter exists for it (checked in each provider's own
+ * bundle below, not guessed), making sure they actually auto-advance to the next TV episode —
  * no hide=/fs=/ui=channel style flags that would strip or replace their native chrome. Embed
  * means their own player, exactly as they built it: their own controls, their own pause
  * screen, nothing of ours drawn on top.
@@ -126,7 +128,9 @@ const Vidora: EmbedProvider = {
   name: 'Vidora',
   origins: ['https://vidora.ac'],
   movieUrl: (id, o) => `https://vidora.ac/movie/${id}?${qs({ autoplay: o.autoplay, t: o.startAt, primaryColor: o.theme })}`,
-  tvUrl: (id, s, e, o) => `https://vidora.ac/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, t: o.startAt, primaryColor: o.theme })}`,
+  // Checked in Vidora's own player bundle: nextButton:Nf(h.get("nextbutton"),!1) — the next-episode
+  // button/advance defaults to hidden unless we explicitly ask for it.
+  tvUrl: (id, s, e, o) => `https://vidora.ac/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, t: o.startAt, primaryColor: o.theme, nextbutton: true })}`,
   parseMessage: () => null,
 };
 
@@ -138,7 +142,11 @@ const VidRift: EmbedProvider = {
   name: 'VidRift',
   origins: ['https://embed.vidrift.net'],
   movieUrl: (id, o) => `https://embed.vidrift.net/embed/movie/${id}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme })}`,
-  tvUrl: (id, s, e, o) => `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme })}`,
+  // Checked in VidRift's own bundle: `autonext=embedPrefs.get('autonext')!=='0'`, falling back to
+  // `localStorage.getItem('vidrift:auto-next')` (shared across every site that embeds VidRift) only
+  // when we don't send it — its own comment there says "explicit embedder preferences win", so we
+  // pin autonext=1 rather than inherit whatever a viewer last set on some other site.
+  tvUrl: (id, s, e, o) => `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay ? 1 : undefined, t: o.startAt, brandColor: o.theme, autonext: 1 })}`,
   parseMessage: (d) => {
     if (!d || typeof d !== 'object' || typeof d.type !== 'string' || !d.type.startsWith('vidrift:')) return null;
     if (d.type === 'vidrift:state') {
@@ -160,7 +168,10 @@ const VidZee: EmbedProvider = {
   name: 'VidZee',
   origins: ['https://player.vidzee.wtf'],
   movieUrl: (id, o) => `https://player.vidzee.wtf/embed/movie/${id}?${qs({ autoplay: o.autoplay, t: o.startAt })}`,
-  tvUrl: (id, s, e, o) => `https://player.vidzee.wtf/embed/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, t: o.startAt })}`,
+  // Checked in VidZee's own player bundle: an unset autonext falls back to a locally-stored toggle
+  // (shared across every site using player.vidzee.wtf) that defaults true but can have been turned
+  // off elsewhere — passing autonext=true pins the behaviour instead of inheriting that.
+  tvUrl: (id, s, e, o) => `https://player.vidzee.wtf/embed/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, t: o.startAt, autonext: true })}`,
   parseMessage: (d) => (d && d.type === 'MEDIA_DATA' ? { ready: true } : null),
 };
 
@@ -169,7 +180,9 @@ const VidRock: EmbedProvider = {
   name: 'VidRock',
   origins: ['https://vidrock.net'],
   movieUrl: (id, o) => `https://vidrock.net/movie/${id}?${qs({ autoplay: o.autoplay, theme: o.theme })}`,
-  tvUrl: (id, s, e, o) => `https://vidrock.net/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, theme: o.theme })}`,
+  // VidRock's own embed-docs page (rendered in its bundle) lists autonext: boolean, default "false",
+  // "Plays next TV episode automatically" — off unless we ask for it.
+  tvUrl: (id, s, e, o) => `https://vidrock.net/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, theme: o.theme, autonext: true })}`,
   parseMessage: (d) => {
     if (!d || typeof d !== 'object') return null;
     if (d.type === 'PLAYER_EVENT') {
