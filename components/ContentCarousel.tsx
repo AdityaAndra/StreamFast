@@ -49,6 +49,13 @@ export const RowShell: React.FC<RowShellProps> = ({ title, itemCount, perRow: pe
     setShift((s) => Math.min(s, maxShift));
   }, [maxShift]);
 
+  // Tell any open hover preview that this row just paged. Paging moves cards with a CSS
+  // transform, which never fires a native 'scroll' event, so without this an open preview was
+  // left stranded after clicking an arrow or swiping (see HoverPreview's close-on-scroll listener).
+  useEffect(() => {
+    window.dispatchEvent(new Event('nf-row-shift'));
+  }, [shift]);
+
   const atEnd = shift >= maxShift - 0.01;
   const page = pageOf(shift, perRow, maxShift, pages);
   const offset = -(shift / perRow) * 100;

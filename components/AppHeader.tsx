@@ -357,9 +357,21 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     onThemeSelect,
     overHero = false,
 }) => {
-    const [scrolled, setScrolled] = useState(false);
+    const active: NavView | null = !isSearching && NAV_ITEMS.some((n) => n.id === view) ? (view as NavView) : null;
 
+    // Netflix's own nav never changes its CSS background on scroll — it's the same fixed gradient the whole
+    // time (checked live at scrollY up to 2000+). But pixel-sampling real screenshots at that depth shows
+    // row/card imagery never actually bleeds through it either: measured 0,0,0 directly behind the nav over
+    // several different bright posters, well past where the gradient's own opacity would stop masking them.
+    // So the achievable, grounded match isn't "copy the exact CSS" (Netflix's own row/card internals that
+    // prevent the bleed aren't cleanly isolable) — it's "match the outcome": nothing should ever show through
+    // once scrolled past the hero. Over the hero itself we stay gradient-only (that ´s the one zone Netflix's
+    // own translucency is actually visible over, by design, since the hero already carries its own dark
+    // vignette). Past the hero, go solid, exactly like the pre-existing (and correct) behavior this session's
+    // earlier "never go solid" change had wrongly removed outright instead of just re-tuning its threshold.
+    const [scrolledPastHero, setScrolledPastHero] = useState(false);
     useEffect(() => {
+        if (!overHero) return;
         let ticking = false;
         let last = false;
         const onScroll = () => {
@@ -367,20 +379,21 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             ticking = true;
             requestAnimationFrame(() => {
                 ticking = false;
-                // Only re-render when the header actually changes state (not on every scrolled frame).
-                const next = window.scrollY > 10;
+                const heroBottom = document.querySelector('.nf-hero')?.getBoundingClientRect().bottom ?? 0;
+                // A little before the hero's own bottom edge, so the solid fade-in finishes by the time the
+                // hero's own dark vignette has scrolled away (avoids a visible gap of bright, uncovered content).
+                const next = heroBottom < 120;
                 if (next === last) return;
                 last = next;
-                setScrolled(next);
+                setScrolledPastHero(next);
             });
         };
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
-    }, []);
+    }, [overHero]);
 
-    const active: NavView | null = !isSearching && NAV_ITEMS.some((n) => n.id === view) ? (view as NavView) : null;
-    const solid = scrolled || isSearching || (!overHero && ['my-list', 'explore', 'languages', 'other'].includes(view));
+    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'languages', 'other'].includes(view));
 
     return (
         <header className="sf-header fixed inset-x-0 top-0 z-40">

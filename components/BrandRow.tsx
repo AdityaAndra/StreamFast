@@ -4,7 +4,7 @@ import SkeletonCarousel from './SkeletonCarousel';
 import { Link, BrandKind } from '../utils/router';
 import { usePerRow } from '../utils/artwork';
 import { tmdbImage } from '../utils/media';
-import { STUDIOS, PRODUCTION_HOUSES, FRANCHISE_IDS, franchiseLogo, getRegion, saveRegion, useCompanies, useCollections, useProviders, REGIONS } from '../utils/brands';
+import { STUDIOS, PRODUCTION_HOUSES, FRANCHISE_IDS, franchiseLogo, getRegion, saveRegion, useCompanies, useCollections, useProviders, REGIONS, PROVIDER_LOGO_OVERRIDES } from '../utils/brands';
 import type { RowDef } from '../utils/rows';
 
 export interface Tile {
@@ -15,7 +15,7 @@ export interface Tile {
   /** Franchise tiles: the franchise's own title logo, shown instead of the name. */
   logo?: string | null;
   variant: 'light' | 'dark' | 'art';
-  /** Studio/production logos only: plain black line art, safe to CSS-invert to white on our dark tile. */
+  /** Plain monochrome wordmark logos only: safe to CSS-invert to the right color on our card. */
   invert?: boolean;
 }
 
@@ -45,19 +45,32 @@ export const useBrandTiles = (kind: BrandKind, mediaType?: 'movie' | 'tv', regio
     if (!companies.data && !companies.error) return undefined;
     return list.map((b) => {
       const logo = companies.data?.[String(b.logoId)]?.logo;
-      return { key: b.key, to: `/${kind === 'studios' ? 'studio' : 'production'}/${b.key}${qs}`, label: b.name, img: logo ? tmdbImage(logo, 'w300') : null, variant: 'light', invert: b.invert };
+      return {
+        key: b.key,
+        to: `/${kind === 'studios' ? 'studio' : 'production'}/${b.key}${qs}`,
+        label: b.name,
+        img: b.logoOverride || (logo ? tmdbImage(logo, 'w300') : null),
+        variant: 'light',
+        invert: b.invert,
+      };
     });
   }
   if (kind === 'providers') {
     if (!providers.data) return providers.error ? [] : undefined;
     const regionQs = regionOverride ? `region=${regionOverride}` : '';
-    return providers.data.providers.map((p) => ({
-      key: String(p.id),
-      to: `/provider/${p.id}${qs || regionQs ? `?${[qs.slice(1), regionQs].filter(Boolean).join('&')}` : ''}`,
-      label: p.name,
-      img: p.logo ? tmdbImage(p.logo, 'w185') : null,
-      variant: 'dark',
-    }));
+    return providers.data.providers.map((p) => {
+      const override = PROVIDER_LOGO_OVERRIDES[p.id];
+      return {
+        key: String(p.id),
+        to: `/provider/${p.id}${qs || regionQs ? `?${[qs.slice(1), regionQs].filter(Boolean).join('&')}` : ''}`,
+        label: p.name,
+        // Transparent wordmark override, shown the same way (and same card) as Studios/Production, when we
+        // have one verified; otherwise fall back to TMDB's own opaque app icon on the dark app-icon card.
+        img: override ? override.logo : (p.logo ? tmdbImage(p.logo, 'w185') : null),
+        variant: override ? 'light' : 'dark',
+        invert: override?.invert,
+      };
+    });
   }
   if (!collections.data) return collections.error ? [] : undefined;
   return FRANCHISE_IDS.flatMap((id) => {
@@ -106,7 +119,6 @@ export const BrandTile: React.FC<{ tile: Tile }> = ({ tile }) => {
       ) : (
         <span className="nf-brand-name">{tile.label}</span>
       )}
-      {tile.variant === 'dark' && <span className="nf-brand-caption">{tile.label}</span>}
     </Link>
   );
 };

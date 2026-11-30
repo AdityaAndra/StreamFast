@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { SearchResult, WatchProgress, SeasonDetails } from '../types';
-import { getSeasonDetails } from '../services/tmdb';
+import { getSeasonDetails, getTitleDetails, certificationOf, TitleDetails } from '../services/tmdb';
 import { useCachedData } from '../utils/useCachedData';
 import { useAppContext } from '../contexts/AppContext';
 import { usePlayer } from '../contexts/PlayerContext';
@@ -65,6 +65,14 @@ const QUICK_WINDOW_MS = 700;
 /** Leaving the preview waits a moment, so brushing past its edge doesn't snap it shut. */
 const CLOSE_DELAY_MS = 120;
 const CLOSE_ANIM_MS = 260;
+/** A row's own paging transition (RowShell's .nf-track transition is 0.72s) moves cards under a
+ *  pointer that never itself moved. Browsers still resolve :hover against whatever element now sits
+ *  there once the transition settles, which fired a brand-new, unrequested preview on whatever card
+ *  ended up under the cursor after clicking a row's arrow -- confirmed live: paging away from a hovered
+ *  card, then paging back, popped a preview open on a title the pointer never actually touched. Any
+ *  show() request arriving within this window of an 'nf-row-shift' event is ignored; a real subsequent
+ *  pointer move still opens a preview normally once this window has passed. */
+const ROW_SHIFT_SUPPRESS_MS = 800;
 /** The picture shows this long before the trailer fades in over it. */
 const TRAILER_DELAY_MS = 0;  // starts loading at once; it plays hidden for its first ~4s (see TrailerFrame)
 
@@ -74,6 +82,7 @@ export const HoverPreviewProvider: React.FC<{ children: ReactNode }> = ({ childr
   const timer = useRef<number | null>(null);
   const counter = useRef(0);
   const lastLeave = useRef(0);
+  const suppressUntil = useRef(0);
   const location = useLocationString();
 
   const clear = () => {
@@ -83,6 +92,7 @@ export const HoverPreviewProvider: React.FC<{ children: ReactNode }> = ({ childr
 
   const show = useCallback((req: PreviewRequest) => {
     if (!CAN_HOVER) return;
+    if (Date.now() < suppressUntil.current) return;
     clear();
     const delay = Date.now() - lastLeave.current < QUICK_WINDOW_MS ? QUICK_OPEN_MS : OPEN_DELAY_MS;
     const open = () => {
@@ -121,12 +131,27 @@ export const HoverPreviewProvider: React.FC<{ children: ReactNode }> = ({ childr
     window.addEventListener('scroll', close, { passive: true, capture: true });
     window.addEventListener('resize', close);
     window.addEventListener('keydown', onKey);
+    // Row paging (arrows / trackpad swipe) moves cards with a CSS transform, not real scrolling,
+    // so it never fires the 'scroll' listener above -- without this, paging a row while a preview
+    // is open left it stranded on screen, detached from the card it was anchored to.
+    window.addEventListener('nf-row-shift', close);
     return () => {
       window.removeEventListener('scroll', close, { capture: true } as any);
       window.removeEventListener('resize', close);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('nf-row-shift', close);
     };
   }, [active, close]);
+
+  // Separate from the close-on-shift effect above: this one must run even when no preview is open,
+  // so a row-shift suppresses a *new* preview from popping open too, not just close an existing one.
+  useEffect(() => {
+    const onRowShift = () => {
+      suppressUntil.current = Date.now() + ROW_SHIFT_SUPPRESS_MS;
+    };
+    window.addEventListener('nf-row-shift', onRowShift);
+    return () => window.removeEventListener('nf-row-shift', onRowShift);
+  }, []);
 
   useEffect(() => {
     remove();
@@ -235,6 +260,10 @@ const PreviewCard: React.FC<{ req: PreviewRequest; closing: boolean; onClose: ()
   // Not out yet: no Play button (there's nothing to play); the pill shows its date instead.
   const notOut = useRelease(item) === 'soon';
   const genres = getGenres(item, 3);
+  // Reuses the same cache key ResultCard's prefetch already warms on hover, so there's usually
+  // no extra network request by the time the preview opens.
+  const { data: details } = useCachedData<TitleDetails>(`title:${item.media_type}:${item.id}`, () => getTitleDetails(item.media_type, item.id));
+  const cert = certificationOf(details);
   const cardImg = el.querySelector('img.nf-art:not([data-titled]), img[data-art]') as HTMLImageElement | null;
   // Landscape cards reuse the picture already on screen (shows instantly); otherwise a new image fades in.
   const fromCard = variant === 'landscape' ? cardImg?.currentSrc || '' : '';
@@ -395,6 +424,7 @@ const PreviewCard: React.FC<{ req: PreviewRequest; closing: boolean; onClose: ()
         <div className="mb-[0.6em] flex flex-wrap items-center gap-x-[0.5em] gap-y-1 font-medium">
           <ImdbRating item={item} size="sm" />
           <span className="border border-white/40 px-[0.4em] text-[11px] leading-[1.6] text-[#bcbcbc]">{item.media_type === 'movie' ? 'Movie' : 'Series'}</span>
+          {cert && <span className="border border-white/40 px-[0.45em] text-[11px] leading-[1.6] text-[#bcbcbc]">{cert}</span>}
           {year && <span className="text-[#bcbcbc]">{year}</span>}
           <QualityPill item={item} hd="short" className="rounded-[3px] border border-white/40 px-[0.3em] text-[10px] font-bold leading-[1.5] text-[#bcbcbc]" />
         </div>

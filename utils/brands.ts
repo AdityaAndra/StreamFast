@@ -8,26 +8,29 @@ export interface Brand {
   ids: string;
   /** company whose logo represents the brand */
   logoId: number;
-  /** Logo artwork is plain black/near-black line art with no real color (checked by eye against each PNG's
-   *  actual pixels) — safe to CSS-invert to white on our dark tile. Omitted (falsy) for logos that already
-   *  carry real color/gradient art (e.g. Warner Bros.' blue-sky shield, Marvel's red box, DreamWorks' moon),
-   *  which must never be inverted or they come out blank/wrong-colored. */
+  /** Plain black/near-black logo art (checked per-logo against real pixels) — safe to CSS-invert to
+   *  white on our dark card. Omitted for logos that already carry real color (e.g. Warner Bros.' blue
+   *  shield, DreamWorks' navy moon), which must never be inverted or they come out wrong-colored. */
   invert?: boolean;
+  /** Pre-recolored local asset overriding the live TMDB logo, for logos that mix a black element with
+   *  real brand color (e.g. Marvel's red "MARVEL" + black "STUDIOS") — a blanket CSS invert would also
+   *  flip the real color, so these ship as a static asset with just the black part turned white. */
+  logoOverride?: string;
 }
 
 /** Franchise studios (Marvel, DC, Pixar…) */
 export const STUDIOS: Brand[] = [
-  { key: 'marvel', name: 'Marvel Studios', ids: '420|7505|38679', logoId: 420 },
+  { key: 'marvel', name: 'Marvel Studios', ids: '420|7505|38679', logoId: 420, logoOverride: '/logos/marvel-studios.png' },
   { key: 'dc', name: 'DC', ids: '429|9993|128064', logoId: 429 },
   { key: 'pixar', name: 'Pixar', ids: '3', logoId: 3, invert: true },
-  { key: 'disney-animation', name: 'Walt Disney Animation Studios', ids: '6125', logoId: 6125, invert: true },
+  { key: 'disney-animation', name: 'Walt Disney Animation Studios', ids: '6125', logoId: 6125, logoOverride: '/logos/disney-animation.png' },
   { key: 'lucasfilm', name: 'Lucasfilm', ids: '1', logoId: 1, invert: true },
   { key: 'dreamworks', name: 'DreamWorks Animation', ids: '521', logoId: 521 },
   { key: 'illumination', name: 'Illumination', ids: '6704', logoId: 6704, invert: true },
   { key: 'ghibli', name: 'Studio Ghibli', ids: '10342', logoId: 10342, invert: true },
   { key: 'sony-animation', name: 'Sony Pictures Animation', ids: '2251', logoId: 2251 },
   { key: 'laika', name: 'Laika', ids: '11537', logoId: 11537, invert: true },
-  { key: 'blue-sky', name: 'Blue Sky Studios', ids: '9383', logoId: 9383 },
+  { key: 'blue-sky', name: 'Blue Sky Studios', ids: '9383', logoId: 9383, logoOverride: '/logos/blue-sky-studios.png' },
   { key: 'aardman', name: 'Aardman', ids: '297', logoId: 297 },
   { key: 'toho', name: 'Toho', ids: '882', logoId: 882, invert: true },
 ];
@@ -55,7 +58,6 @@ export const PRODUCTION_HOUSES: Brand[] = [
   { key: 'miramax', name: 'Miramax', ids: '14', logoId: 14, invert: true },
 ];
 
-/** TMDB collections ("Popular Franchises") */
 export const FRANCHISE_IDS = [
   86311, 1241, 10, 645, 9485, 119, 87359, 328, 404609, 263, 131635, 295, 2344, 10194, 8650, 531241, 748, 87096, 726871, 448150,
   2150, 86066, 84, 264, 8091, 528, 313086, 535313, 77816, 386382, 284433, 121938,
@@ -103,6 +105,61 @@ export const franchiseLogo = (id: number, size: 'w300' | 'w500' = 'w500') => {
 };
 
 export const findBrand = (key: string) => [...STUDIOS, ...PRODUCTION_HOUSES].find((b) => b.key === key);
+
+/** TMDB's watch-provider API only ever returns a square, fully opaque app icon (confirmed by pixel scan:
+ *  zero transparent pixels on every provider checked) — there's no transparent-wordmark version to switch
+ *  to from that same source, unlike Studios/Production which pull transparent cutout logos straight from
+ *  TMDB's company-logo endpoint. So matching the Studio/Production treatment here means sourcing separate
+ *  transparent wordmark assets per provider (verified-legitimate, public-domain textlogos from Wikimedia
+ *  Commons, each checked live for true transparency and correct brand color before use) and overriding
+ *  TMDB's icon with them by provider id. `invert` marks a logo that's a plain monochrome wordmark on its
+ *  own (safe to flip color on our dark card), same convention as Brand.invert for Studios/Production. */
+export interface ProviderLogoOverride { logo: string; invert?: boolean }
+// Re-checked against the real dark-card gradient (#3a3a3a→#242424, ported from main) — Apple TV and Tubi are
+// plain black wordmarks that disappear on it, same as Studio/Production's own invert case; recolored
+// Prime Video's "video", Disney+'s wordmark, Crunchyroll's wordmark and Sky Go's "sky"/"go" text (their
+// own dark/navy/gray fills were also too low-contrast) directly in each asset instead of a blanket invert,
+// since those logos carry real brand color elsewhere that a filter:invert would distort.
+export const PROVIDER_LOGO_OVERRIDES: Record<number, ProviderLogoOverride> = {
+  8: { logo: '/logos/netflix.svg' }, // Netflix
+  9: { logo: '/logos/prime-video.svg' }, // Amazon Prime Video
+  119: { logo: '/logos/prime-video.svg' }, // Amazon Prime Video -- same service as id 9, TMDB just uses a second id for some regions
+  350: { logo: '/logos/apple-tv.svg', invert: true }, // Apple TV (plain black wordmark)
+  337: { logo: '/logos/disney-plus.svg' }, // Disney Plus
+  283: { logo: '/logos/crunchyroll.svg' }, // Crunchyroll
+  531: { logo: '/logos/paramount-plus.svg' }, // Paramount Plus
+  73: { logo: '/logos/tubi.svg', invert: true }, // Tubi TV (plain black wordmark)
+  29: { logo: '/logos/sky-go.svg' }, // Sky Go
+  38: { logo: '/logos/bbc-iplayer.svg' }, // BBC iPlayer (real pink brand color)
+  11: { logo: '/logos/mubi.svg', invert: true }, // MUBI (plain black wordmark)
+  224: { logo: '/logos/bfi-player.svg', invert: true }, // BFI Player (plain black wordmark)
+  41: { logo: '/logos/itvx.svg' }, // ITVX (real yellow-green brand color)
+  99: { logo: '/logos/shudder.svg' }, // Shudder (real red brand color)
+  188: { logo: '/logos/youtube-premium.svg' }, // YouTube Premium (red play icon kept, black "Premium" text recolored white)
+  223: { logo: '/logos/hayu.svg' }, // Hayu (real coral brand color)
+  333: { logo: '/logos/channel-5.svg', invert: true }, // "5" / Channel 5 (plain black wordmark)
+  593: { logo: '/logos/stv-player.svg' }, // STV Player (real red brand color)
+  190: { logo: '/logos/curiosity-stream.svg' }, // Curiosity Stream (already white/orange, made for dark backgrounds)
+  130: { logo: '/logos/sky-store.png' }, // Sky Store (real logo: white "sky" + blue "store" pill)
+  189: { logo: '/logos/curzon-home-cinema.svg', invert: true }, // Curzon Home Cinema (plain black wordmark)
+  137: { logo: '/logos/uktv-play.svg' }, // UKTV Play -- rebranded "U" in July 2024 (TMDB's id/name are stale); real coral brand color
+  100: { logo: '/logos/guidedoc.png' }, // GuideDoc (real logo: "GUIDE" already white, "DOC" + icon already blue)
+  432: { logo: '/logos/flix-premiere.png' }, // Flix Premiere (their own white logo variant, made for dark backgrounds)
+  473: { logo: '/logos/revry.png' }, // Revry (real lime-green brand color)
+  1773: { logo: '/logos/sky-showtime.svg', invert: true }, // SkyShowtime (plain black wordmark)
+  1899: { logo: '/logos/hbo-max.svg', invert: true }, // HBO Max (2025 logo, confirmed public domain "Black monochrome")
+  212: { logo: '/logos/hoopla.svg', invert: true }, // Hoopla (plain black wordmark)
+  76: { logo: '/logos/viaplay.png' }, // Viaplay (pink/red icon kept real color, black wordmark recolored white)
+  1715: { logo: '/logos/shahid-vip.png' }, // Shahid VIP (colored dots kept real color, near-black wordmark recolored white)
+  167: { logo: '/logos/claro-video.png' }, // Claro video ("Claro" kept real red, black "video" text recolored white)
+  87: { logo: '/logos/acorn-tv.svg' }, // Acorn TV (2024 logo: teal + off-white, already made for dark backgrounds)
+  15: { logo: '/logos/hulu.svg' }, // Hulu (real brand green, no black)
+  158: { logo: '/logos/viu.svg' }, // Viu (real brand gold, no black)
+  423: { logo: '/logos/blockbuster.svg' }, // Blockbuster (real blue ticket + yellow text, no black)
+  39: { logo: '/logos/now-tv.svg' }, // Now TV (real teal gradient, no flat black)
+  315: { logo: '/logos/hoichoi.png' }, // Hoichoi (real red brand color, already transparent)
+  554: { logo: '/logos/broadwayhd.png' }, // BroadwayHD (real teal/white, already transparent)
+};
 
 export interface CompanyInfo { name: string; logo: string | null }
 export interface CollectionInfo { name: string; overview: string; poster: string | null; backdrop: string | null; count: number }
