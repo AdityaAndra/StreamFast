@@ -613,6 +613,21 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   transform: translateY(11.2em); transition: transform 250ms ease; will-change: transform;
 }
 .sf-bottom.is-on, .sf-bottom.is-stuck { transform: none; }
+/* VidFast's own remaining controls (play/pause, scrubber, volume, subtitles, settings, fullscreen,
+   cast) are drawn by its own cross-origin iframe and hide on ITS OWN idle timer, which only sees
+   real physical mouse movement over the open "hole" in our mouse-sync-cover (see the hover-sync
+   comment below) — never synthetic events, and never while the cursor instead rests on one of our
+   own buttons/menus (Episodes, Server, Servers & Mode), since those sit above the cover and catch
+   the real pointer themselves. We force OUR OWN row to stay up while any of those is open, but we
+   have no way to also keep VidFast's bar awake, so without this it can fade out on its own after
+   its own ~3s, visibly out of sync with ours staying put. This backdrop (only while a menu/panel is
+   actually open, not during ordinary hover) masks that strip the same way the pause screen's own
+   gradient already does, so a VidFast fade underneath is never visible instead of looking broken. */
+.sf-bottom.has-menu { z-index: 3; }
+.sf-bottom.has-menu::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -2.4em; bottom: -3em; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.72) 45%, rgba(0, 0, 0, 0.18) 85%, rgba(0, 0, 0, 0) 100%);
+}
 .sf-bottom > .sf-title, .sf-bottom > .sf-right { opacity: 0; transition: opacity 250ms ease; }
 .sf-bottom.is-on > .sf-title, .sf-bottom.is-on > .sf-right, .sf-bottom.is-stuck > .sf-right { opacity: 1; }
 .sf-bottom .sf-right { pointer-events: auto; }
@@ -751,3 +766,26 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .sf-pause-tag { position: absolute; right: 10%; bottom: 10.5%; z-index: 1; font-size: max(2.1em, 16px); font-weight: 400; color: #e5e5e5; }
 @media (max-width: 640px) { .sf-pause-body { left: 7%; width: 84%; } }
 @media (prefers-reduced-motion: reduce) { .sf-pause, .sf-pause-body { transition-duration: 0.01s !important; } .sf-pause-body { transform: translateY(-50%) !important; } }
+
+
+/* ============ "Servers & Mode" picker: Mode (Direct/Embed) + Source list, nested in one sf-menu ============ */
+.sf-menu-divider { border-top: 1.6px solid rgba(255, 255, 255, 0.1); margin-top: 0.4em; padding-top: 0.4em; }
+.sf-menu-row-indent { padding-left: calc(1.225em + 1.2em); }
+
+/* ============ Embed mode: the one thing of ours left on screen ============ */
+/* Floating "Servers & Mode" button, top-center — reverse-engineered position (position: absolute;
+   top ~15px; left: 50%, translateX(-50%)) from how other sites float the same toggle over a third-
+   party embed. Nothing else of ours renders in Embed mode: no bottom bar, no pause card. */
+.sf-mode-float {
+  position: absolute; top: 2em; left: 50%; transform: translateX(-50%); z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 0.6em;
+}
+.sf-mode-float .sf-btn { width: 4.4em; height: 4.4em; padding: 0.9em; border-radius: 999px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px); }
+.sf-mode-float .sf-menu { bottom: auto; top: calc(100% + 0.8em); right: auto; left: 50%; transform: translateX(-50%); }
+/* The one safety-net exception: if nothing has proven playback after 15s, a small hint re-opens the
+   same menu so the viewer can pick a different source — not drawn over their player, just beside our own button. */
+.sf-mode-stuck-hint {
+  font-size: max(1.3em, 11px); font-weight: 500; color: rgba(255, 255, 255, 0.85); white-space: nowrap;
+  padding: 0.5em 1em; border-radius: 999px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+}
+.sf-mode-stuck-hint:hover { color: #fff; }
