@@ -119,7 +119,6 @@ export const BrandTile: React.FC<{ tile: Tile }> = ({ tile }) => {
       ) : (
         <span className="nf-brand-name">{tile.label}</span>
       )}
-      {tile.variant === 'dark' && <span className="nf-brand-caption">{tile.label}</span>}
     </Link>
   );
 };
