@@ -123,6 +123,7 @@ export interface ProviderLogoOverride { logo: string; invert?: boolean }
 export const PROVIDER_LOGO_OVERRIDES: Record<number, ProviderLogoOverride> = {
   8: { logo: '/logos/netflix.svg' }, // Netflix
   9: { logo: '/logos/prime-video.svg' }, // Amazon Prime Video
+  119: { logo: '/logos/prime-video.svg' }, // Amazon Prime Video -- same service as id 9, TMDB just uses a second id for some regions
   350: { logo: '/logos/apple-tv.svg', invert: true }, // Apple TV (plain black wordmark)
   337: { logo: '/logos/disney-plus.svg' }, // Disney Plus
   283: { logo: '/logos/crunchyroll.svg' }, // Crunchyroll
