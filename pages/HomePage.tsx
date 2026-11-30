@@ -8,13 +8,31 @@ import HeroBanner, { HeroSkeleton } from '../components/HeroBanner';
 import ErrorState from '../components/ErrorState';
 import { useCachedData } from '../utils/useCachedData';
 import { HOME_HERO, HOME_ROWS } from '../utils/rows';
+import { getRecommendationsFor } from '../services/tmdb';
 
 /** Rows rise into the bottom of the billboard, like Netflix. */
 export const ROWS_OVERLAP = 'relative z-[1] mt-[max(22px,2.6vw)]';
 
 const HomePage: React.FC = () => {
-  const { myList, toggleMyListItem } = useAppContext();
+  const { continueWatchingList, myList, toggleMyListItem } = useAppContext();
   const hero = useCachedData<SearchResult[]>('hero:home', HOME_HERO);
+
+  // "Recommended for You": seeded from up to 3 of your most recent Continue Watching / My List
+  // titles (deduped, newest first). Nothing to seed from yet -> recKey is null, the row stays hidden
+  // rather than showing a generic/global list that isn't actually personalized.
+  const history = [...continueWatchingList, ...myList].sort((a, b) => b.savedAt - a.savedAt);
+  const seedKeys = new Set<string>();
+  const seeds: { id: number; media_type: 'movie' | 'tv' }[] = [];
+  for (const h of history) {
+    const key = `${h.media.media_type}:${h.media.id}`;
+    if (seedKeys.has(key)) continue;
+    seedKeys.add(key);
+    seeds.push({ id: h.media.id, media_type: h.media.media_type });
+    if (seeds.length >= 3) break;
+  }
+  const exclude = new Set(history.map((h) => `${h.media.media_type}:${h.media.id}`));
+  const recKey = seeds.length ? `rec:${seeds.map((s) => `${s.media_type}:${s.id}`).join(',')}` : null;
+  const recommended = useCachedData<SearchResult[]>(recKey, () => getRecommendationsFor(seeds, exclude));
 
   // If only the banner fails, show the error in its place and keep Continue Watching, My List and the rows.
   return (
@@ -31,6 +49,7 @@ const HomePage: React.FC = () => {
       <div className={hero.error ? 'relative z-[1]' : ROWS_OVERLAP}>
         <ContinueWatchingGrid />
         {myList.length > 0 && <ContentCarousel title="My List" items={myList.map((i) => i.media)} onRemoveItem={toggleMyListItem} viewAll="/my-list" />}
+        {recommended.data && recommended.data.length > 0 && <ContentCarousel title="Recommended for You" items={recommended.data} />}
         <RowList rows={HOME_ROWS.slice(0, 2)} />
         <RowList rows={HOME_ROWS.slice(2)} eagerCount={0} />
       </div>

@@ -1,8 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ProfileMenu, { HeaderSignInButton } from './ProfileMenu';
 import { StreamFastLogo, NotificationsBell } from './Brand';
-import { SearchIcon, CloseIcon, ClockIcon, ChevronDownIcon } from './Icons';
+import { SearchIcon, CloseIcon, ClockIcon, ChevronDownIcon, ShuffleIcon, SpinnerIcon } from './Icons';
 import { loadRecentSearches, clearRecentSearches } from '../utils/recentSearches';
+import { getTrending } from '../services/tmdb';
+import { titlePath } from '../utils/media';
+import { navigate } from '../utils/router';
 
 export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'title' | 'other';
 type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages';
@@ -359,6 +362,20 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 }) => {
     const active: NavView | null = !isSearching && NAV_ITEMS.some((n) => n.id === view) ? (view as NavView) : null;
 
+    // Discovery: jump straight to a random trending title (Netflix-style "Shuffle Play"), from the
+    // one list already fetched and cached for the Home hero, so this adds no new endpoint.
+    const [randomLoading, setRandomLoading] = useState(false);
+    const handleRandomTitle = async () => {
+        if (randomLoading) return;
+        setRandomLoading(true);
+        try {
+            const items = await getTrending();
+            if (items.length) navigate(titlePath(items[Math.floor(Math.random() * items.length)]));
+        } finally {
+            setRandomLoading(false);
+        }
+    };
+
     // Netflix's own nav never changes its CSS background on scroll — it's the same fixed gradient the whole
     // time (checked live at scrollY up to 2000+). But pixel-sampling real screenshots at that depth shows
     // row/card imagery never actually bleeds through it either: measured 0,0,0 directly behind the nav over
@@ -411,6 +428,9 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 
                 <div className="flex flex-shrink-0 items-center gap-2 sm:gap-4">
                     <NavSearch value={searchQuery} onChange={onSearchChange} />
+                    <button type="button" onClick={handleRandomTitle} disabled={randomLoading} aria-label="Play a random title" className="relative flex h-9 w-9 items-center justify-center text-white transition-transform duration-200 hover:scale-105 disabled:opacity-60">
+                        {randomLoading ? <SpinnerIcon className="h-[20px] w-[20px]" /> : <ShuffleIcon className="h-[20px] w-[20px]" />}
+                    </button>
                     <NotificationsBell />
                     <HeaderSignInButton />
                     <ProfileMenu onImport={onImport} onExport={onExport} onReset={onReset} onThemeSelect={onThemeSelect} />
