@@ -789,3 +789,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   padding: 0.5em 1em; border-radius: 999px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
 }
 .sf-mode-stuck-hint:hover { color: #fff; }
+
+/* First-time "Servers & Mode" guide: same dark-glass panel as .sf-menu, same dual positioning as
+   .sf-menu (opens upward in Direct's bottom bar, downward from the Embed floating button). */
+.sf-tour-tip {
+  position: absolute; right: -1em; bottom: calc(100% + 1.5em); z-index: 5; width: 19em;
+  display: flex; flex-direction: column; gap: 0.8em; padding: 1.225em;
+  border: 1.6px solid rgba(255, 255, 255, 0.1); border-radius: 1.35em; background: rgba(0, 0, 0, 0.95);
+  pointer-events: auto; animation: sf-menu-in 0.15s ease both;
+}
+.sf-mode-float .sf-tour-tip { bottom: auto; top: calc(100% + 0.8em); right: auto; left: 50%; transform: translateX(-50%); }
+.sf-tour-tip p { margin: 0; font-size: 1.3em; line-height: 1.35; color: #fff; }
+.sf-tour-skip {
+  align-self: flex-end; font-size: 1.1em; font-weight: 500; color: rgba(255, 255, 255, 0.6);
+  background: none; border: none; padding: 0; cursor: pointer;
+}
+.sf-tour-skip:hover { color: #fff; }
