@@ -137,6 +137,35 @@ export const discover = async (type: 'movie' | 'tv', params: Record<string, stri
   return type === 'movie' ? withArt(asMovies(data)) : withArt(asTv(data));
 };
 
+/** "Recommended for You": TMDB's own recommendations for a few of your most recent Continue
+ *  Watching / My List titles, merged and deduped, with anything already on those lists filtered
+ *  out. Callers only seed this with real watch history — there's no generic fallback standing in
+ *  for personalization when a viewer has none yet. */
+export const getRecommendationsFor = async (
+  seeds: { id: number; media_type: 'movie' | 'tv' }[],
+  exclude: Set<string>,
+  signal?: AbortSignal
+): Promise<SearchResult[]> => {
+  const lists = await Promise.all(
+    seeds.map((s) =>
+      fetchFromTMDB(`/${s.media_type}/${s.id}/recommendations`, {}, signal)
+        .then((d) => (s.media_type === 'movie' ? asMovies(d) : asTv(d)))
+        .catch(() => [] as SearchResult[])
+    )
+  );
+  const seen = new Set<string>();
+  const merged: SearchResult[] = [];
+  for (const list of lists) {
+    for (const item of list) {
+      const key = `${item.media_type}:${item.id}`;
+      if (seen.has(key) || exclude.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+    }
+  }
+  return withArt(merged).sort((a, b) => b.popularity - a.popularity);
+};
+
 export interface TitleDetails {
   id: number;
   media_type: 'movie' | 'tv';
