@@ -89,32 +89,6 @@ const VidFast: EmbedProvider = {
 // Everything below is Embed: plain iframes, their own native player end to end. No hide=, no
 // fs=parent, no ui=channel — only the URL options each provider's own docs list for starting
 // playback (autoplay, start position, their own brand-color option where they offer one).
-const Vidy: EmbedProvider = {
-  id: 'vidy',
-  name: 'Vidy',
-  origins: ['https://www.vidy.st'],
-  movieUrl: (id, o) => `https://vidy.st/movie/${id}?${qs({ color: o.theme, progress: o.startAt, autoplay: o.autoplay })}`,
-  tvUrl: (id, s, e, o) => `https://vidy.st/tv/${id}/${s}/${e}?${qs({ color: o.theme, progress: o.startAt, autoplay: o.autoplay, nextEpisode: true, autoplayNextEpisode: true })}`,
-  // Confirmed live: Vidy posts JSON-encoded strings, not raw objects like the other providers here
-  // — its own docs show the same JSON.parse(event.data) step, so this is the one provider where
-  // parseMessage has to parse the string itself before anything below can read .type.
-  parseMessage: (d) => {
-    if (typeof d !== 'string') return null;
-    let payload: any;
-    try {
-      payload = JSON.parse(d);
-    } catch {
-      return null;
-    }
-    if (!payload || typeof payload !== 'object') return null;
-    if (payload.type === 'PLAYER_EVENT') {
-      const p = payload.data || {};
-      return { ready: typeof p.duration === 'number' && p.duration > 0, currentTime: p.currentTime, duration: p.duration, ended: p.event === 'ended', playing: p.event === 'play' ? true : p.event === 'pause' ? false : undefined };
-    }
-    if (payload.type === 'MEDIA_DATA') return { ready: true };
-    return null;
-  },
-};
 const CineLite: EmbedProvider = {
   id: 'cinelite',
   name: 'CineLite',
@@ -225,7 +199,7 @@ const VidRock: EmbedProvider = {
 // next — all the way through the list, not just within one group. Whichever provider ends up
 // active also decides the on-screen look: VidFast is Direct-style (our full chrome), anything
 // else is Embed-style (their own player, "Servers & Mode" floats top-center, nothing else of ours).
-export const PROVIDERS: EmbedProvider[] = [VidFast, Vidy, CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock];
+export const PROVIDERS: EmbedProvider[] = [VidFast, CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock];
 
 export const DIRECT_PROVIDER_ID = 'vidfast';
 
