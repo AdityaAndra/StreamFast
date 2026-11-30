@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { SearchResult } from '../types';
 import { useAppContext } from '../contexts/AppContext';
 import ContinueWatchingGrid from '../components/ContinueWatchingGrid';
@@ -6,9 +6,10 @@ import ContentCarousel from '../components/ContentCarousel';
 import { RowList } from '../components/BrandRow';
 import HeroBanner, { HeroSkeleton } from '../components/HeroBanner';
 import ErrorState from '../components/ErrorState';
+import { setNewEpisode } from '../utils/artwork';
 import { useCachedData } from '../utils/useCachedData';
 import { HOME_HERO, HOME_ROWS } from '../utils/rows';
-import { getRecommendationsFor } from '../services/tmdb';
+import { getAiringTodayTv, getRecommendationsFor } from '../services/tmdb';
 
 /** Rows rise into the bottom of the billboard, like Netflix. */
 export const ROWS_OVERLAP = 'relative z-[1] mt-[max(22px,2.6vw)]';
@@ -16,6 +17,13 @@ export const ROWS_OVERLAP = 'relative z-[1] mt-[max(22px,2.6vw)]';
 const HomePage: React.FC = () => {
   const { continueWatchingList, myList, toggleMyListItem } = useAppContext();
   const hero = useCachedData<SearchResult[]>('hero:home', HOME_HERO);
+
+  // "New Episode" badge: TMDB's own airing-today list, fetched once here (same source already
+  // used by the "Airing Today" rows) so any TV card anywhere can check isNewEpisode() for free.
+  const newEpisodes = useCachedData<SearchResult[]>('badge:newep', () => getAiringTodayTv());
+  useEffect(() => {
+    if (newEpisodes.data) setNewEpisode(newEpisodes.data);
+  }, [newEpisodes.data]);
 
   // "Recommended for You": seeded from up to 3 of your most recent Continue Watching / My List
   // titles (deduped, newest first). Nothing to seed from yet -> recKey is null, the row stays hidden
