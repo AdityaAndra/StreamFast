@@ -146,6 +146,19 @@ export const PROVIDER_LOGO_OVERRIDES: Record<number, ProviderLogoOverride> = {
   100: { logo: '/logos/guidedoc.png' }, // GuideDoc (real logo: "GUIDE" already white, "DOC" + icon already blue)
   432: { logo: '/logos/flix-premiere.png' }, // Flix Premiere (their own white logo variant, made for dark backgrounds)
   473: { logo: '/logos/revry.png' }, // Revry (real lime-green brand color)
+  1773: { logo: '/logos/sky-showtime.svg', invert: true }, // SkyShowtime (plain black wordmark)
+  1899: { logo: '/logos/hbo-max.svg', invert: true }, // HBO Max (2025 logo, confirmed public domain "Black monochrome")
+  212: { logo: '/logos/hoopla.svg', invert: true }, // Hoopla (plain black wordmark)
+  76: { logo: '/logos/viaplay.png' }, // Viaplay (pink/red icon kept real color, black wordmark recolored white)
+  1715: { logo: '/logos/shahid-vip.png' }, // Shahid VIP (colored dots kept real color, near-black wordmark recolored white)
+  167: { logo: '/logos/claro-video.png' }, // Claro video ("Claro" kept real red, black "video" text recolored white)
+  87: { logo: '/logos/acorn-tv.svg' }, // Acorn TV (2024 logo: teal + off-white, already made for dark backgrounds)
+  15: { logo: '/logos/hulu.svg' }, // Hulu (real brand green, no black)
+  158: { logo: '/logos/viu.svg' }, // Viu (real brand gold, no black)
+  423: { logo: '/logos/blockbuster.svg' }, // Blockbuster (real blue ticket + yellow text, no black)
+  39: { logo: '/logos/now-tv.svg' }, // Now TV (real teal gradient, no flat black)
+  315: { logo: '/logos/hoichoi.png' }, // Hoichoi (real red brand color, already transparent)
+  554: { logo: '/logos/broadwayhd.png' }, // BroadwayHD (real teal/white, already transparent)
 };
 
 export interface CompanyInfo { name: string; logo: string | null }
