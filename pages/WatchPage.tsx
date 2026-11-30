@@ -407,6 +407,19 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
     };
   }, [src]);
 
+  // The guard above only ever turns autoplay off, with no way back on short of closing the tab — so one
+  // bad load (e.g. buffering while seeking to resume) silently killed autoplay for every later video too.
+  // A clean ready signal, from any provider, is proof the environment is fine now: clear the stale flag
+  // so the next video gets a fresh chance.
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      sessionStorage.removeItem(AUTOPLAY_OFF_KEY);
+    } catch {
+      /* private mode */
+    }
+  }, [ready]);
+
   // Multi-source fallback: if this provider hasn't proved it's playing within PROVIDER_TIMEOUT_MS,
   // move to the next one. Resets whenever the src changes (new episode, or an earlier switch),
   // same as the reset effect above, so the clock always measures the CURRENT provider's load time.
