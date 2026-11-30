@@ -47,6 +47,8 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Pages for everything**: Home, Movies, TV Shows, Categories, New & Popular, My Content and Browse by Languages
 - **Brand pages** for studios, TV networks and streaming services (Netflix, Prime Video, Disney+, Marvel Studios, HBO…) and **franchise pages** for collections like *The Lord of the Rings*, shown with each franchise's own logo
 - **Browse with filters**: type, genre, year or decade, language, rating, streaming service and sort order (popular, newest, oldest, top rated, A–Z, revenue…)
+- **Recommended for You** row on Home, seeded from your real Continue Watching / My List history (hidden until you have some)
+- **Shuffle button** in the header to jump straight to a random trending title
 - **Smooth scrolling**, and Back always returns you to exactly where you were on the page
 
 ### 🔎 Search
@@ -68,7 +70,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Servers & Mode** picker: Direct (our own VidFast player, pick a server and star a default; subtitles default to English) or Embed (CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock, with automatic fallback to the next one if the current source is slow to load) — switches mid-episode, keeping your place
 - **Pause screen** like Netflix: after a moment paused, the screen dims and shows *You're watching*, the logo, the episode and its description
 - Our controls fade in and out together with the player's own controls
-- **Resume where you left off** for movies and episodes, and **auto-play the next episode**
+- **Resume where you left off** for movies and episodes, and **auto-play the next episode** — on Direct and on every Embed provider that supports it
 - Pick the player's accent colour (Netflix Red, Prime Blue, Hulu Green or any colour you like)
 
 ### 📚 Your stuff
