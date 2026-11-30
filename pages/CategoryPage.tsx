@@ -32,7 +32,7 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ id, heading, loadHero, rows
 
   // If only the banner fails, show the error in its place and keep the rows below it.
   return (
-    <div className={`relative ${id === 'latest' ? 'nf-latest-page' : ''}`}>
+    <div className={`relative ${id === 'latest' ? 'nf-latest-page' : ''} ${hideTitle ? 'sf-page-top' : ''}`}>
       {title}
       {loadHero &&
         (hero.error ? (
