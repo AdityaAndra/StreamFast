@@ -1091,7 +1091,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         src={src}
         aria-label={title ? `${title} player` : 'Player'}
         className="absolute inset-0 h-full w-full border-0"
-        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+        allow="autoplay *; encrypted-media; fullscreen *; picture-in-picture"
         allowFullScreen
         referrerPolicy="origin"
       />
