@@ -1,12 +1,11 @@
 import React, { ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { SearchResult } from '../types';
 import { usePlayer } from '../contexts/PlayerContext';
-import { getTitleDetails, TitleDetails } from '../services/tmdb';
+import { getTitleDetails, TitleDetails, certificationOf } from '../services/tmdb';
 import { getTitle, getYear, getGenres, tmdbImage, titlePath } from '../utils/media';
 import { useLogo, prefetchLogos } from '../utils/artwork';
 import { useCachedData } from '../utils/useCachedData';
 import { getAmbient } from '../utils/ambient';
-import { getRegion } from '../utils/brands';
 import { navigate } from '../utils/router';
 import { setTitleOrigin } from '../utils/motion';
 import { prefetchTitle } from '../utils/prefetch';
@@ -31,25 +30,6 @@ interface HeroBannerProps {
 }
 
 /* ---------- metadata line: Film • Action • 2009 • 1h 38m • A ---------- */
-
-const certificationOf = (d: TitleDetails | undefined): string | undefined => {
-  if (!d) return undefined;
-  const prefs = [getRegion(), 'IN', 'US', 'GB'];
-  if (d.media_type === 'tv') {
-    const list = d.content_ratings?.results || [];
-    for (const r of prefs) {
-      const hit = list.find((x) => x.iso_3166_1 === r && x.rating);
-      if (hit) return hit.rating;
-    }
-    return list.find((x) => x.rating)?.rating;
-  }
-  const list = d.release_dates?.results || [];
-  for (const r of prefs) {
-    const hit = list.find((x) => x.iso_3166_1 === r)?.release_dates?.find((x) => x.certification)?.certification;
-    if (hit) return hit;
-  }
-  return undefined;
-};
 
 const lengthOf = (d: TitleDetails | undefined): string | undefined => {
   if (!d) return undefined;

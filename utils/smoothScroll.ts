@@ -34,23 +34,27 @@ let started = false;
 const SETTLE_MS = 160;
 export const isScrolling = () => performance.now() - lastScroll < SETTLE_MS;
 
+/** Record scroll activity happening right now. The document's own scrolling calls this through the
+ *  window listener below; a scrollable element OTHER than the document (e.g. the title window's own
+ *  overflow:auto box) needs to call this itself from its own 'scroll' listener, because a div's own
+ *  scroll event never bubbles to window — so without this, isScrolling() (and html.sf-scrolling,
+ *  which pauses hover/zoom on rows and cards while scrolling, see index.css) would stay permanently
+ *  "not scrolling" for that element's whole gesture, however fast or long it scrolls. */
+export const markScrollActivity = () => {
+  lastScroll = performance.now();
+  const root = document.documentElement;
+  if (!scrollingTimer) root.classList.add('sf-scrolling');
+  window.clearTimeout(scrollingTimer);
+  scrollingTimer = window.setTimeout(() => {
+    scrollingTimer = 0;
+    root.classList.remove('sf-scrolling');
+  }, SETTLE_MS);
+};
+
 export const initSmoothScroll = () => {
   if (started || typeof window === 'undefined') return;
   started = true;
-  const root = document.documentElement;
-  window.addEventListener(
-    'scroll',
-    () => {
-      lastScroll = performance.now();
-      if (!scrollingTimer) root.classList.add('sf-scrolling');
-      window.clearTimeout(scrollingTimer);
-      scrollingTimer = window.setTimeout(() => {
-        scrollingTimer = 0;
-        root.classList.remove('sf-scrolling');
-      }, SETTLE_MS);
-    },
-    { passive: true }
-  );
+  window.addEventListener('scroll', markScrollActivity, { passive: true });
 };
 
 export const scrollToY = (y: number, smooth = false) => {

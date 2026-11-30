@@ -57,22 +57,27 @@ const ExtLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, 
 );
 
 const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) => (
-  <footer className="mx-auto max-w-[980px] px-[4%] pb-10 pt-16 text-[13px] text-[#808080]">
-    {/* Open source + bug reports */}
-    <div className="mb-9 flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
+  // Per explicit request: don't use the site's full 4% gutter-to-gutter width here — keep a centered 70%
+  // column with 15% empty margin on each side instead (w-[70%] mx-auto, independent of --nf-gutter).
+  <footer className="pb-10 pt-16 text-[13px] text-[#808080]">
+    <div className="mx-auto w-[70%]">
+    {/* Open source + bug reports. Buttons use the dedicated .nf-footer-btn style (small, quiet) -- NOT .nf-btn,
+        which is the big hero CTA class (Play/More Info). A stale CDN read of this file earlier in the session
+        re-introduced .nf-btn here by accident across several pushes; this is the corrected, verified state. */}
+    <div className="mb-9 flex flex-col items-center gap-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 text-center">
+      <div className="max-w-xl">
         <p className="text-[15px] font-semibold text-white">Found a problem or have an idea?</p>
         <p className="mt-1 leading-relaxed">StreamFast is open source. Report a problem or request a new feature on GitHub: the page you're on is added for you.</p>
       </div>
-      <div className="flex flex-shrink-0 flex-wrap gap-2.5">
+      <div className="flex flex-wrap justify-center gap-2.5">
         <a
           href={REPO}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-grey !gap-2 !px-4 !py-2 !text-[14px]"
+          className="nf-footer-btn"
           aria-label="StreamFast on GitHub (opens in a new tab)"
         >
-          <GitHubIcon className="h-[18px] w-[18px]" />
+          <GitHubIcon />
           GitHub
         </a>
         <a
@@ -82,10 +87,10 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-grey !gap-2 !px-4 !py-2 !text-[14px]"
+          className="nf-footer-btn"
           aria-label="Request a new feature on GitHub (opens in a new tab)"
         >
-          <IdeaIcon className="h-[18px] w-[18px]" />
+          <IdeaIcon />
           Request a feature
         </a>
         <a
@@ -96,30 +101,36 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
           }}
           target="_blank"
           rel="noopener noreferrer"
-          className="nf-btn nf-btn-white !gap-2 !px-4 !py-2 !text-[14px]"
+          className="nf-footer-btn is-primary"
           aria-label="Report a problem on GitHub (opens in a new tab)"
         >
-          <BugIcon className="h-[18px] w-[18px]" />
+          <BugIcon />
           Report a problem
         </a>
       </div>
     </div>
 
-    <ul className="mb-8 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
-      <FooterLink onClick={() => onNavigate('home')}>Home</FooterLink>
-      <FooterLink onClick={() => onNavigate('tv-shows')}>TV Shows</FooterLink>
-      <FooterLink onClick={() => onNavigate('movies')}>Movies</FooterLink>
-      <FooterLink onClick={() => onNavigate('my-list')}>My Content</FooterLink>
-      <FooterLink onClick={onThemeSelect}>Player theme</FooterLink>
-      <FooterLink onClick={onExport}>Export history</FooterLink>
-      <ExtLink href={REPO}>Source code</ExtLink>
-      <ExtLink href={REPO + '/issues'}>Known issues</ExtLink>
-      <ExtLink href="https://www.themoviedb.org/">Data by TMDB</ExtLink>
-    </ul>
-    <p className="mb-2 text-[11px] leading-relaxed">
-      This product uses the TMDB API but is not endorsed or certified by TMDB. IMDb ratings: information courtesy of IMDb (imdb.com), used with permission. Streams are provided by VidFast.
-    </p>
-    <p className="flex flex-wrap items-center gap-x-2 text-[11px]">
+    {/* Everything in the footer now reads as one centered column (explicit request): links collapse
+        into a single dot-separated line instead of a two-column grid, and both the links and the
+        legal text are capped narrower and centered as one block, instead of spanning the row's
+        full width with the two pushed toward opposite edges. */}
+    <div className="mb-8 flex flex-col items-center gap-4 text-center">
+      <ul className="flex max-w-xl flex-wrap items-center justify-center gap-y-2 [&>li:not(:last-child)]:after:mx-2.5 [&>li:not(:last-child)]:after:text-white/25 [&>li:not(:last-child)]:after:content-['\00b7']">
+        <FooterLink onClick={() => onNavigate('home')}>Home</FooterLink>
+        <FooterLink onClick={() => onNavigate('tv-shows')}>TV Shows</FooterLink>
+        <FooterLink onClick={() => onNavigate('movies')}>Movies</FooterLink>
+        <FooterLink onClick={() => onNavigate('my-list')}>My Content</FooterLink>
+        <FooterLink onClick={onThemeSelect}>Player theme</FooterLink>
+        <FooterLink onClick={onExport}>Export history</FooterLink>
+        <ExtLink href={REPO}>Source code</ExtLink>
+        <ExtLink href={REPO + '/issues'}>Known issues</ExtLink>
+        <ExtLink href="https://www.themoviedb.org/">Data by TMDB</ExtLink>
+      </ul>
+      <p className="max-w-[27.5rem] text-center text-[11px] leading-relaxed [text-wrap:balance]">
+        This product uses the TMDB API but is not endorsed or certified by TMDB. IMDb ratings: information courtesy of IMDb (imdb.com), used with permission. Streams are provided by VidFast and other multiple sources.
+      </p>
+    </div>
+    <p className="flex flex-wrap items-center justify-center gap-x-2 text-center text-[11px]">
       <span>© {new Date().getFullYear()} StreamFast</span>
       <span aria-hidden="true">·</span>
       <a href={REPO} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white hover:underline">
@@ -127,6 +138,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
         AdityaAndra/StreamFast
       </a>
     </p>
+    </div>
   </footer>
 );
 

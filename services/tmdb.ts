@@ -1,4 +1,5 @@
 import type { TMDBResponse, SearchResult, TVDetails, MovieSearchResult, SeasonDetails, ImagesResponse, TVSearchResult } from '../types';
+import { getRegion } from '../utils/brands';
 
 // All TMDB calls go through our own /api/tmdb endpoint (a Vercel serverless function, see api/tmdb.js),
 // so the TMDB API key never ships to the browser.
@@ -173,6 +174,28 @@ export const getTitleDetails = async (type: 'movie' | 'tv', id: number, signal?:
   const append = ['credits', 'recommendations', 'similar', 'videos', 'images', type === 'tv' ? 'content_ratings' : 'release_dates'].join(',');
   const data = await fetchFromTMDB(`/${type}/${id}`, { append_to_response: append, include_image_language: 'en,null' }, signal);
   return { ...data, media_type: type };
+};
+
+/** Maturity rating in the viewer's region, falling back to IN/US/GB (movies: release_dates; TV: content_ratings).
+ *  Shared by the Title page, the hero billboard, and card hover previews — all read it from the same
+ *  getTitleDetails() response, so there's no extra per-row API call just to show a rating pill. */
+export const certificationOf = (d: TitleDetails | undefined): string | undefined => {
+  if (!d) return undefined;
+  const prefs = [getRegion(), 'IN', 'US', 'GB'];
+  if (d.media_type === 'tv') {
+    const list = d.content_ratings?.results || [];
+    for (const r of prefs) {
+      const hit = list.find((x) => x.iso_3166_1 === r && x.rating);
+      if (hit) return hit.rating;
+    }
+    return list.find((x) => x.rating)?.rating;
+  }
+  const list = d.release_dates?.results || [];
+  for (const r of prefs) {
+    const hit = list.find((x) => x.iso_3166_1 === r)?.release_dates?.find((x) => x.certification)?.certification;
+    if (hit) return hit;
+  }
+  return undefined;
 };
 
 /** Raw (cached) TMDB GET through our proxy — used by the Browse / filter pages. */
