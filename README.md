@@ -65,7 +65,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### ▶️ Player
 - Full-screen, in-site player with a Netflix-style back arrow, title and episode name
 - **Episodes panel** (Netflix design) to jump to any season or episode, with a *Now playing* marker
-- **Server picker** to switch video source mid-episode, keeping your place; star one as your default
+- **Server picker** to switch video source mid-episode, keeping your place; star one as your default. Subtitles default to English
 - **Pause screen** like Netflix: after a moment paused, the screen dims and shows *You're watching*, the logo, the episode and its description
 - Our controls fade in and out together with the player's own controls
 - **Resume where you left off** for movies and episodes, and **auto-play the next episode**
