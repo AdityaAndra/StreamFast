@@ -740,7 +740,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         </div>
       )}
       {modeMenu && (
-        <div role="menu" className="sf-menu" aria-label="Servers and mode">
+        <div role="menu" className="sf-menu" aria-label="Servers and mode" onMouseMove={onCover}>
           <div
             role="menuitemradio"
             tabIndex={0}
@@ -1144,6 +1144,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
         type="button"
         onClick={back}
         onMouseDown={keepPlayerFocus}
+        onMouseMove={onCover}
         className={`sf-back ${!isDirect || !started || panel || serverMenu || modeMenu || chrome || paused ? '' : 'is-hidden'}`}
         aria-label="Back to browse"
       >
@@ -1184,6 +1185,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
                   ? 'is-stuck'
                   : ''
           }`}
+          onMouseMove={onCover}
         >
           <div className={`sf-title ${mediaType === 'tv' ? 'is-tv' : ''}`}>
             <span className="sf-title-main">{title}</span>
@@ -1215,7 +1217,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
                 <VfCloud />
               </button>
               {serverMenu && (
-                <div role="menu" className="sf-menu" aria-label="Choose server">
+                <div role="menu" className="sf-menu" aria-label="Choose server" onMouseMove={onCover}>
                   {SERVER_INFO.map((x) => {
                     const on = server === x.name;
                     return (
