@@ -94,8 +94,8 @@ const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`flex items-center gap-2 rounded-full border px-[1.1em] py-[0.5em] text-[max(15px,1.05vw)] font-bold text-white backdrop-blur-sm transition-colors duration-200 ${
-          open ? 'border-white/40 bg-white/20' : 'border-white/30 bg-white/[0.06] hover:border-white/60 hover:bg-white/10'
+        className={`flex items-center gap-2 rounded-full px-[1.1em] py-[0.5em] text-[max(15px,1.05vw)] font-medium text-white backdrop-blur-sm transition-colors duration-200 ${
+          open ? 'bg-[rgba(128,128,128,0.2)]' : 'bg-black/10 hover:bg-[rgba(128,128,128,0.2)]'
         }`}
       >
         Genres
@@ -105,7 +105,7 @@ const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
         <div
           role="menu"
           data-lenis-prevent
-          className="absolute left-0 top-[calc(100%+0.6rem)] z-50 max-h-[min(70vh,640px)] w-[min(86vw,22rem)] overflow-y-auto overscroll-contain rounded-2xl bg-[#262626]/[0.97] py-2.5 shadow-[0_16px_48px_rgba(0,0,0,0.6)] ring-1 ring-white/10 animate-dropdown-in sm:left-[calc(100%-6.5rem)]"
+          className="absolute left-0 top-[calc(100%+0.6rem)] z-50 max-h-[min(70vh,640px)] w-[min(86vw,22rem)] overflow-y-auto overscroll-contain rounded-2xl bg-[rgb(35,35,35)] py-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.4)] ring-1 ring-white/10 animate-dropdown-in sm:left-[calc(100%-6.5rem)]"
         >
           {items.map((it) => (
             <Link
@@ -113,7 +113,7 @@ const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
               to={it.to}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="block px-5 py-[0.7em] text-[max(15px,1.05vw)] font-bold text-white transition-colors duration-150 hover:bg-white/10"
+              className="block px-5 py-[0.7em] text-base font-medium text-white transition-colors duration-150 hover:bg-white/10"
             >
               {it.label}
             </Link>

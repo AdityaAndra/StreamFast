@@ -175,3 +175,8 @@ export const CAN_HOVER = typeof window !== 'undefined' && !!window.matchMedia &&
 const top10 = new Set<string>();
 export const setTop10 = (items: SearchResult[]) => items.slice(0, 10).forEach((i) => top10.add(logoKey(i)));
 export const isTop10 = (item: SearchResult) => top10.has(logoKey(item));
+
+/* ---------- New Episode badge: TMDB's own "airing today" list, same membership pattern as Top 10 ---------- */
+const newEpisode = new Set<string>();
+export const setNewEpisode = (items: SearchResult[]) => items.forEach((i) => newEpisode.add(logoKey(i)));
+export const isNewEpisode = (item: SearchResult) => newEpisode.has(logoKey(item));

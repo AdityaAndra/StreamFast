@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { SearchResult } from '../types';
 import { getTitle, getYear, tmdbImage, titlePath, isRecent } from '../utils/media';
-import { useLogo, useCardArt, isTop10 } from '../utils/artwork';
+import { useLogo, useCardArt, isTop10, isNewEpisode } from '../utils/artwork';
 import { Link } from '../utils/router';
 import { useHoverPreview } from './HoverPreview';
 import { TrashIcon } from './Icons';
@@ -152,7 +152,11 @@ const ResultCard: React.FC<ResultCardProps> = ({ item, onRemove, variant = 'land
       )}
       {!isLandscape && (failed || !src) && <p className="nf-card-title">{title}</p>}
 
-      {isRecent(item) && <span className="nf-recent-badge">Recently added</span>}
+      {isRecent(item) ? (
+        <span className="nf-recent-badge">Recently added</span>
+      ) : isNewEpisode(item) ? (
+        <span className="nf-recent-badge nf-newep-badge">New Episode</span>
+      ) : null}
       <ReleaseFlags item={item} />
       <span className="nf-card-hover" />
 

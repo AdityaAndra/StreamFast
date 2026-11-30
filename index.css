@@ -87,6 +87,8 @@ img { -webkit-user-drag: none; }
   color: #fff; letter-spacing: -0.005em;
 }
 .nf-row-title a { color: inherit; }
+/* Netflix's own /latest page uses a smaller row-title size than Home/Movies/TV — measured 21.504px at 1536px viewport. */
+.nf-latest-page .nf-row-title { font-size: max(16px, 1.4vw); }
 
 .nf-slider { position: relative; padding: 0 var(--nf-gutter); }
 .nf-track { display: flex; transition: transform 0.72s var(--nf-slide); }
@@ -145,7 +147,7 @@ img { -webkit-user-drag: none; }
 .nf-card:hover .nf-card-hover { background: rgba(255, 255, 255, 0.05); }
 
 .nf-top10-badge {
-  position: absolute; top: 0; left: 3%; width: 13%; max-width: 27px; aspect-ratio: 0.72;
+  position: absolute; top: 0; left: 0; width: 13%; max-width: 27px; aspect-ratio: 0.72;
   background: #e50914; color: #fff; border-radius: 0 0 2px 2px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-weight: 800; line-height: 0.9; letter-spacing: -0.02em; box-shadow: 0 0 6px rgba(0,0,0,0.35);
@@ -208,15 +210,15 @@ img { -webkit-user-drag: none; }
 .nf-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
   height: max(42px, 3.3vw); padding: 0 1.5em; border-radius: 9999px;
-  font-weight: 600; line-height: 1; white-space: nowrap; font-size: max(15px, 1.15vw); letter-spacing: -0.005em;
+  font-weight: 500; line-height: 1; white-space: nowrap; font-size: 18px; letter-spacing: -0.005em;
   transition: background-color 0.2s ease, transform 0.45s var(--sf-spring-soft);
 }
 .nf-btn:active { transform: scale(0.96); transition-duration: 0.2s, 0.08s; }
 .nf-btn svg { width: 1.3em; height: 1.3em; margin-left: -0.2em; }
 .nf-btn-white { background: #fff; color: #000; }
 .nf-btn-white:hover { background: rgba(255, 255, 255, 0.82); }
-.nf-btn-grey { background: rgba(255, 255, 255, 0.2); color: #fff; -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
-.nf-btn-grey:hover { background: rgba(255, 255, 255, 0.3); }
+.nf-btn-grey { background: rgba(128, 128, 128, 0.4); color: #fff; }
+.nf-btn-grey:hover { background: rgba(128, 128, 128, 0.5); }
 
 /* Small, quiet utility-link button — distinct from .nf-btn on purpose. .nf-btn is a prominent CTA (Play /
    More Info on the hero): fixed min-height 42px, 15px+ bold text, scales up with viewport. That register is
@@ -405,9 +407,9 @@ html.sf-scrolling .nf-row, html.sf-scrolling main a { pointer-events: none; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* ============ Netflix pill navigation ============ */
-.nf-nav-item { border-radius: 9999px; padding: 0.42em 0.95em; font-size: 15px; color: #e5e5e5; white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease; }
+.nf-nav-item { border-radius: 9999px; padding: 10px 16px; font-size: 16px; color: rgba(255, 255, 255, 0.7); white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease; }
 .nf-nav-item:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-.nf-nav-item.is-active { background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 700; }
+.nf-nav-item.is-active { background: rgba(255, 255, 255, 0.2); color: #fff; }
 @media (max-width: 1279px) { .nf-nav-item { font-size: 14px; padding: 0.4em 0.7em; } }
 
 /* ============ Netflix 2026 billboard: inset rounded card + ambient tint ============ */

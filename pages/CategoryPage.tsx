@@ -14,23 +14,25 @@ interface CategoryPageProps {
   loadHero?: () => Promise<SearchResult[]>;
   rows: RowDef[];
   mediaType?: 'movie' | 'tv';
+  /** Netflix's /latest has no visible page title â hide ours to match. */
+  hideTitle?: boolean;
 }
 
 /** Netflix category layout (TV Shows / Movies / New & Popular). */
-const CategoryPage: React.FC<CategoryPageProps> = ({ id, heading, loadHero, rows, mediaType }) => {
+const CategoryPage: React.FC<CategoryPageProps> = ({ id, heading, loadHero, rows, mediaType, hideTitle }) => {
   const hero = useCachedData<SearchResult[]>(loadHero ? `hero:${id}` : null, loadHero || (async () => []));
 
   const titleRow = (
     <div className="flex flex-wrap items-center gap-[max(14px,1.4vw)]">
-      <h1 className="text-[clamp(1.6rem,2.4vw,2.6rem)] font-bold tracking-[-0.02em] text-white">{heading}</h1>
+      <h1 className="nf-row-title">{heading}</h1>
       {mediaType && <GenresMenu mediaType={mediaType} />}
     </div>
   );
-  const title = loadHero ? null : <div className="px-[4%] pb-[1.5vw] sf-page-top">{titleRow}</div>;
+  const title = loadHero || hideTitle ? null : <div className="px-[4%] pb-[1.5vw] sf-page-top">{titleRow}</div>;
 
   // If only the banner fails, show the error in its place and keep the rows below it.
   return (
-    <div className="relative">
+    <div className={`relative ${id === 'latest' ? 'nf-latest-page' : ''} ${hideTitle ? 'sf-page-top' : ''}`}>
       {title}
       {loadHero &&
         (hero.error ? (

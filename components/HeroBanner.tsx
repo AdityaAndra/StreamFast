@@ -39,6 +39,10 @@ const lengthOf = (d: TitleDetails | undefined): string | undefined => {
     return `${h ? `${h}h ` : ''}${d.runtime % 60}m`;
   }
   const n = d.number_of_seasons || 0;
+  if (n === 1) {
+    const e = d.number_of_episodes || 0;
+    return e ? `${e} Episode${e > 1 ? 's' : ''}` : undefined;
+  }
   return n ? `${n} Season${n > 1 ? 's' : ''}` : undefined;
 };
 
