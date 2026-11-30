@@ -18,13 +18,7 @@ const MyContentPage: React.FC<MyContentPageProps> = ({ onBrowse, onThemeSelect, 
 
   return (
     <div className="sf-page-top">
-      <div className="mb-[2vw] flex flex-wrap items-end justify-between gap-4 px-[4%]">
-        <div>
-          <h1 className="text-[clamp(1.6rem,2.6vw,2.75rem)] font-bold tracking-[-0.02em] text-white">My Content</h1>
-          <p className="mt-1 text-[max(14px,1vw)] text-netflix-muted">
-            {continueWatchingList.length} in Continue Watching · {myList.length} in My List
-          </p>
-        </div>
+      <div className="mb-[2vw] flex flex-wrap justify-end gap-4 px-[4%]">
         <div className="flex flex-wrap gap-2">
           <AutoplayPreviewsSwitch />
           {onThemeSelect && (
