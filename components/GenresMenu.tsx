@@ -94,8 +94,8 @@ const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`flex items-center gap-2 rounded-full border px-[1.1em] py-[0.5em] text-[max(15px,1.05vw)] font-bold text-white backdrop-blur-sm transition-colors duration-200 ${
-          open ? 'border-white/40 bg-white/20' : 'border-white/30 bg-white/[0.06] hover:border-white/60 hover:bg-white/10'
+        className={`flex items-center gap-2 rounded-full px-[1.1em] py-[0.5em] text-[max(15px,1.05vw)] font-medium text-white backdrop-blur-sm transition-colors duration-200 ${
+          open ? 'bg-[rgba(128,128,128,0.2)]' : 'bg-black/10 hover:bg-[rgba(128,128,128,0.2)]'
         }`}
       >
         Genres
