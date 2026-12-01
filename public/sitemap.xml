@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://streamfast.vercel.app/</loc>
+  </url>
+  <url>
+    <loc>https://streamfast.vercel.app/movies</loc>
+  </url>
+  <url>
+    <loc>https://streamfast.vercel.app/tv</loc>
+  </url>
+  <url>
+    <loc>https://streamfast.vercel.app/latest</loc>
+  </url>
+  <url>
+    <loc>https://streamfast.vercel.app/my-content</loc>
+  </url>
+  <url>
+    <loc>https://streamfast.vercel.app/languages</loc>
+  </url>
+</urlset>
