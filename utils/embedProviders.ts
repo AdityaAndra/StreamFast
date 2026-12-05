@@ -4,15 +4,15 @@
  * StreamFast tries each provider in order and switches to the next one if the current
  * provider hasn't reported real playback (a valid "ready" signal from the embed) within
  * PROVIDER_TIMEOUT_MS: VidFast first (our own fully custom-built player chrome, "Direct"),
- * then six third-party iframe embeds in a row as fail-safes, each on its own backend so
+ * then seven third-party iframe embeds in a row as fail-safes, each on its own backend so
  * one outage never takes down more than one of them. Crossing from VidFast into any of the
- * other six is also what flips the on-screen "Direct"/"Embed" look (see WatchPage) — it's
+ * other seven is also what flips the on-screen "Direct"/"Embed" look (see WatchPage) — it's
  * purely a function of which provider is currently active, auto-picked or manually chosen.
  *
  * Every provider is free: all are plain iframes served from someone else's domain, same
  * cost (zero) as the original single-source VidFast setup. No server of our own is involved.
  *
- * The six Embed providers are deliberately left with nothing beyond the URL options their own
+ * The seven Embed providers are deliberately left with nothing beyond the URL options their own
  * docs describe for starting playback (autoplay, start position, their own branding color) and,
  * on the few where a real embedder-facing parameter exists for it (checked in each provider's own
  * bundle below, not guessed), making sure they actually auto-advance to the next TV episode —
@@ -89,6 +89,30 @@ const VidFast: EmbedProvider = {
 // Everything below is Embed: plain iframes, their own native player end to end. No hide=, no
 // fs=parent, no ui=channel — only the URL options each provider's own docs list for starting
 // playback (autoplay, start position, their own brand-color option where they offer one).
+
+// VidGold uses the same PLAYER_EVENT shape as VidFast/Cinezo (its own "listen.js" example in its
+// docs): { type: 'PLAYER_EVENT', data: { event, currentTime, duration, tmdbId, mediaType, season,
+// episode } }, event one of 'play'/'pause'/'seeked'/'timeupdate'/'ended'. `primarycolor` is piped
+// from our own playerTheme like every other provider's colour option; `autonext` is pinned
+// explicitly (its own default is false), matching VidRift/VidZee/VidRock. No start-position
+// ("resume") option is documented for VidGold, so none is passed (unlike the providers that do
+// support `t`).
+const VidGold: EmbedProvider = {
+  id: 'vidgold',
+  name: 'VidGold',
+  origins: ['https://player.vidgold.net'],
+  movieUrl: (id, o) => `https://player.vidgold.net/embed/movie/${id}?${qs({ primarycolor: o.theme, autoplay: o.autoplay })}`,
+  tvUrl: (id, s, e, o) => `https://player.vidgold.net/embed/tv/${id}/${s}/${e}?${qs({ primarycolor: o.theme, autoplay: o.autoplay, autonext: true })}`,
+  parseMessage: (d) => {
+    if (!d || typeof d !== 'object') return null;
+    if (d.type === 'PLAYER_EVENT') {
+      const p = d.data || {};
+      return { ready: typeof p.duration === 'number' && p.duration > 0, currentTime: p.currentTime, duration: p.duration, ended: p.event === 'ended', playing: p.event === 'play' ? true : p.event === 'pause' ? false : undefined };
+    }
+    return null;
+  },
+};
+
 const CineLite: EmbedProvider = {
   id: 'cinelite',
   name: 'CineLite',
@@ -158,7 +182,7 @@ const VidRift: EmbedProvider = {
         ended: typeof d.currentTime === 'number' && typeof d.duration === 'number' && d.duration > 0 && d.currentTime >= d.duration - 0.5,
       };
     }
-    if (d.type === 'vidrift:command-error') return { commandError: { command: d.command, field: d.field, reason: d.reason } };
+    if  (d.type === 'vidrift:command-error') return { commandError: { command: d.command, field: d.field, reason: d.reason } };
     return null;
   },
 };
@@ -180,7 +204,7 @@ const VidRock: EmbedProvider = {
   name: 'VidRock',
   origins: ['https://vidrock.net'],
   movieUrl: (id, o) => `https://vidrock.net/movie/${id}?${qs({ autoplay: o.autoplay, theme: o.theme })}`,
-  // VidRock's own embed-docs page (rendered in its bundle) lists autonext: boolean, default "false",
+  // VidRock's own embed-docs page (rendered in its bundle) lists autonext: boolean, defalt "false",
   // "Plays next TV episode automatically" — off unless we ask for it.
   tvUrl: (id, s, e, o) => `https://vidrock.net/tv/${id}/${s}/${e}?${qs({ autoplay: o.autoplay, theme: o.theme, autonext: true })}`,
   parseMessage: (d) => {
@@ -194,12 +218,12 @@ const VidRock: EmbedProvider = {
   },
 };
 
-// One continuous fallback chain: VidFast (Direct) first, then the six Embed providers in a row.
+// One continuous fallback chain: VidFast (Direct) first, then the seven Embed providers in a row.
 // If the active one doesn't prove it's really playing within PROVIDER_TIMEOUT_MS, we move to the
 // next — all the way through the list, not just within one group. Whichever provider ends up
 // active also decides the on-screen look: VidFast is Direct-style (our full chrome), anything
 // else is Embed-style (their own player, "Servers & Mode" floats top-center, nothing else of ours).
-export const PROVIDERS: EmbedProvider[] = [VidFast, CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock];
+export const PROVIDERS: EmbedProvider[] = [VidFast, VidGold, CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock];
 
 export const DIRECT_PROVIDER_ID = 'vidfast';
 
