@@ -223,7 +223,7 @@ const VidRock: EmbedProvider = {
 // next — all the way through the list, not just within one group. Whichever provider ends up
 // active also decides the on-screen look: VidFast is Direct-style (our full chrome), anything
 // else is Embed-style (their own player, "Servers & Mode" floats top-center, nothing else of ours).
-export const PROVIDERS: EmbedProvider[] = [VidFast, VidGold, CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock];
+export const PROVIDERS: EmbedProvider[] = [VidFast, CineLite, VidGold, Cinezo, Vidora, VidRift, VidZee, VidRock];
 
 export const DIRECT_PROVIDER_ID = 'vidfast';
 
