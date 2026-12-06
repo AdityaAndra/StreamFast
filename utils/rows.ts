@@ -31,6 +31,27 @@ const g = (id: string, title: string, type: 'movie' | 'tv', withGenres: string, 
 
 const brands = (brand: BrandKind, title: string, mediaType?: 'movie' | 'tv'): RowDef => ({ id: `brands-${brand}`, title, kind: 'brands', brand, mediaType });
 
+/** Fisher–Yates shuffle into a new array; the source array is left untouched. */
+const shuffleArray = <T,>(arr: T[]): T[] => {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+/**
+ * Randomizes a page's row order, like Netflix reshuffling rows on each visit.
+ * Top 10 and Coming Soon rows are left exactly where they are — never shuffled.
+ */
+export const shuffleRows = (rows: RowDef[]): RowDef[] => {
+  const fixed = new Set(rows.flatMap((r, i) => (r.kind === 'top10' || r.soon ? [i] : [])));
+  const shuffled = shuffleArray(rows.filter((_, i) => !fixed.has(i)));
+  let next = 0;
+  return rows.map((r, i) => (fixed.has(i) ? r : shuffled[next++]));
+};
+
 // Banners only feature titles that are out (in cinemas or digitally); coming-soon ones stay in Coming Soon.
 export const HOME_HERO = async () => onlyOut(await tmdb.getTrending());
 
