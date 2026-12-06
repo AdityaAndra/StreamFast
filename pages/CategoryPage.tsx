@@ -6,6 +6,7 @@ import GenresMenu from '../components/GenresMenu';
 import ErrorState from '../components/ErrorState';
 import { useCachedData } from '../utils/useCachedData';
 import type { RowDef } from '../utils/rows';
+import { shuffleRows } from '../utils/rows';
 import { ROWS_OVERLAP } from './HomePage';
 
 interface CategoryPageProps {
@@ -21,6 +22,9 @@ interface CategoryPageProps {
 /** Netflix category layout (TV Shows / Movies / New & Popular). */
 const CategoryPage: React.FC<CategoryPageProps> = ({ id, heading, loadHero, rows, mediaType, hideTitle }) => {
   const hero = useCachedData<SearchResult[]>(loadHero ? `hero:${id}` : null, loadHero || (async () => []));
+
+  // Rows reshuffle each time this page mounts (fresh on every refresh/visit), like Netflix.
+  const shuffled = React.useMemo(() => shuffleRows(rows), [rows]);
 
   const titleRow = (
     <div className="flex flex-wrap items-center gap-[max(14px,1.4vw)]">
@@ -46,7 +50,7 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ id, heading, loadHero, rows
           <HeroSkeleton top={titleRow} />
         ))}
       <div className={loadHero && !hero.error ? ROWS_OVERLAP : ''}>
-        <RowList rows={rows} />
+        <RowList rows={shuffled} />
       </div>
     </div>
   );
