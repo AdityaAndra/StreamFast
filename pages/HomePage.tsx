@@ -8,7 +8,7 @@ import HeroBanner, { HeroSkeleton } from '../components/HeroBanner';
 import ErrorState from '../components/ErrorState';
 import { setNewEpisode } from '../utils/artwork';
 import { useCachedData } from '../utils/useCachedData';
-import { HOME_HERO, HOME_ROWS } from '../utils/rows';
+import { HOME_HERO, HOME_ROWS, shuffleRows } from '../utils/rows';
 import { getAiringTodayTv, getRecommendationsFor } from '../services/tmdb';
 
 /** Rows rise into the bottom of the billboard, like Netflix. */
@@ -42,6 +42,9 @@ const HomePage: React.FC = () => {
   const recKey = seeds.length ? `rec:${seeds.map((s) => `${s.media_type}:${s.id}`).join(',')}` : null;
   const recommended = useCachedData<SearchResult[]>(recKey, () => getRecommendationsFor(seeds, exclude));
 
+  // Rows reshuffle each time this page mounts (fresh on every refresh/visit), like Netflix.
+  const rows = React.useMemo(() => shuffleRows(HOME_ROWS), []);
+
   // If only the banner fails, show the error in its place and keep Continue Watching, My List and the rows.
   return (
     <div>
@@ -58,8 +61,8 @@ const HomePage: React.FC = () => {
         <ContinueWatchingGrid />
         {myList.length > 0 && <ContentCarousel title="My List" items={myList.map((i) => i.media)} onRemoveItem={toggleMyListItem} viewAll="/my-list" />}
         {recommended.data && recommended.data.length > 0 && <ContentCarousel title="Recommended for You" items={recommended.data} />}
-        <RowList rows={HOME_ROWS.slice(0, 2)} />
-        <RowList rows={HOME_ROWS.slice(2)} eagerCount={0} />
+        <RowList rows={rows.slice(0, 2)} />
+        <RowList rows={rows.slice(2)} eagerCount={0} />
       </div>
     </div>
   );
