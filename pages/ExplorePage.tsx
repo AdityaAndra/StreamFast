@@ -4,7 +4,7 @@ import { RowList } from '../components/BrandRow';
 import { SearchIcon } from '../components/Icons';
 import { navigate, Link } from '../utils/router';
 import { parseBrowse, toQuery, MOVIE_GENRES, TV_GENRES } from '../utils/browse';
-import { EXPLORE_ROWS } from '../utils/rows';
+import { EXPLORE_ROWS, shuffleRows } from '../utils/rows';
 
 const DEFAULTS = parseBrowse('');
 
@@ -16,6 +16,9 @@ const GENRE_CHIPS: { label: string; to: string }[] = [
 /** Explore: search + every filter + Trending / New / Popular / Streaming / Studios / Production / Franchise rows. */
 const ExplorePage: React.FC = () => {
   const [q, setQ] = useState('');
+
+  // Rows reshuffle each time this page mounts (fresh on every refresh/visit), like Netflix.
+  const rows = React.useMemo(() => shuffleRows(EXPLORE_ROWS), []);
 
   return (
     <div>
@@ -58,7 +61,7 @@ const ExplorePage: React.FC = () => {
         </div>
       </div>
 
-      <RowList rows={EXPLORE_ROWS} />
+      <RowList rows={rows} />
     </div>
   );
 };
