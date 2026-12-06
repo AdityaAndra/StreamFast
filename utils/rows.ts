@@ -43,6 +43,7 @@ export const HOME_ROWS: RowDef[] = [
   { id: 'bingeworthy', title: 'Bingeworthy TV Shows', load: () => tmdb.getPopularTvShows(), viewAll: browse({ type: 'tv' }) },
   g('action', 'Action & Adventure Movies', 'movie', '28|12'),
   { id: 'acclaimed-movies', title: 'Critically Acclaimed Movies', load: () => tmdb.getTopRatedMovies(), viewAll: browse({ type: 'movie', sort: 'rating' }) },
+  brands('providers', 'Streaming Services'),
   brands('studios', 'Studios'),
   g('comedies', 'Comedies', 'movie', '35'),
   { id: 'anime', title: 'Anime', load: anime, viewAll: browse({ type: 'tv', genre: '16', lang: 'ja' }) },
