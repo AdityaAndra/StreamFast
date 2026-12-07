@@ -1,9 +1,8 @@
 {
-  "redirects": [
+  "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "https://streamfast.pages.dev/$1",
-      "permanent": true
+      "destination": "/bridge.html"
     }
   ]
 }
