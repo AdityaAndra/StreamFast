@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>StreamFast has moved</title>
+  </head>
+  <body style="background:#141414;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
+    <p>Taking you to the new address&hellip;</p>
+    <script>
+      // StreamFast moved from streamfast.vercel.app to streamfast.pages.dev (Vercel usage limits
+      // forced the move). This page's only job: carry this browser's saved lists over, the same
+      // way the earlier VidFast -> StreamFast rename did it (pack, compress, redirect; the new
+      // address unpacks and merges them - see index.html's "new address" branch).
+      (function () {
+        var NEW = 'https://streamfast.pages.dev';
+        var KEYS = [
+          'vidfast_continue_watching', 'vidfast_my_list', 'vidfast_player_theme', 'vidfast_recent_searches',
+          'vf_region', 'vf_bell_seen', 'vf_server',
+          'streamfast_continue_watching', 'streamfast_my_list', 'streamfast_player_theme', 'streamfast_recent_searches',
+          'sf_region', 'sf_bell_seen', 'sf_server'
+        ];
+        var target = NEW + location.pathname + location.search;
+        var b64 = function (bytes) {
+          var s = '';
+          for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+          return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        };
+        var pipe = function (bytes, stream) {
+          return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+        };
+        var go = function (enc) { location.replace(enc ? target + '#sfmove=' + enc : target); };
+        try {
+          var data = {};
+          KEYS.forEach(function (k) {
+            var v = localStorage.getItem(k);
+            if (v !== null) data[k] = v;
+          });
+          if (!Object.keys(data).length) { go(); return; }
+          var raw = new TextEncoder().encode(JSON.stringify(data));
+          if (typeof CompressionStream === 'function') {
+            pipe(raw, new CompressionStream('deflate-raw')).then(
+              function (z) { go('z.' + b64(z)); },
+              function () { go('j.' + b64(raw)); }
+            );
+          } else {
+            go('j.' + b64(raw));
+          }
+        } catch (e) {
+          go();
+        }
+      })();
+    </script>
+  </body>
+</html>
