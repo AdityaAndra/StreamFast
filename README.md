@@ -1,7 +1,7 @@
 <div align="center">
 
 <p>
-  <a href="https://streamfast.vercel.app">
+  <a href="https://streamfast.pages.dev">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="public/logo.svg">
       <img src="public/logo-light.svg" alt="StreamFast" width="360">
@@ -14,13 +14,13 @@
 
 Browse like Netflix, press Play, and watch right in the site.
 
-[![Live site](https://img.shields.io/badge/Live-streamfast.vercel.app-E50914?style=for-the-badge&logo=vercel&logoColor=white)](https://streamfast.vercel.app)
+[![Live site](https://img.shields.io/badge/Live-streamfast.pages.dev-E50914?style=for-the-badge&logo=cloudflare&logoColor=white)](https://streamfast.pages.dev)
 
 ![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![TMDB](https://img.shields.io/badge/Data-TMDB-01B4E4?style=flat-square&logo=themoviedatabase&logoColor=white)
 
 </div>
@@ -29,7 +29,7 @@ Browse like Netflix, press Play, and watch right in the site.
 
 ## ✨ What it is
 
-StreamFast is a Netflix replica: the same dark look, billboard banner, sliding rows, hover previews, title windows and full-screen player. Everything (titles, artwork, cast, seasons, ratings) comes live from [TMDB](https://www.themoviedb.org/), and videos play through [VidFast](https://vidfast.vc) by default, with six more third-party embed players (CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock) to switch to if one works better for a title. No account needed: your lists and progress are saved in your browser. Create a free account if you want them on all your devices.
+StreamFast is a Netflix replica: the same dark look, billboard banner, sliding rows, hover previews, title windows and full-screen player. Everything (titles, artwork, cast, seasons, ratings) comes live from [TMDB](https://www.themoviedb.org/), and videos play through [VidFast](https://vidfast.vc) by default, with seven more third-party embed players (CineLite, VidGold, Cinezo, Vidora, VidRift, VidZee, VidRock) to switch to if one works better for a title. No account needed: your lists and progress are saved in your browser. Create a free account if you want them on all your devices.
 
 > The site streams nothing itself and hosts no video files. It only shows public title data and embeds a third-party player.
 
@@ -67,7 +67,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### ▶️ Player
 - Full-screen, in-site player with a Netflix-style back arrow, title and episode name
 - **Episodes panel** (Netflix design) to jump to any season or episode, with a *Now playing* marker
-- **Servers & Mode** picker: Direct (our own VidFast player, pick a server and star a default; subtitles default to English) or Embed (CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock, with automatic fallback to the next one if the current source is slow to load) — switches mid-episode, keeping your place
+- **Servers & Mode** picker: Direct (our own VidFast player, pick a server and star a default; subtitles default to English) or Embed (CineLite, VidGold, Cinezo, Vidora, VidRift, VidZee, VidRock, with automatic fallback to the next one if the current source is slow to load) — switches mid-episode, keeping your place
 - **Pause screen** like Netflix: after a moment paused, the screen dims and shows *You're watching*, the logo, the episode and its description
 - Our controls fade in and out together with the player's own controls
 - **Resume where you left off** for movies and episodes, and **auto-play the next episode** — on Direct and on every Embed provider that supports it
@@ -101,12 +101,12 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 | App | React 19, TypeScript (strict), Vite |
 | Styling | Tailwind CSS (built at build time), custom Netflix-style CSS |
 | Data | [TMDB API](https://developer.themoviedb.org/) and [Wikidata](https://www.wikidata.org/) (person facts and awards), IMDb ratings dataset |
-| Player | [VidFast](https://vidfast.vc) by default, or an alternate embed (CineLite, Cinezo, Vidora, VidRift, VidZee, VidRock) |
-| Hosting | [Vercel](https://vercel.com) (static site + serverless functions) |
+| Player | [VidFast](https://vidfast.vc) by default, or an alternate embed (CineLite, VidGold, Cinezo, Vidora, VidRift, VidZee, VidRock) |
+| Hosting | [Cloudflare Pages](https://pages.cloudflare.com) (static site + Pages Functions) — `streamfast.vercel.app` stays up as a legacy address that carries your saved lists over and then points here |
 | Accounts & sync | [Supabase](https://supabase.com) (Auth + Postgres with row-level security) |
 | Checks | GitHub Actions type check on every push, and an hourly keep-awake check |
 
-**Security:** the TMDB API key and the Supabase secret key live only on the server, in Vercel's environment variables, and never reach the browser. Every synced row is protected by row-level security (each account can only read and write its own data). The serverless proxy only allows the TMDB endpoints and parameters the site uses. The site sends strict security headers (Content Security Policy, HSTS, no-sniff, frame and referrer policies).
+**Security:** the TMDB API key and the Supabase secret key live only on the server, in Cloudflare Pages' environment variables, and never reach the browser. The same API logic also runs as Vercel serverless functions (`api/*.js`, sharing core logic with the Cloudflare adapters in `shared/api/*.js`) so the codebase isn't locked to one host, even though Cloudflare is the one actually serving traffic today. Every synced row is protected by row-level security (each account can only read and write its own data). The serverless proxy only allows the TMDB endpoints and parameters the site uses. The site sends strict security headers (Content Security Policy, HSTS, no-sniff, frame and referrer policies).
 
 ---
 
@@ -128,23 +128,26 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
    ~~~
    In `npm run dev`, `/api/tmdb` goes straight to TMDB with your key, and the other API routes are served by the live site. To run every serverless function locally, use `vercel dev` instead.
 
-### Deploy to Vercel
-1. Import the repository in Vercel (no framework preset needed; build command `npm run build`, output `dist`).
-2. Project → Settings → Environment Variables → add the variables below for Production and Preview.
-3. Deploy. Every push to `main` goes live; other branches get preview links.
+### Deploy to Cloudflare Pages (the live site)
+1. Create a Cloudflare Pages project connected to this repository (framework preset: React / Vite — build command `npm run build`, output `dist`). Cloudflare Pages Functions picks up the adapters under `functions/api/*.js` automatically; no extra config needed.
+2. Project → Settings → Environment Variables → add the variables below (as **Text** or **Secret** per the table) for Production and Preview.
+3. Deploy. Every push to `main` goes live; other branches get preview deployments.
 
 | Variable | Where it's used | Secret? |
 |---|---|---|
-| `TMDB_API_KEY` | `api/*` (TMDB proxy, logos, brands, people) | Yes, server only |
+| `TMDB_API_KEY` | `functions/api/*` / `api/*` (TMDB proxy, logos, brands, people) — shared core in `shared/api/*.js` | Yes, server only |
 | `VITE_SUPABASE_URL` | Browser + `api/login`, `api/ping` (`https://<project-ref>.supabase.co`) | No (public) |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser + `api/login` (`sb_publishable_…`) | No (public by design; access is limited by row-level security) |
 | `SUPABASE_SECRET_KEY` | `api/login` (username → email lookup) and `api/ping` only (`sb_secret_…`) | **Yes — never give it a `VITE_` prefix or put it in client code** |
 
 The `VITE_` values are baked into the build, so redeploy after changing them. Leave the three Supabase variables out and the site runs without accounts.
 
+### Legacy address (`streamfast.vercel.app`)
+The site used to live on Vercel. `streamfast.vercel.app` is kept alive on purpose (deleting a Vercel project permanently reserves its subdomain), but it now builds and serves only `public/bridge.html` (see `vercel.json`'s `buildCommand`/`outputDirectory`) — a small page that, on every visit, packs that browser's saved Continue Watching / My List / settings into a compressed, signed link and redirects to `streamfast.pages.dev`, which unpacks and merges them in. This only matters for people without an account (their lists live purely in that browser's local storage); signed-in users already have their lists in the cloud and are unaffected. No action is needed to keep this working — it runs on every visit to the old address automatically.
+
 ### Accounts & sync setup (Supabase)
 - Database: tables `profiles` (username, display name), `user_data` (one row per account per synced item: `progress`, `my_list`, `theme`, `default_server`, `recent_searches`, `notifications` (also carries the desktop-alerts and autoplay-previews switches), `region`) and `heartbeat`, all with row-level security, plus the `username_available` check.
-- Authentication → URL Configuration: set **Site URL** to `https://streamfast.vercel.app` and add `https://streamfast.vercel.app/reset-password` (plus `http://localhost:3000/reset-password` for local testing) to **Redirect URLs**, so password-reset links land on the site.
+- Authentication → URL Configuration: set **Site URL** to `https://streamfast.pages.dev` and add `https://streamfast.pages.dev/reset-password` (plus `http://localhost:3000/reset-password` for local testing) to **Redirect URLs**, so password-reset links land on the live site.
 - Password-reset emails use Supabase's built-in mailer unless you add your own SMTP server (Authentication → Emails). The built-in one is heavily rate-limited and may only deliver to your project team's addresses, so set up custom SMTP before relying on password resets.
 
 ### Keep-awake check
@@ -155,13 +158,11 @@ Free Supabase projects pause after a week without activity. `.github/workflows/k
 ## 📁 Project structure
 
 ~~~
-api/
-  tmdb.js          TMDB proxy (keeps the API key on the server, allow-listed paths and parameters)
-  logos.js         Title logos + IMDb ratings for cards
-  brands.js        Studio, network and streaming-service logos
-  person.js        Person facts and awards from Wikidata
-  login.js         Sign in with username or email (looks the email up on the server)
-  ping.js          Keep-awake heartbeat for the database
+shared/api/        Platform-neutral core logic for every endpoint (fetch-based, returns {status, headers, body});
+                   the single source of truth that both adapters below call into
+api/               Thin Vercel adapters over shared/api/* — unused in production now that
+                   streamfast.vercel.app only serves public/bridge.html, kept for portability
+functions/api/     Thin Cloudflare Pages Functions adapters over shared/api/* — what the live site runs
 components/        Header, billboard, rows, hover preview, cards, bell, filters, dialogs…
 contexts/          Continue Watching, My List and player theme (AppContext), accounts (AuthContext), player state
 data/              VidFast server list for the player's server menu
@@ -170,9 +171,13 @@ pages/             Home, Movies, TV, Categories, New & Popular, My Content, Lang
                    Sign In, Sign Up, Forgot / Reset password
 services/          TMDB client (with cache), browser storage, Supabase client and cloud sync
 utils/             Router, rows, browse filters, artwork and logos, search ranking, smooth scroll…
+public/
+  bridge.html      What streamfast.vercel.app now serves: carries saved lists over to streamfast.pages.dev
+  robots.txt       Allows indexing, points to sitemap.xml
+  sitemap.xml      The site's static routes, for Google and other crawlers
 .github/workflows/ Type check on every push, hourly keep-awake check
-index.html         App page (also moves saved lists over from the old address)
-vercel.json        Rewrites and security headers
+index.html         App page (also moves saved lists over from the old address, canonical tag + structured data)
+vercel.json        Builds and serves only public/bridge.html as the legacy address's output
 ~~~
 
 ---
@@ -183,6 +188,6 @@ StreamFast is a personal, non-commercial project made to recreate the Netflix ex
 
 <div align="center">
 
-Made with ❤️ by [Aditya Andra](https://github.com/AdityaAndra) · [streamfast.vercel.app](https://streamfast.vercel.app)
+Made with ❤️ by [Aditya Andra](https://github.com/AdityaAndra) · [streamfast.pages.dev](https://streamfast.pages.dev)
 
 </div>
