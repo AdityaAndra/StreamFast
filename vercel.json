@@ -1,8 +1,10 @@
 {
+  "buildCommand": "mkdir -p bridge-dist && cp public/bridge.html bridge-dist/index.html",
+  "outputDirectory": "bridge-dist",
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/bridge.html"
+      "destination": "/index.html"
     }
   ]
 }
