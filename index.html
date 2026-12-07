@@ -137,7 +137,8 @@
             history.replaceState(history.state, '', location.pathname + location.search);
             /* Only accept moved data when the visitor really came from the old address, so a link
                someone else made can't add titles to your lists. */
-            var fromOld = (document.referrer || '').indexOf('https://' + OLD) === 0;
+            var OLD_ORIGINS = ['streamfast.vercel.app', OLD];
+            var fromOld = OLD_ORIGINS.some(function (o) { return (document.referrer || '').indexOf('https://' + o) === 0; });
             if (!fromOld) payload = '';
             var kind = payload.slice(0, 2);
             var bytes = unb64(payload.slice(2));
