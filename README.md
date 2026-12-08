@@ -15,6 +15,7 @@
 Browse like Netflix, press Play, and watch right in the site.
 
 [![Live site](https://img.shields.io/badge/Live-streamfast.pages.dev-E50914?style=for-the-badge&logo=cloudflare&logoColor=white)](https://streamfast.pages.dev)
+[![Discord](https://img.shields.io/badge/Discord-Join_the_server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/ZRVPz8238F)
 
 ![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
@@ -100,11 +101,11 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 |---|---|
 | App | React 19, TypeScript (strict), Vite |
 | Styling | Tailwind CSS (built at build time), custom Netflix-style CSS |
-| Data | [TMDB API](https://developer.themoviedb.org/) and [Wikidata](https://www.wikidata.org/) (person facts and awards), IMDb ratings dataset |
+| Data | [TMDB API](https://developer.themoviedb.org/) and [Wikidata](https://www.wikidata.org/) (person facts and awards), IMDb ratings dataset (packed into a small file at build time and refreshed daily) |
 | Player | [VidFast](https://vidfast.vc) by default, or an alternate embed (CineLite, VidGold, Cinezo, Vidora, VidRift, VidZee, VidRock) |
 | Hosting | [Cloudflare Pages](https://pages.cloudflare.com) (static site + Pages Functions) — `streamfast.vercel.app` stays up as a legacy address that carries your saved lists over and then points here |
 | Accounts & sync | [Supabase](https://supabase.com) (Auth + Postgres with row-level security) |
-| Checks | GitHub Actions type check on every push, and an hourly keep-awake check |
+| Checks | GitHub Actions type check on every push, an hourly keep-awake check, and a daily rebuild that refreshes IMDb ratings |
 
 **Security:** the TMDB API key and the Supabase secret key live only on the server, in Cloudflare Pages' environment variables, and never reach the browser. The same API logic also runs as Vercel serverless functions (`api/*.js`, sharing core logic with the Cloudflare adapters in `shared/api/*.js`) so the codebase isn't locked to one host, even though Cloudflare is the one actually serving traffic today. Every synced row is protected by row-level security (each account can only read and write its own data). The serverless proxy only allows the TMDB endpoints and parameters the site uses. The site sends strict security headers (Content Security Policy, HSTS, no-sniff, frame and referrer policies).
 
@@ -124,7 +125,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
    ~~~bash
    npm run dev        # http://localhost:3000
    npm run typecheck  # TypeScript check
-   npm run build      # production build in dist/
+   npm run build      # production build in dist/ (also downloads and packs IMDb ratings)
    ~~~
    In `npm run dev`, `/api/tmdb` goes straight to TMDB with your key, and the other API routes are served by the live site. To run every serverless function locally, use `vercel dev` instead.
 
@@ -132,6 +133,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 1. Create a Cloudflare Pages project connected to this repository (framework preset: React / Vite — build command `npm run build`, output `dist`). Cloudflare Pages Functions picks up the adapters under `functions/api/*.js` automatically; no extra config needed.
 2. Project → Settings → Environment Variables → add the variables below (as **Text** or **Secret** per the table) for Production and Preview.
 3. Deploy. Every push to `main` goes live; other branches get preview deployments.
+4. Optional, to keep IMDb ratings fresh: Project → Settings → Builds → **Deploy hooks** → create one for `main`, then save its URL as the `CF_PAGES_DEPLOY_HOOK` repository secret on GitHub. `.github/workflows/refresh-ratings.yml` calls it every day at 09:00 IST.
 
 | Variable | Where it's used | Secret? |
 |---|---|---|
@@ -149,6 +151,9 @@ The site used to live on Vercel. `streamfast.vercel.app` is kept alive on purpos
 - Database: tables `profiles` (username, display name), `user_data` (one row per account per synced item: `progress`, `my_list`, `theme`, `default_server`, `recent_searches`, `notifications` (also carries the desktop-alerts and autoplay-previews switches), `region`) and `heartbeat`, all with row-level security, plus the `username_available` check.
 - Authentication → URL Configuration: set **Site URL** to `https://streamfast.pages.dev` and add `https://streamfast.pages.dev/reset-password` (plus `http://localhost:3000/reset-password` for local testing) to **Redirect URLs**, so password-reset links land on the live site.
 - Password-reset emails use Supabase's built-in mailer unless you add your own SMTP server (Authentication → Emails). The built-in one is heavily rate-limited and may only deliver to your project team's addresses, so set up custom SMTP before relying on password resets.
+
+### IMDb ratings
+`npm run build` runs `scripts/build-ratings.mjs` after Vite: it downloads IMDb's daily `title.ratings.tsv.gz` once and packs every title into `dist/imdb-ratings.bin`, a sorted binary file served with the site. The logos function (`shared/api/logos.js`) reads that file and binary-searches it, instead of downloading and unzipping the whole dataset on every cold start, which used to go over Cloudflare's free 10 ms CPU limit. If the download fails, the build still succeeds and cards just show no IMDb rating until the next build.
 
 ### Keep-awake check
 Free Supabase projects pause after a week without activity. `.github/workflows/keep-awake.yml` runs every hour: it calls `/api/ping` (which writes a heartbeat row) and, if the site doesn't answer, touches the database directly with the public key. If the database can't be reached the run fails, GitHub emails you, and the run summary links to the Supabase dashboard (click **Restore**). Run it by hand from the Actions tab with **test_alert** ticked to check that the email reaches you.
@@ -171,14 +176,22 @@ pages/             Home, Movies, TV, Categories, New & Popular, My Content, Lang
                    Sign In, Sign Up, Forgot / Reset password
 services/          TMDB client (with cache), browser storage, Supabase client and cloud sync
 utils/             Router, rows, browse filters, artwork and logos, search ranking, smooth scroll…
+scripts/
+  build-ratings.mjs  Build step: packs IMDb's ratings dataset into dist/imdb-ratings.bin
 public/
   bridge.html      What streamfast.vercel.app now serves: carries saved lists over to streamfast.pages.dev
   robots.txt       Allows indexing, points to sitemap.xml
   sitemap.xml      The site's static routes, for Google and other crawlers
-.github/workflows/ Type check on every push, hourly keep-awake check
+.github/workflows/ Type check on every push, hourly keep-awake check, daily ratings rebuild
 index.html         App page (also moves saved lists over from the old address, canonical tag + structured data)
 vercel.json        Builds and serves only public/bridge.html as the legacy address's output
 ~~~
+
+---
+
+## 💬 Community
+
+Join the [StreamFast Discord](https://discord.gg/ZRVPz8238F) for announcements, help, bug reports, title requests and feature ideas. No GitHub account needed. If you do have one, you can also [open an issue](https://github.com/AdityaAndra/StreamFast/issues). Both links are in the site's footer too.
 
 ---
 
@@ -188,6 +201,6 @@ StreamFast is a personal, non-commercial project made to recreate the Netflix ex
 
 <div align="center">
 
-Made with ❤️ by [Aditya Andra](https://github.com/AdityaAndra) · [streamfast.pages.dev](https://streamfast.pages.dev)
+Made with ❤️ by [Aditya Andra](https://github.com/AdityaAndra) · [streamfast.pages.dev](https://streamfast.pages.dev) · [Discord](https://discord.gg/ZRVPz8238F)
 
 </div>
