@@ -1,0 +1,4 @@
+# streamfast.vercel.app only serves public/bridge.html (see vercel.json), which carries saved lists
+# over to streamfast.pages.dev. Keep Vercel from building the serverless functions in api/, so the
+# legacy address uses no Vercel CPU at all. Cloudflare Pages ignores this file.
+/api
