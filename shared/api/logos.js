@@ -2,16 +2,17 @@
 //   ids=movie:603,tv:1399 -> { "movie:603": { p, r, b, imdb, ir, iv }, ... }
 // b = artwork with the title already printed on it (TMDB backdrops tagged English), used as card art.
 //
-// IMDb ratings come from IMDb's official daily dataset (title.ratings.tsv.gz),
-// cached in memory on warm instances. Information courtesy of IMDb (https://www.imdb.com). Used with permission.
+// IMDb ratings come from IMDb's official daily dataset (title.ratings.tsv.gz). The site build
+// (scripts/build-ratings.mjs) turns it into a small sorted binary file served as a static asset,
+// so a request only does a binary search instead of downloading and unzipping the whole dataset
+// (that unzip blew through Cloudflare's free 10 ms CPU limit). Information courtesy of IMDb
+// (https://www.imdb.com). Used with permission.
 //
-// Used by both Vercel's /api/logos.js and Cloudflare's functions/api/logos.js adapters.
-// Decompression uses the standard Web Streams API (DecompressionStream) instead of node:zlib/Buffer
-// so this exact logic runs unmodified on Vercel's Node.js runtime AND Cloudflare Workers.
+// Used by both Vercel's /api/logos.js and Cloudflare's functions/api/logos.js adapters; each passes
+// a fetchAsset(path) that reads a static file from its own deployment.
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
-const RATINGS_URL = 'https://datasets.imdbws.com/title.ratings.tsv.gz';
-const RATINGS_TTL_MS = 12 * 60 * 60 * 1000;
+const RATINGS_PATH = '/imdb-ratings.bin';
 const MAX_IDS = 40;
 // At most this many TMDB requests at once per call (a card row asks for up to 40 titles).
 const CONCURRENCY = 8;
@@ -28,25 +29,28 @@ const mapLimit = async (items, limit, fn) => {
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
 };
 
-// Decompresses a gzip HTTP response body via the standard Web Streams API.
-const gunzipText = async (response) => {
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).text();
-};
-
-let ratingsText = null;
-let ratingsAt = 0;
+// The ratings file only changes with a new deployment, so warm instances keep it for their lifetime.
+// Layout (little-endian, written by scripts/build-ratings.mjs): u32 count, then u32 ids[count]
+// (IMDb tt-number, sorted), u32 votes[count], u8 rating x10[count].
+let ratingsTable = null;
 let ratingsLoading = null;
 
-const getRatings = async () => {
-  if (ratingsText && Date.now() - ratingsAt < RATINGS_TTL_MS) return ratingsText;
+const getRatings = async (fetchAsset) => {
+  if (ratingsTable) return ratingsTable;
   if (!ratingsLoading) {
     ratingsLoading = (async () => {
-      const r = await fetch(RATINGS_URL, { signal: AbortSignal.timeout(20000) });
-      if (!r.ok) throw new Error(`IMDb dataset ${r.status}`);
-      ratingsText = '\n' + (await gunzipText(r));
-      ratingsAt = Date.now();
-      return ratingsText;
+      const r = await fetchAsset(RATINGS_PATH);
+      if (!r.ok) throw new Error(`Ratings file ${r.status}`);
+      const buf = await r.arrayBuffer();
+      const n = buf.byteLength >= 4 ? new DataView(buf).getUint32(0, true) : 0;
+      // A missing file can come back as the site's index.html, so check the size adds up.
+      if (!n || buf.byteLength !== 4 + n * 9) throw new Error('Ratings file missing or malformed');
+      ratingsTable = {
+        ids: new Uint32Array(buf, 4, n),
+        votes: new Uint32Array(buf, 4 + n * 4, n),
+        scores: new Uint8Array(buf, 4 + n * 8, n),
+      };
+      return ratingsTable;
     })().finally(() => {
       ratingsLoading = null;
     });
@@ -54,15 +58,19 @@ const getRatings = async () => {
   return ratingsLoading;
 };
 
-const lookupRating = (text, imdbId) => {
-  if (!text || !imdbId) return null;
-  const i = text.indexOf(`\n${imdbId}\t`);
-  if (i < 0) return null;
-  const end = text.indexOf('\n', i + 1);
-  const cols = text.slice(i + 1, end < 0 ? undefined : end).split('\t');
-  const rating = Number(cols[1]);
-  const votes = Number(cols[2]);
-  return Number.isFinite(rating) ? { ir: rating, iv: Number.isFinite(votes) ? votes : null } : null;
+const lookupRating = (table, imdbId) => {
+  if (!table || !imdbId) return null;
+  const id = Number(imdbId.slice(2));
+  if (!Number.isInteger(id)) return null;
+  let lo = 0;
+  let hi = table.ids.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    if (table.ids[mid] < id) lo = mid + 1;
+    else if (table.ids[mid] > id) hi = mid - 1;
+    else return { ir: table.scores[mid] / 10, iv: table.votes[mid] };
+  }
+  return null;
 };
 
 const pickLogo = (logos = []) => {
@@ -82,7 +90,7 @@ const pickTitledBackdrop = (backdrops = []) => {
   return titled[0].file_path;
 };
 
-export async function handleLogos({ searchParams, env }) {
+export async function handleLogos({ searchParams, env, fetchAsset }) {
   const apiKey = env.TMDB_API_KEY;
   if (!apiKey) {
     return {
@@ -103,7 +111,7 @@ export async function handleLogos({ searchParams, env }) {
   }
 
   // Start loading IMDb ratings in parallel with the TMDB lookups.
-  const ratingsPromise = getRatings().catch(() => null);
+  const ratingsPromise = getRatings(fetchAsset).catch(() => null);
 
   const out = {};
   await mapLimit(ids, CONCURRENCY, async (key) => {
