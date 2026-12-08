@@ -1,0 +1,20 @@
+# Rebuilds the Cloudflare Pages site once a day so the IMDb ratings baked in at build time
+# (scripts/build-ratings.mjs) stay fresh. Needs the CF_PAGES_DEPLOY_HOOK repository secret: the
+# deploy hook URL from Cloudflare Pages > streamfast > Settings > Builds > Deploy hooks.
+name: Refresh IMDb ratings
+
+on:
+  schedule:
+    - cron: '30 3 * * *' # daily, 09:00 IST
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger a Cloudflare Pages rebuild
+        env:
+          HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::The CF_PAGES_DEPLOY_HOOK secret is not set."; exit 1; fi
+          curl -fsS -X POST "$HOOK"
