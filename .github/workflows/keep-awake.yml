@@ -34,7 +34,7 @@ jobs:
     steps:
       - name: Ping site and database
         env:
-          SITE: https://streamfast.vercel.app
+          SITE: https://streamfast.pages.dev
           SUPABASE_URL: https://nrlwqcasxfkimztomzqw.supabase.co
           # Public key (it ships in the site's JavaScript anyway); not a secret.
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_Sc8TEQ2raWEIqigfYvFcaQ_0CkuaNx0
@@ -101,7 +101,7 @@ jobs:
             summary "## ⚠️ Site not answering ($now)"
             summary "$msg"
             if [ "$fail" = true ]; then
-              echo "::error title=Site not answering::$msg Check https://vercel.com (deployments / function logs)."
+              echo "::error title=Site not answering::$msg Check https://dash.cloudflare.com (Workers & Pages > streamfast > deployments / logs)."
               exit 1
             fi
             echo "::warning title=Site not answering::$msg This run only warns; the 00/06/12/18 UTC runs fail if it's still down."
