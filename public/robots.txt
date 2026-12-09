@@ -1,4 +1,18 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://streamfast.vercel.app/sitemap.xml
+# AI crawlers render every page and call the API functions, which used up most of the
+# Cloudflare free plan's 100,000 function requests a day. Search engines stay allowed above.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Bytespider
+User-agent: PerplexityBot
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: Applebot-Extended
+Disallow: /
+
+Sitemap: https://streamfast.pages.dev/sitemap.xml
