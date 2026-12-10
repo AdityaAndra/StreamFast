@@ -10,6 +10,8 @@
  * the same at 60, 120 or 144 Hz, and they stop the moment you scroll, click or press a key yourself.
  */
 
+import { prefersReducedMotion } from './motion';
+
 const GLIDE_SECONDS = 0.9;
 const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
@@ -62,7 +64,8 @@ export const scrollToY = (y: number, smooth = false) => {
   const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const target = Math.min(Math.max(0, y), max);
   const from = window.scrollY;
-  if (!smooth || Math.abs(target - from) < 2 || document.hidden) return instantTo(target);
+  // Less motion asked for: jump instead of gliding.
+  if (!smooth || Math.abs(target - from) < 2 || document.hidden || prefersReducedMotion()) return instantTo(target);
   const start = performance.now();
   const dist = target - from;
   // Longer trips take a little longer, but never drag.

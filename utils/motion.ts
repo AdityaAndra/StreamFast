@@ -1,3 +1,7 @@
+/** The device asks for less motion (an accessibility setting). index.css has the matching CSS rules. */
+export const prefersReducedMotion = (): boolean =>
+  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 /**
  * Where a title window should grow from: the card (or button) that was clicked to open it.
  * Read once by the title window when it opens; ignored if it is stale (e.g. a Ctrl+click that opened a new tab).
