@@ -79,7 +79,9 @@ img { -webkit-user-drag: none; }
   margin: 0 0 max(24px, 2.05vw);
 }
 .nf-row-header {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+  /* Wraps when the title and the row's controls don't fit on one line: the controls move under the title
+     instead of squeezing it onto two lines (Continue Watching on phones). */
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1rem;
   padding: 0 var(--nf-gutter); margin-bottom: max(10px, 0.98vw);
 }
 .nf-row-title {
@@ -118,6 +120,8 @@ img { -webkit-user-drag: none; }
 .nf-row:hover .nf-pager { opacity: 1; }
 .nf-pager span { width: 12px; height: 2px; background: #4d4d4d; transition: background-color 0.3s; }
 .nf-pager span.on { background: #aaa; }
+/* Narrow windows: no room for the hover-only page dots next to the title. */
+@media (max-width: 639px) { .nf-pager { display: none; } }
 
 /* ============ Cards ============ */
 .nf-card {
