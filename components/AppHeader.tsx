@@ -443,7 +443,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
         return () => window.removeEventListener('scroll', onScroll);
     }, [overHero]);
 
-    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'languages', 'calendar', 'other'].includes(view));
+    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'latest', 'languages', 'calendar', 'other'].includes(view));
 
     return (
         <header className="sf-header fixed inset-x-0 top-0 z-40">
