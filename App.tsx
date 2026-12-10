@@ -8,26 +8,10 @@ import Footer from './components/Footer';
 import Toast from './components/Toast';
 import { HoverPreviewProvider } from './components/HoverPreview';
 import HomePage from './pages/HomePage';
-import MoviesPage from './pages/MoviesPage';
-import TvShowsPage from './pages/TvShowsPage';
-import LatestPage from './pages/LatestPage';
-import MyContentPage from './pages/MyContentPage';
-import LanguagesPage from './pages/LanguagesPage';
-import CalendarPage from './pages/CalendarPage';
-import SearchResultsPage from './pages/SearchResultsPage';
 import TitlePage from './pages/TitlePage';
 import NotFoundPage from './pages/NotFoundPage';
-import ExplorePage from './pages/ExplorePage';
-import FranchisePage from './pages/FranchisePage';
-import PersonPage from './pages/PersonPage';
-import WatchPage from './pages/WatchPage';
-import LoginPage from './pages/LoginPage';
-import SignUpPage from './pages/SignUpPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
 import { titlePath, watchPath } from './utils/media';
 import { releaseOf } from './utils/release';
-import { BrowsePage, CompanyPage, ProviderPage } from './pages/BrowsePage';
 import { BrandGridPage } from './components/BrandRow';
 import { initSmoothScroll, pauseScroll, resumeScroll, scrollToY } from './utils/smoothScroll';
 import type { SearchResult, WatchProgress } from './types';
@@ -36,6 +20,26 @@ import { useAuth } from './contexts/AuthContext';
 import { PlayerContext, PlayerTab } from './contexts/PlayerContext';
 import { consumeScrollRestore, navigate, Route, useLocationString, useRoute, titleBackground, closeTitleWindow, parseRoute, AUTH_ROUTES } from './utils/router';
 import { holdPreviews, PREVIEW_LEVEL } from './utils/previews';
+
+/* Home, the title window and Not Found load with the app; every other page loads the first time it's opened. */
+const MoviesPage = React.lazy(() => import('./pages/MoviesPage'));
+const TvShowsPage = React.lazy(() => import('./pages/TvShowsPage'));
+const LatestPage = React.lazy(() => import('./pages/LatestPage'));
+const MyContentPage = React.lazy(() => import('./pages/MyContentPage'));
+const LanguagesPage = React.lazy(() => import('./pages/LanguagesPage'));
+const CalendarPage = React.lazy(() => import('./pages/CalendarPage'));
+const SearchResultsPage = React.lazy(() => import('./pages/SearchResultsPage'));
+const ExplorePage = React.lazy(() => import('./pages/ExplorePage'));
+const FranchisePage = React.lazy(() => import('./pages/FranchisePage'));
+const PersonPage = React.lazy(() => import('./pages/PersonPage'));
+const WatchPage = React.lazy(() => import('./pages/WatchPage'));
+const LoginPage = React.lazy(() => import('./pages/LoginPage'));
+const SignUpPage = React.lazy(() => import('./pages/SignUpPage'));
+const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = React.lazy(() => import('./pages/ResetPasswordPage'));
+const BrowsePage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.BrowsePage })));
+const CompanyPage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.CompanyPage })));
+const ProviderPage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.ProviderPage })));
 
 const NAV_PATHS: Record<string, string> = {
   home: '/',
@@ -276,7 +280,7 @@ const App: React.FC = () => {
           )}
 
           <main id="main" key={pageKey} className={isWatch ? '' : 'page-in min-h-[70vh] pb-6'}>
-            {renderPage(bgRoute, bgLocation)}
+            <React.Suspense fallback={null}>{renderPage(bgRoute, bgLocation)}</React.Suspense>
           </main>
 
           {route.name === 'title' && <TitlePage mediaType={route.mediaType} id={route.id} autoPlay={route.play} onClose={closeTitleWindow} />}
