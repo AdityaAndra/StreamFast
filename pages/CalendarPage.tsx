@@ -1,15 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { SearchResult } from '../types';
 import ErrorState from '../components/ErrorState';
 import { BellIcon, ChevronLeftIcon, ChevronRightIcon } from '../components/Icons';
 import { useAppContext } from '../contexts/AppContext';
 import { getRegion, regionName } from '../utils/brands';
-import { CalItem, loadCalendar } from '../utils/calendar';
+import { CalData, CalItem, loadCalendar } from '../utils/calendar';
 import { getTitle, tmdbImage, titlePath } from '../utils/media';
 import { toggleReminder, useReminders } from '../utils/reminders';
 import { todayIso } from '../utils/release';
 import { Link, useQueryParam } from '../utils/router';
-import { useCachedData } from '../utils/useCachedData';
+import { scrollToY } from '../utils/smoothScroll';
 
 /** Calendar: movie releases in your region and new episodes, as an agenda (default) or a month grid. */
 
@@ -22,6 +22,9 @@ const FILTERS = [
   { id: 'tv', label: 'TV Shows' },
   { id: 'mine', label: 'My shows' },
 ];
+
+/** Space for the fixed header when scrolling something to the top of the screen. */
+const HEADER_SPACE = 96;
 
 const dt = (iso: string) => new Date(`${iso}T00:00:00`);
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -91,14 +94,44 @@ const CalendarPage: React.FC = () => {
   const mine = useMemo(() => new Set(mineList.map((m) => `${m.media_type}-${m.id}`)), [mineList]);
   const mineKey = mineList.map((m) => `${m.media_type}${m.id}`).join(',');
 
-  const cal = useCachedData(`calendar:${region}:${today}:${mineKey}`, () => loadCalendar(region, mineList));
+  // Loaded two months at a time (see utils/calendar.ts): "Show more" and later months ask for one more part.
+  const loadKey = `${region}|${today}|${mineKey}`;
+  const [loaded, setLoaded] = useState<{ key: string; parts: CalData[] }>({ key: loadKey, parts: [] });
+  const parts = loaded.key === loadKey ? loaded.parts : [];
+  const [want, setWant] = useState(1);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (failed || parts.length >= want) return;
+    let alive = true;
+    const part = parts.length;
+    loadCalendar(region, mineList, part).then(
+      (data) =>
+        alive &&
+        setLoaded((prev) => {
+          const cur = prev.key === loadKey ? prev.parts : [];
+          return cur.length === part ? { key: loadKey, parts: [...cur, data] } : prev;
+        }),
+      () => alive && setFailed(true)
+    );
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadKey, parts.length, want, failed]);
+  const loadingMore = !failed && parts.length > 0 && parts.length < want;
+  const loadedTo = parts.length ? parts[parts.length - 1].to : today;
+
+  const allItems = useMemo(() => {
+    const seen = new Set<string>();
+    return parts.flatMap((p) => p.items).filter((i) => !seen.has(i.key) && seen.add(i.key));
+  }, [parts]);
 
   const items = useMemo(
     () =>
-      (cal.data?.items || []).filter((i) =>
+      allItems.filter((i) =>
         filter === 'mine' ? mine.has(`${i.media.media_type}-${i.media.id}`) : filter === 'all' || i.media.media_type === filter
       ),
-    [cal.data, filter, mine]
+    [allItems, filter, mine]
   );
   const byDay = useMemo(() => {
     const g = new Map<string, CalItem[]>();
@@ -108,25 +141,64 @@ const CalendarPage: React.FC = () => {
 
   const [month, setMonth] = useState(() => today.slice(0, 7));
   const [selected, setSelected] = useState(today);
-  const lastMonth = (cal.data?.to || today).slice(0, 7);
   const shiftMonth = (by: number) => {
     const [y, m] = month.split('-').map(Number);
     const next = isoOf(new Date(y, m - 1 + by, 1)).slice(0, 7);
-    if (next < today.slice(0, 7) || next > lastMonth) return;
+    if (next < today.slice(0, 7)) return;
     setMonth(next);
     setSelected(next === today.slice(0, 7) ? today : `${next}-01`);
   };
+
+  // Month view: a month past what's loaded asks for the next two months.
+  const [my, mm] = month.split('-').map(Number);
+  const monthEnd = isoOf(new Date(my, mm, 0));
+  const monthLoaded = monthEnd <= loadedTo;
+  useEffect(() => {
+    if (view === 'month' && parts.length && !monthLoaded && want <= parts.length) setWant(parts.length + 1);
+  }, [view, monthLoaded, parts.length, want]);
+
+  // Month view: picking a day glides down to that day's list.
+  const detailRef = useRef<HTMLDivElement>(null);
+  const pickDay = (k: string) => {
+    setSelected(k);
+    requestAnimationFrame(() => {
+      const el = detailRef.current;
+      if (el) scrollToY(el.getBoundingClientRect().top + window.scrollY - HEADER_SPACE, true);
+    });
+  };
+
+  // Agenda: "Show more" loads the next two months, then glides to the first new day.
+  const scrollAfter = useRef<string | null>(null);
+  const showMore = () => {
+    scrollAfter.current = loadedTo;
+    setFailed(false);
+    setWant(parts.length + 1);
+  };
+  useEffect(() => {
+    const after = scrollAfter.current;
+    if (!after || loadingMore) return;
+    scrollAfter.current = null;
+    const next = [...document.querySelectorAll<HTMLElement>('[data-cal-day]')].find((el) => (el.dataset.calDay || '') > after);
+    if (next) scrollToY(next.getBoundingClientRect().top + window.scrollY - HEADER_SPACE, true);
+  }, [parts.length, loadingMore]);
+
+  const moreButton = (
+    <div className="flex justify-center border-t border-white/[0.08] pt-6">
+      <button type="button" onClick={showMore} disabled={loadingMore} className="rounded-full border border-white/25 px-6 py-2 text-[14px] font-medium text-white transition-colors hover:border-white disabled:opacity-60">
+        {loadingMore ? 'Loading…' : 'Show more'}
+      </button>
+    </div>
+  );
 
   const empty = <p className="py-6 text-[15px] text-netflix-muted">{filter === 'mine' ? 'Nothing coming up from Continue Watching or My List yet.' : 'Nothing coming up for this filter.'}</p>;
 
   const agenda = () => {
     const days = [...byDay.keys()].filter((d) => d >= today);
-    if (!days.length) return empty;
-    return days.map((d) => {
+    const list = days.map((d) => {
       const date = dt(d);
       const isToday = d === today;
       return (
-        <section key={d} className="grid grid-cols-[54px_1fr] gap-3 border-t border-white/[0.08] py-4 sm:grid-cols-[76px_1fr] sm:gap-4">
+        <section key={d} data-cal-day={d} className="grid grid-cols-[54px_1fr] gap-3 border-t border-white/[0.08] py-4 sm:grid-cols-[76px_1fr] sm:gap-4">
           <div className="self-start text-center sm:sticky sm:top-[5.5rem]">
             <p className="text-[12px] uppercase tracking-[0.06em] text-netflix-muted">{WD[date.getDay()]}</p>
             <p className={`text-[30px] font-bold leading-tight sm:text-[40px] ${isToday ? 'text-netflix-red' : 'text-white'}`}>{date.getDate()}</p>
@@ -137,6 +209,12 @@ const CalendarPage: React.FC = () => {
         </section>
       );
     });
+    return (
+      <>
+        {days.length ? list : empty}
+        {moreButton}
+      </>
+    );
   };
 
   const monthGrid = () => {
@@ -154,9 +232,10 @@ const CalendarPage: React.FC = () => {
             <ChevronLeftIcon className="h-5 w-5" />
           </button>
           <h2 className="min-w-[10rem] text-center text-[18px] font-medium text-white">{MONTHS[m - 1]} {y}</h2>
-          <button type="button" onClick={() => shiftMonth(1)} disabled={month >= lastMonth} aria-label="Next month" className="flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/10 disabled:opacity-30">
+          <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month" className="flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/10 disabled:opacity-30">
             <ChevronRightIcon className="h-5 w-5" />
           </button>
+          {!monthLoaded && <span className="text-[13px] text-netflix-muted">Loading…</span>}
         </div>
         <div className="overflow-x-auto">
           <div className="grid min-w-[700px] grid-cols-7 gap-1">
@@ -170,7 +249,7 @@ const CalendarPage: React.FC = () => {
                 <button
                   key={k}
                   type="button"
-                  onClick={() => setSelected(k)}
+                  onClick={() => pickDay(k)}
                   aria-pressed={k === selected}
                   aria-label={`${dt(k).getDate()} ${MO[dt(k).getMonth()]}, ${its.length} release${its.length === 1 ? '' : 's'}`}
                   className={`flex min-h-[118px] flex-col items-start justify-start rounded p-1.5 text-left transition-colors ${out ? 'opacity-35' : ''} ${k === selected ? 'bg-[#262626]' : 'bg-[#1a1a1a] hover:bg-[#202020]'} ${k === today ? 'ring-1 ring-netflix-red' : ''}`}
@@ -187,7 +266,7 @@ const CalendarPage: React.FC = () => {
             })}
           </div>
         </div>
-        <div className="mt-5">
+        <div ref={detailRef} className="mt-5">
           <h2 className="mb-3 text-[18px] font-medium text-white">
             {WD[sd.getDay()]} {sd.getDate()} {MO[sd.getMonth()]}
             {selected === today ? ' · Today' : ''}
@@ -219,9 +298,9 @@ const CalendarPage: React.FC = () => {
           </button>
         ))}
       </div>
-      {cal.error ? (
-        <ErrorState message="We couldn't load the calendar right now." onRetry={cal.reload} />
-      ) : !cal.data ? (
+      {failed && !parts.length ? (
+        <ErrorState message="We couldn't load the calendar right now." onRetry={() => setFailed(false)} />
+      ) : !parts.length ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="aspect-video animate-pulse rounded-md bg-[#232323]" />
@@ -231,6 +310,14 @@ const CalendarPage: React.FC = () => {
         monthGrid()
       ) : (
         agenda()
+      )}
+      {failed && parts.length > 0 && (
+        <p className="mt-4 text-center text-[14px] text-netflix-muted">
+          We couldn't load more right now.{' '}
+          <button type="button" onClick={() => setFailed(false)} className="font-medium text-white underline">
+            Try again
+          </button>
+        </p>
       )}
     </div>
   );
