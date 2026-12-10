@@ -63,7 +63,7 @@ export const HOME_ROWS: RowDef[] = [
   { id: 'new-releases', title: 'New Releases', load: () => tmdb.getNowPlayingMovies(), viewAll: browse({ type: 'movie', list: 'new' }) },
   { id: 'top10-movies', title: 'Top 10 Movies Today', kind: 'top10', load: () => tmdb.getTrendingMovies('day') },
   { id: 'popular-movies', title: 'Popular Movies', load: () => tmdb.getPopularMovies(), viewAll: browse({ type: 'movie' }) },
-  { id: 'bingeworthy', title: 'Bingeworthy TV Shows', load: () => tmdb.getPopularTvShows(), viewAll: browse({ type: 'tv' }) },
+  { id: 'bingeworthy', title: 'Bingeworthy TV Shows', load: async () => withoutTalkShows(await tmdb.getPopularTvShows()), viewAll: browse({ type: 'tv' }) },
   g('action', 'Action & Adventure Movies', 'movie', '28|12'),
   { id: 'acclaimed-movies', title: 'Critically Acclaimed Movies', load: () => tmdb.getTopRatedMovies(), viewAll: browse({ type: 'movie', sort: 'rating' }) },
   brands('providers', 'Streaming Services'),
@@ -122,7 +122,7 @@ export const TV_HERO = async () => onlyOut(withoutTalkShows(await tmdb.getPopula
 
 export const TV_ROWS: RowDef[] = [
   { id: 't-top10', title: 'Top 10 TV Shows Today', kind: 'top10', load: () => tmdb.getTrendingTv('day') },
-  { id: 't-popular', title: 'Bingeworthy TV Shows', load: () => tmdb.getPopularTvShows(), viewAll: browse({ type: 'tv' }) },
+  { id: 't-popular', title: 'Bingeworthy TV Shows', load: async () => withoutTalkShows(await tmdb.getPopularTvShows()), viewAll: browse({ type: 'tv' }) },
   { id: 't-new', title: 'New Episodes This Week', load: () => tmdb.getOnTheAirTvShows(), viewAll: browse({ type: 'tv', list: 'on_the_air' }) },
   { id: 't-today', title: 'Airing Today', load: () => tmdb.getAiringTodayTv(), viewAll: browse({ type: 'tv', list: 'airing_today' }) },
   brands('providers', 'Streaming Services', 'tv'),
