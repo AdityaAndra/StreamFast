@@ -92,12 +92,12 @@ const Meta: React.FC<{ item: SearchResult }> = ({ item }) => {
 
 /* ---------- title logo ---------- */
 
-const HeroLogo: React.FC<{ item: SearchResult }> = ({ item }) => {
+const HeroLogo: React.FC<{ item: SearchResult; inHeading?: boolean }> = ({ item, inHeading }) => {
   const logo = useLogo(item);
   const [loaded, setLoaded] = useState(false);
   const title = getTitle(item);
-  if (logo === undefined) return <div className="h-[clamp(64px,9vw,170px)]" />;
-  if (!logo) return <h2 className="nf-hero-title">{title}</h2>;
+  if (logo === undefined) return <span className="block h-[clamp(64px,9vw,170px)]" />;
+  if (!logo) return inHeading ? <span className="nf-hero-title block">{title}</span> : <h2 className="nf-hero-title">{title}</h2>;
   const tall = logo.r > 0 && logo.r < 1.8;
   return (
     <img
@@ -250,6 +250,8 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   }, [slideKey]);
 
   if (!current) return null;
+  // The page's main heading on Home. Category pages already have their own h1 above the banner (top).
+  const LogoWrap = top ? 'div' : 'h1';
   const next = () => setIndex((i) => (i + 1) % slides.length);
   const halted = paused || userPaused || focusInside || !inView || blocked || tabHidden || trailerBusy;
 
@@ -306,9 +308,9 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
           <div key={`${current.media_type}-${current.id}`} className="nf-billboard-swap">
             {/* Staggered fade-up on every slide: logo, details, description, buttons. */}
             <div ref={headRef} className="nf-hero-head">
-              <div className="sf-rise nf-hero-logo-wrap">
-                <HeroLogo item={current} />
-              </div>
+              <LogoWrap className="sf-rise nf-hero-logo-wrap">
+                <HeroLogo item={current} inHeading={!top} />
+              </LogoWrap>
               <div className="sf-rise" style={{ ['--d' as any]: 1 }}>
                 <Meta item={current} />
               </div>

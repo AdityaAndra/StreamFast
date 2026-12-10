@@ -5,20 +5,21 @@ import { SearchIcon, CloseIcon, ClockIcon, ChevronDownIcon, ShuffleIcon, Spinner
 import { loadRecentSearches, clearRecentSearches } from '../utils/recentSearches';
 import { getTrending } from '../services/tmdb';
 import { titlePath } from '../utils/media';
-import { navigate } from '../utils/router';
+import { Link, navigate } from '../utils/router';
 
 export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'calendar' | 'title' | 'other';
 type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages' | 'calendar';
 
-const NAV_ITEMS: { id: NavView; label: string }[] = [
-    { id: 'home', label: 'Home' },
-    { id: 'movies', label: 'Movies' },
-    { id: 'tv-shows', label: 'TV Shows' },
-    { id: 'explore', label: 'Categories' },
-    { id: 'latest', label: 'New & Popular' },
-    { id: 'my-list', label: 'My Content' },
-    { id: 'languages', label: 'Browse by Languages' },
-    { id: 'calendar', label: 'Calendar' },
+/** Same paths as NAV_PATHS in App.tsx. Real links, so they open in a new tab with a middle-click or Ctrl+click. */
+const NAV_ITEMS: { id: NavView; label: string; path: string }[] = [
+    { id: 'home', label: 'Home', path: '/' },
+    { id: 'movies', label: 'Movies', path: '/movies' },
+    { id: 'tv-shows', label: 'TV Shows', path: '/tv' },
+    { id: 'explore', label: 'Categories', path: '/categories' },
+    { id: 'latest', label: 'New & Popular', path: '/latest' },
+    { id: 'my-list', label: 'My Content', path: '/my-content' },
+    { id: 'languages', label: 'Browse by Languages', path: '/languages' },
+    { id: 'calendar', label: 'Calendar', path: '/calendar' },
 ];
 
 interface AppHeaderProps {
@@ -195,9 +196,8 @@ const NavSearch: React.FC<{
 
 /** Desktop links. They never push the search box, bell or profile off the screen: whatever doesn't fit
  *  in the space left (a narrow window, or the search box opening) moves into a "More" menu, last link first. */
-const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) => void; searchOpen: boolean; searchBoxRef: React.RefObject<HTMLDivElement | null> }> = ({
+const DesktopNav: React.FC<{ active: NavView | null; searchOpen: boolean; searchBoxRef: React.RefObject<HTMLDivElement | null> }> = ({
     active,
-    onNavigate,
     searchOpen,
     searchBoxRef,
 }) => {
@@ -291,15 +291,14 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                             className={`flex-shrink-0 overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-netflix ${on ? 'ml-0.5 first:ml-0 xl:ml-1 xl:first:ml-0' : 'pointer-events-none ml-0'}`}
                             style={{ maxWidth: on ? (widths[i] ? widths[i] + 1 : undefined) : 0, opacity: on ? 1 : 0 }}
                         >
-                            <button
-                                type="button"
+                            <Link
+                                to={item.path}
                                 tabIndex={on ? undefined : -1}
-                                onClick={() => onNavigate(item.id)}
                                 aria-current={active === item.id ? 'page' : undefined}
-                                className={`nf-nav-item ${active === item.id ? 'is-active' : ''}`}
+                                className={`nf-nav-item inline-block ${active === item.id ? 'is-active' : ''}`}
                             >
                                 {item.label}
-                            </button>
+                            </Link>
                         </li>
                     );
                 })}
@@ -325,18 +324,15 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                                 <ul role="menu" className="absolute left-0 top-full z-50 mt-3 min-w-[13rem] overflow-hidden rounded-lg border border-white/10 bg-[#181818]/[0.98] py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.7)] animate-dropdown-in">
                                     {hidden.map((item) => (
                                         <li key={item.id} role="none">
-                                            <button
-                                                type="button"
+                                            <Link
+                                                to={item.path}
                                                 role="menuitem"
-                                                onClick={() => {
-                                                    setMenu(false);
-                                                    onNavigate(item.id);
-                                                }}
+                                                onClick={() => setMenu(false)}
                                                 aria-current={active === item.id ? 'page' : undefined}
                                                 className={`block w-full px-4 py-2.5 text-left text-[15px] transition-colors hover:bg-white/[0.08] ${active === item.id ? 'font-bold text-white' : 'text-[#e5e5e5]'}`}
                                             >
                                                 {item.label}
-                                            </button>
+                                            </Link>
                                         </li>
                                     ))}
                                 </ul>
@@ -349,7 +345,7 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
 };
 
 /** Mobile "Browse" dropdown (Netflix collapses the nav links on small screens). */
-const MobileBrowse: React.FC<{ active: NavView | null; onNavigate: (v: NavView) => void }> = ({ active, onNavigate }) => {
+const MobileBrowse: React.FC<{ active: NavView | null }> = ({ active }) => {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -369,16 +365,14 @@ const MobileBrowse: React.FC<{ active: NavView | null; onNavigate: (v: NavView) 
                 <ul className="absolute left-1/2 top-full mt-4 w-56 -translate-x-1/2 border border-white/15 border-t-2 border-t-white/80 bg-black/95 py-1 shadow-2xl animate-dropdown-in">
                     {NAV_ITEMS.map((item) => (
                         <li key={item.id}>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setOpen(false);
-                                    onNavigate(item.id);
-                                }}
+                            <Link
+                                to={item.path}
+                                onClick={() => setOpen(false)}
+                                aria-current={active === item.id ? 'page' : undefined}
                                 className={`block w-full py-3 text-center text-sm transition-colors hover:bg-white/5 ${active === item.id ? 'font-bold text-white' : 'text-netflix-muted'}`}
                             >
                                 {item.label}
-                            </button>
+                            </Link>
                         </li>
                     ))}
                 </ul>
@@ -463,8 +457,8 @@ const AppHeader: React.FC<AppHeaderProps> = ({
                 </button>
 
                 <nav aria-label="Primary" className="flex min-w-0 flex-1 items-center">
-                    <DesktopNav active={active} onNavigate={onNavigate} searchOpen={searchOpen} searchBoxRef={searchBoxRef} />
-                    <MobileBrowse active={active} onNavigate={onNavigate} />
+                    <DesktopNav active={active} searchOpen={searchOpen} searchBoxRef={searchBoxRef} />
+                    <MobileBrowse active={active} />
                 </nav>
 
                 <div className="flex flex-shrink-0 items-center gap-2 sm:gap-4">
