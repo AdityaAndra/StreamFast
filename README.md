@@ -46,6 +46,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Top 10** rows with big outlined rank numbers, plus *Recently added* and *New episode* badges
 - **Title logos and IMDb ratings** on cards, like Netflix shows them
 - **Pages for everything**: Home, Movies, TV Shows, Categories, New & Popular, My Content, Browse by Languages and Calendar
+- **Genres list** on Movies and TV Shows (languages, holidays and every genre), which fits phone screens and works with the keyboard; the TV Shows billboard leaves out talk and news shows
 - **Brand pages** for studios, TV networks and streaming services (Netflix, Prime Video, Disney+, Marvel Studios, HBO…) and **franchise pages** for collections like *The Lord of the Rings*, shown with each franchise's own logo
 - **Browse with filters**: type, genre, year or decade, language, rating, streaming service and sort order (popular, newest, oldest, top rated, A–Z, revenue…)
 - **Recommended for You** row on Home, seeded from your real Continue Watching / My List history (hidden until you have some)
