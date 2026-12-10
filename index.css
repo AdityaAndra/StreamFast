@@ -453,6 +453,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .nf-hero-title { font-size: clamp(2.2rem, 4.4vw, 5.2rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.03em; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,0.5); }
 .nf-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55em; margin: max(12px, 1.3vw) 0 max(8px, 0.8vw); font-size: max(13px, 1.05vw); font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.5); }
 @media (max-width: 639px) { .nf-hero-meta { justify-content: center; } }
+.nf-hero-meta .is-line-start > .nf-dot:first-child { visibility: hidden; }
 .nf-dot { width: 3px; height: 3px; border-radius: 9999px; background: rgba(255,255,255,0.6); }
 .nf-hero-desc {
   margin-bottom: max(14px, 1.6vw); max-width: 36em; font-size: max(14px, 1.2vw); line-height: 1.45; color: rgba(255,255,255,0.94);
