@@ -436,6 +436,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   box-shadow: 0 22px 60px -18px theme(colors.black / 70%), 0 0 0 1px theme(colors.white / 4%);
 }
 @media (max-width: 639px) { .nf-hero-card { height: 128vw; max-height: 76vh; min-height: 0; border-radius: 14px; } }
+/* Movies / TV Shows: the "Movies · Genres" row takes ~4.25rem above the card, so the card is that much shorter on
+   short screens and still ends where Home's does (the rows below keep peeking in). */
+@media (min-width: 640px) { .nf-hero.has-top .nf-hero-card { height: min(45vw, calc(100vh - 11.75rem)); } }
 .nf-hero-shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
