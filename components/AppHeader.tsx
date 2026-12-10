@@ -7,8 +7,8 @@ import { getTrending } from '../services/tmdb';
 import { titlePath } from '../utils/media';
 import { navigate } from '../utils/router';
 
-export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'title' | 'other';
-type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages';
+export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'calendar' | 'title' | 'other';
+type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages' | 'calendar';
 
 const NAV_ITEMS: { id: NavView; label: string }[] = [
     { id: 'home', label: 'Home' },
@@ -18,6 +18,7 @@ const NAV_ITEMS: { id: NavView; label: string }[] = [
     { id: 'latest', label: 'New & Popular' },
     { id: 'my-list', label: 'My Content' },
     { id: 'languages', label: 'Browse by Languages' },
+    { id: 'calendar', label: 'Calendar' },
 ];
 
 interface AppHeaderProps {
@@ -427,7 +428,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
         return () => window.removeEventListener('scroll', onScroll);
     }, [overHero]);
 
-    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'languages', 'other'].includes(view));
+    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'languages', 'calendar', 'other'].includes(view));
 
     return (
         <header className="sf-header fixed inset-x-0 top-0 z-40">
