@@ -142,9 +142,9 @@ const HeroLogo: React.FC<{ item: SearchResult; inHeading?: boolean }> = ({ item,
 /* ---------- skeleton ---------- */
 
 export const HeroSkeleton: React.FC<{ top?: ReactNode }> = ({ top }) => (
-  <section className="nf-hero" aria-hidden="true">
+  <section className={`nf-hero ${top ? 'has-top' : ''}`}>
     {top && <div className="nf-hero-top">{top}</div>}
-    <div className="nf-hero-card">
+    <div className="nf-hero-card" aria-hidden="true">
       <div className="nf-skel absolute inset-0 rounded-none opacity-50" />
       <div className="nf-hero-info space-y-4">
         <div className="nf-skel h-[clamp(56px,8vw,140px)] w-3/4" />
@@ -286,7 +286,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   const halted = paused || userPaused || focusInside || !inView || blocked || tabHidden || trailerBusy;
 
   return (
-    <section className="nf-hero" aria-roledescription="carousel" aria-label="Featured">
+    <section className={`nf-hero ${top ? 'has-top' : ''}`}>
       <div className="nf-ambient" aria-hidden="true">
         <i style={{ backgroundColor: ambient.prev }} />
         <i key={ambient.cur} className="is-in" style={{ backgroundColor: ambient.cur }} />
@@ -297,6 +297,9 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
       <div
         ref={cardRef}
         className="nf-hero-card"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured"
         onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(document.hidden)}
         onTouchStart={(e) => {

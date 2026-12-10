@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link } from '../utils/router';
 import { ChevronDownIcon } from './Icons';
 
@@ -19,7 +19,7 @@ const MOVIE_ITEMS: MenuItem[] = [
   { label: 'Malayalam', to: b({ type: 'movie', lang: 'ml', title: 'Malayalam Movies' }) },
   { label: 'Kannada', to: b({ type: 'movie', lang: 'kn', title: 'Kannada Movies' }) },
   { label: 'English', to: b({ type: 'movie', lang: 'en', title: 'English Movies' }) },
-  { label: 'International', to: `/languages${q({ type: 'movie', lang: 'ko' })}` },
+  { label: 'Korean & more', to: `/languages${q({ type: 'movie', lang: 'ko' })}` },
   { label: 'Independent', to: b({ type: 'movie', keyword: '281237', title: 'Independent Movies' }) },
   { label: 'Comedies', to: b({ type: 'movie', genre: '35', title: 'Comedies' }) },
   { label: 'Action', to: b({ type: 'movie', genre: '28', title: 'Action Movies' }) },
@@ -51,7 +51,7 @@ const TV_ITEMS: MenuItem[] = [
   { label: 'English', to: b({ type: 'tv', lang: 'en', title: 'English TV Shows' }) },
   { label: 'K-Dramas', to: b({ type: 'tv', genre: '18', lang: 'ko', title: 'K-Dramas' }) },
   { label: 'Anime', to: b({ type: 'tv', genre: '16', lang: 'ja', title: 'Anime Series' }) },
-  { label: 'International', to: `/languages${q({ type: 'tv', lang: 'ko' })}` },
+  { label: 'Korean & more', to: `/languages${q({ type: 'tv', lang: 'ko' })}` },
   { label: 'Comedies', to: b({ type: 'tv', genre: '35', title: 'TV Comedies' }) },
   { label: 'Dramas', to: b({ type: 'tv', genre: '18', title: 'TV Dramas' }) },
   { label: 'Crime', to: b({ type: 'tv', genre: '80', title: 'Crime TV Shows' }) },
@@ -69,16 +69,22 @@ const TV_ITEMS: MenuItem[] = [
   { label: 'Westerns', to: b({ type: 'tv', genre: '37', title: 'TV Westerns' }) },
 ];
 
-/** Netflix-style "Genres ▾" pill with a dark dropdown list. */
+/** Netflix-style "Genres ▾" pill with a dark dropdown list of links (a show/hide list, not an app menu:
+ *  Tab moves through the links, Escape or tabbing out closes it). */
 const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const items = mediaType === 'tv' ? TV_ITEMS : MOVIE_ITEMS;
+  const listId = useId();
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      ref.current?.querySelector('button')?.focus();
+    };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -88,12 +94,19 @@ const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
   }, [open]);
 
   return (
-    <div ref={ref} className="pointer-events-auto relative">
+    // Phones: not positioned, so the list lines up with the page row above (the full width) instead of the button.
+    <div
+      ref={ref}
+      className="pointer-events-auto relative max-sm:static"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={listId}
         className={`flex items-center gap-2 rounded-full px-[1.1em] py-[0.5em] text-[max(15px,1.05vw)] font-medium text-white backdrop-blur-sm transition-colors duration-200 ${
           open ? 'bg-netflix-gray/20' : 'bg-black/10 hover:bg-netflix-gray/20'
         }`}
@@ -103,15 +116,14 @@ const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
       </button>
       {open && (
         <div
-          role="menu"
+          id={listId}
           data-lenis-prevent
-          className="absolute left-0 top-[calc(100%+0.6rem)] z-50 max-h-[min(70vh,640px)] w-[min(86vw,22rem)] overflow-y-auto overscroll-contain rounded-2xl bg-netflix-elevated py-2.5 shadow-dropdown ring-1 ring-white/10 animate-dropdown-in sm:left-[calc(100%-6.5rem)]"
+          className="absolute left-0 top-[calc(100%+0.6rem)] z-50 max-h-[min(70vh,640px)] w-[min(86vw,22rem)] overflow-y-auto max-sm:right-0 max-sm:w-auto overscroll-contain rounded-2xl bg-netflix-elevated py-2.5 shadow-dropdown ring-1 ring-white/10 animate-dropdown-in sm:left-[calc(100%-6.5rem)]"
         >
           {items.map((it) => (
             <Link
               key={it.label}
               to={it.to}
-              role="menuitem"
               onClick={() => setOpen(false)}
               className="block px-5 py-[0.7em] text-base font-medium text-white transition-colors duration-150 hover:bg-white/10"
             >
