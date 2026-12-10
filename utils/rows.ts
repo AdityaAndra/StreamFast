@@ -15,6 +15,8 @@ export interface RowDef {
   mediaType?: 'movie' | 'tv';
   /** A Coming Soon row: shows only titles that aren't out yet (every other row leaves them out). */
   soon?: boolean;
+  /** Stays where it is when the rows reshuffle (like Top 10 and Coming Soon rows). */
+  pinned?: boolean;
 }
 
 const browse = (p: Partial<BrowseParams>) => `/browse${toQuery({ type: 'all', sort: 'popular', ...p })}`;
@@ -46,7 +48,7 @@ const shuffleArray = <T,>(arr: T[]): T[] => {
  * Top 10 and Coming Soon rows are left exactly where they are — never shuffled.
  */
 export const shuffleRows = (rows: RowDef[]): RowDef[] => {
-  const fixed = new Set(rows.flatMap((r, i) => (r.kind === 'top10' || r.soon ? [i] : [])));
+  const fixed = new Set(rows.flatMap((r, i) => (r.kind === 'top10' || r.soon || r.pinned ? [i] : [])));
   const shuffled = shuffleArray(rows.filter((_, i) => !fixed.has(i)));
   let next = 0;
   return rows.map((r, i) => (fixed.has(i) ? r : shuffled[next++]));
@@ -142,7 +144,7 @@ export const TV_ROWS: RowDef[] = [
 ];
 
 export const LATEST_ROWS: RowDef[] = [
-  { id: 'l-new', title: 'New on StreamFast', load: () => tmdb.getNowPlayingMovies(), viewAll: browse({ type: 'movie', list: 'new' }) },
+  { id: 'l-new', title: 'New on StreamFast', pinned: true, load: () => tmdb.getNowPlayingMovies(), viewAll: browse({ type: 'movie', list: 'new' }) },
   { id: 'l-top10-tv', title: 'Top 10 TV Shows Today', kind: 'top10', load: () => tmdb.getTrendingTv('day') },
   { id: 'l-top10-movies', title: 'Top 10 Movies Today', kind: 'top10', load: () => tmdb.getTrendingMovies('day') },
   { id: 'l-episodes', title: 'New Episodes This Week', load: async () => withoutTalkShows(await tmdb.getOnTheAirTvShows()), viewAll: browse({ type: 'tv', list: 'on_the_air' }) },
