@@ -32,7 +32,8 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ id, heading, loadHero, rows
       {mediaType && <GenresMenu mediaType={mediaType} />}
     </div>
   );
-  const title = loadHero || hideTitle ? null : <div className="px-[4%] pb-[1.5vw] sf-page-top">{titleRow}</div>;
+  // New & Popular shows no title (like Netflix), but keeps it for screen readers as the page's main heading.
+  const title = loadHero ? null : hideTitle ? <h1 className="sr-only">{heading}</h1> : <div className="px-[4%] pb-[1.5vw] sf-page-top">{titleRow}</div>;
 
   // If only the banner fails, show the error in its place and keep the rows below it.
   return (
