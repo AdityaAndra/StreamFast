@@ -29,7 +29,7 @@ const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({ isOpen,
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[60] animate-fade-in-fast" onClick={onCancel} role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
       <div 
-        className="bg-netflix-dark rounded-xl shadow-2xl shadow-black/80 ring-1 ring-white/10 w-full max-w-md text-white animate-zoom-in"
+        className="bg-netflix-card rounded-xl shadow-2xl shadow-black/80 ring-1 ring-white/10 w-full max-w-md text-white animate-zoom-in"
         onClick={e => e.stopPropagation()}
       >
         <div className="p-8 text-center">

@@ -39,7 +39,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ## 🚀 Features
 
 ### 🏠 Browsing, the Netflix way
-- **Billboard banner** with the title's logo, rating, genres and description, a slow zoom, an ambient glow taken from the artwork, and auto-rotating featured titles (with a pause button)
+- **Billboard banner** with the title's logo, rating, genres and description, a slow zoom, an ambient glow taken from the artwork, and auto-rotating featured titles (with a pause button). On phones the dots sit under the buttons and you can swipe between titles
 - **Sliding rows** with edge arrows, page dots and smooth GPU paging; native swiping on phones
 - **Hover preview cards**: the card grows into a mini page with Play, My List, rating, runtime and genres, and after a second the title's trailer starts playing in it (muted, with a sound button)
 - **Trailer previews** like Netflix: the billboard fades from the artwork into the muted trailer after a moment (sound and replay buttons), and pauses when you scroll away, open a title or switch tabs. Turn **Autoplay previews** on or off in the account menu or on My Content
@@ -51,6 +51,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Recommended for You** row on Home, seeded from your real Continue Watching / My List history (hidden until you have some)
 - **Shuffle button** in the header to jump straight to a random trending title
 - **Smooth scrolling**, and Back always returns you to exactly where you were on the page
+- **Fast first load**: Home loads first; every other page, the title window and the dialogs load when needed (fetched quietly in the background so they still open instantly)
 - **Your country, found for you**: on a first visit the site reads your country from your IP (Cloudflare's `/cdn-cgi/trace`, no function call) instead of guessing from your browser's language, and uses it everywhere — release dates, streaming services, age ratings. Pick another country any time on the Calendar or Streaming services page and it's saved for the whole site
 
 ### 📅 Calendar
@@ -102,6 +103,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### ⌨️ Accessible
 - Keyboard friendly: windows close with Escape, focus stays inside open windows, rows slide to the card you Tab to, and every card and button can be reached without a mouse
 - Clear focus outlines and labels for screen readers
+- On touch screens, small links and buttons get a 44px tap area; the nav and footer are real links, so they open in a new tab too
 
 ---
 
@@ -195,6 +197,8 @@ public/
   sitemap.xml      The site's static routes, for Google and other crawlers
 .github/workflows/ Type check on every push, hourly keep-awake check, daily ratings rebuild
 index.html         App page (also moves saved lists over from the old address, canonical tag + structured data)
+tailwind.colors.js The site's colours, in one place (Tailwind classes, index.css and app code all read them)
+DESIGN.md          Design system: colours, type, spacing, motion and patterns
 vercel.json        Builds and serves only public/bridge.html as the legacy address's output
 ~~~
 

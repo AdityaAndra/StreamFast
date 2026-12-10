@@ -434,7 +434,7 @@ export const PreviewReplayButton: React.FC<{ onReplay: () => void; className?: s
 
 /** The on / off pill (same look as the notifications' desktop alerts switch). Decorative. */
 export const SwitchKnob: React.FC<{ on: boolean }> = ({ on }) => (
-  <span aria-hidden="true" className={`relative block h-[22px] w-[40px] flex-shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-netflix-red' : 'bg-[#4d4d4d]'}`}>
+  <span aria-hidden="true" className={`relative block h-[22px] w-[40px] flex-shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-netflix-red' : 'bg-netflix-grey-600'}`}>
     <span className={`absolute left-0 top-[3px] h-4 w-4 rounded-full bg-white shadow transition-transform duration-300 ease-out-expo ${on ? 'translate-x-[21px]' : 'translate-x-[3px]'}`} />
   </span>
 );

@@ -95,7 +95,7 @@ const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
         aria-haspopup="menu"
         aria-expanded={open}
         className={`flex items-center gap-2 rounded-full px-[1.1em] py-[0.5em] text-[max(15px,1.05vw)] font-medium text-white backdrop-blur-sm transition-colors duration-200 ${
-          open ? 'bg-[rgba(128,128,128,0.2)]' : 'bg-black/10 hover:bg-[rgba(128,128,128,0.2)]'
+          open ? 'bg-netflix-gray/20' : 'bg-black/10 hover:bg-netflix-gray/20'
         }`}
       >
         Genres
@@ -105,7 +105,7 @@ const GenresMenu: React.FC<{ mediaType: 'movie' | 'tv' }> = ({ mediaType }) => {
         <div
           role="menu"
           data-lenis-prevent
-          className="absolute left-0 top-[calc(100%+0.6rem)] z-50 max-h-[min(70vh,640px)] w-[min(86vw,22rem)] overflow-y-auto overscroll-contain rounded-2xl bg-[rgb(35,35,35)] py-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.4)] ring-1 ring-white/10 animate-dropdown-in sm:left-[calc(100%-6.5rem)]"
+          className="absolute left-0 top-[calc(100%+0.6rem)] z-50 max-h-[min(70vh,640px)] w-[min(86vw,22rem)] overflow-y-auto overscroll-contain rounded-2xl bg-netflix-elevated py-2.5 shadow-dropdown ring-1 ring-white/10 animate-dropdown-in sm:left-[calc(100%-6.5rem)]"
         >
           {items.map((it) => (
             <Link

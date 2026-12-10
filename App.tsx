@@ -1,33 +1,13 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import EmbedLinkModal from './components/EmbedLinkModal';
-import ResetConfirmationModal from './components/ResetConfirmationModal';
 import ScrollToTopButton from './components/ScrollToTopButton';
-import ThemeModal from './components/ThemeModal';
 import AppHeader, { AppView } from './components/AppHeader';
 import Footer from './components/Footer';
 import Toast from './components/Toast';
 import { HoverPreviewProvider } from './components/HoverPreview';
 import HomePage from './pages/HomePage';
-import MoviesPage from './pages/MoviesPage';
-import TvShowsPage from './pages/TvShowsPage';
-import LatestPage from './pages/LatestPage';
-import MyContentPage from './pages/MyContentPage';
-import LanguagesPage from './pages/LanguagesPage';
-import CalendarPage from './pages/CalendarPage';
-import SearchResultsPage from './pages/SearchResultsPage';
-import TitlePage from './pages/TitlePage';
 import NotFoundPage from './pages/NotFoundPage';
-import ExplorePage from './pages/ExplorePage';
-import FranchisePage from './pages/FranchisePage';
-import PersonPage from './pages/PersonPage';
-import WatchPage from './pages/WatchPage';
-import LoginPage from './pages/LoginPage';
-import SignUpPage from './pages/SignUpPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
 import { titlePath, watchPath } from './utils/media';
 import { releaseOf } from './utils/release';
-import { BrowsePage, CompanyPage, ProviderPage } from './pages/BrowsePage';
 import { BrandGridPage } from './components/BrandRow';
 import { initSmoothScroll, pauseScroll, resumeScroll, scrollToY } from './utils/smoothScroll';
 import type { SearchResult, WatchProgress } from './types';
@@ -37,16 +17,40 @@ import { PlayerContext, PlayerTab } from './contexts/PlayerContext';
 import { consumeScrollRestore, navigate, Route, useLocationString, useRoute, titleBackground, closeTitleWindow, parseRoute, AUTH_ROUTES } from './utils/router';
 import { holdPreviews, PREVIEW_LEVEL } from './utils/previews';
 
-const NAV_PATHS: Record<string, string> = {
-  home: '/',
-  'tv-shows': '/tv',
-  movies: '/movies',
-  latest: '/latest',
-  explore: '/categories',
-  'my-list': '/my-content',
-  languages: '/languages',
-  calendar: '/calendar',
+/* Home, the title window and Not Found load with the app; every other page loads the first time it's opened. */
+const MoviesPage = React.lazy(() => import('./pages/MoviesPage'));
+const TvShowsPage = React.lazy(() => import('./pages/TvShowsPage'));
+const LatestPage = React.lazy(() => import('./pages/LatestPage'));
+const MyContentPage = React.lazy(() => import('./pages/MyContentPage'));
+const LanguagesPage = React.lazy(() => import('./pages/LanguagesPage'));
+const CalendarPage = React.lazy(() => import('./pages/CalendarPage'));
+const SearchResultsPage = React.lazy(() => import('./pages/SearchResultsPage'));
+const ExplorePage = React.lazy(() => import('./pages/ExplorePage'));
+const FranchisePage = React.lazy(() => import('./pages/FranchisePage'));
+const PersonPage = React.lazy(() => import('./pages/PersonPage'));
+const WatchPage = React.lazy(() => import('./pages/WatchPage'));
+const LoginPage = React.lazy(() => import('./pages/LoginPage'));
+const SignUpPage = React.lazy(() => import('./pages/SignUpPage'));
+const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = React.lazy(() => import('./pages/ResetPasswordPage'));
+const BrowsePage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.BrowsePage })));
+const CompanyPage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.CompanyPage })));
+const ProviderPage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.ProviderPage })));
+/* The title window, the link panel and the two dialogs also load the first time they open. They're fetched
+   in the background once the page is idle (warmUp below), so opening one is still instant. */
+const loadTitlePage = () => import('./pages/TitlePage');
+const loadEmbedLinkModal = () => import('./components/EmbedLinkModal');
+const TitlePage = React.lazy(loadTitlePage);
+const EmbedLinkModal = React.lazy(loadEmbedLinkModal);
+const ThemeModal = React.lazy(() => import('./components/ThemeModal'));
+const ResetConfirmationModal = React.lazy(() => import('./components/ResetConfirmationModal'));
+const warmUp = () => {
+  void loadTitlePage();
+  void loadEmbedLinkModal();
 };
+
+/** Search engines and share links: every page names its own address (index.html only knows the home page's). */
+const SITE_URL = 'https://streamfast.pages.dev';
 
 const viewOf = (route: Route): AppView => {
   switch (route.name) {
@@ -90,6 +94,18 @@ const App: React.FC = () => {
   useEffect(() => {
     initSmoothScroll();
   }, []);
+
+  useEffect(() => {
+    const idle = typeof window.requestIdleCallback === 'function';
+    const id = idle ? window.requestIdleCallback(warmUp, { timeout: 4000 }) : window.setTimeout(warmUp, 2500);
+    return () => (idle ? window.cancelIdleCallback(id) : window.clearTimeout(id));
+  }, []);
+
+  useEffect(() => {
+    const url = SITE_URL + location;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+  }, [location]);
 
   // Freeze the page behind any open dialog.
   const anyModal = isTitle || !!player || isThemeModalOpen || isResetModalOpen;
@@ -172,10 +188,6 @@ const App: React.FC = () => {
     },
     [isSearching]
   );
-
-  const handleNavigate = useCallback((view: string) => {
-    navigate(NAV_PATHS[view] || '/');
-  }, []);
 
   const handleConfirmReset = () => {
     resetData();
@@ -266,7 +278,6 @@ const App: React.FC = () => {
             isSearching={isSearching}
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
-            onNavigate={handleNavigate as any}
             onImport={importList}
             onExport={exportList}
             onReset={() => setIsResetModalOpen(true)}
@@ -276,25 +287,33 @@ const App: React.FC = () => {
           )}
 
           <main id="main" key={pageKey} className={isWatch ? '' : 'page-in min-h-[70vh] pb-6'}>
-            {renderPage(bgRoute, bgLocation)}
+            <React.Suspense fallback={null}>{renderPage(bgRoute, bgLocation)}</React.Suspense>
           </main>
 
-          {route.name === 'title' && <TitlePage mediaType={route.mediaType} id={route.id} autoPlay={route.play} onClose={closeTitleWindow} />}
+          <React.Suspense fallback={null}>
+            {route.name === 'title' && <TitlePage mediaType={route.mediaType} id={route.id} autoPlay={route.play} onClose={closeTitleWindow} />}
+          </React.Suspense>
 
-          {!isWatch && <Footer onThemeSelect={() => setIsThemeModalOpen(true)} onExport={exportList} onNavigate={handleNavigate as any} />}
+          {!isWatch && <Footer onThemeSelect={() => setIsThemeModalOpen(true)} onExport={exportList} />}
 
-          {player && (
-            <EmbedLinkModal
-              key={player.key}
-              item={player.item}
-              onClose={() => setPlayer(null)}
-              initialProgress={player.progress}
-              initialTab={player.tab}
-            />
-          )}
-
-          <ResetConfirmationModal isOpen={isResetModalOpen} onConfirm={handleConfirmReset} onCancel={() => setIsResetModalOpen(false)} />
-          <ThemeModal isOpen={isThemeModalOpen} onClose={() => setIsThemeModalOpen(false)} />
+          {/* One boundary each, so one loading never hides another that's already open. */}
+          <React.Suspense fallback={null}>
+            {player && (
+              <EmbedLinkModal
+                key={player.key}
+                item={player.item}
+                onClose={() => setPlayer(null)}
+                initialProgress={player.progress}
+                initialTab={player.tab}
+              />
+            )}
+          </React.Suspense>
+          <React.Suspense fallback={null}>
+            {isResetModalOpen && <ResetConfirmationModal isOpen onConfirm={handleConfirmReset} onCancel={() => setIsResetModalOpen(false)} />}
+          </React.Suspense>
+          <React.Suspense fallback={null}>
+            {isThemeModalOpen && <ThemeModal isOpen onClose={() => setIsThemeModalOpen(false)} />}
+          </React.Suspense>
 
           {showScrollToTop && !player && !isWatch && !isTitle && <ScrollToTopButton onClick={() => scrollToY(0, true)} />}
           <Toast message={feedbackMessage} />

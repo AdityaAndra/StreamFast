@@ -18,7 +18,7 @@ interface ResultCardProps {
   eager?: boolean;
 }
 
-const LANDSCAPE_SIZES = '(min-width: 1400px) 16vw, (min-width: 1100px) 19vw, (min-width: 800px) 23vw, (min-width: 500px) 31vw, 46vw';
+export const LANDSCAPE_SIZES = '(min-width: 1400px) 16vw, (min-width: 1100px) 19vw, (min-width: 800px) 23vw, (min-width: 500px) 31vw, 46vw';
 
 /** Title logo (or bold text fallback) over textless artwork — what Netflix boxart looks like. */
 export const CardLogo: React.FC<{ item: SearchResult; className?: string; textClassName?: string; size?: 'w300' | 'w500' }> = ({
@@ -135,7 +135,7 @@ const ResultCard: React.FC<ResultCardProps> = ({ item, onRemove, variant = 'land
           className={`nf-art ${loaded ? 'is-loaded' : ''} ${isLandscape && !hasBackdrop ? 'object-[center_20%]' : ''}`}
         />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#2b2b2b] to-[#161616]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-netflix-grey-850 to-netflix-grey-950" />
       )}
 
       {isLandscape && (

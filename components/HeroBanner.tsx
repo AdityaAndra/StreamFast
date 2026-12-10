@@ -8,6 +8,7 @@ import { useCachedData } from '../utils/useCachedData';
 import { getAmbient } from '../utils/ambient';
 import { navigate } from '../utils/router';
 import { setTitleOrigin } from '../utils/motion';
+import colors from '../tailwind.colors.js';
 import { prefetchTitle } from '../utils/prefetch';
 import { PlayIcon } from './Icons';
 import { ImdbRating, useHasImdb } from './Imdb';
@@ -55,6 +56,7 @@ const Meta: React.FC<{ item: SearchResult }> = ({ item }) => {
     lengthOf(data),
     certificationOf(data),
   ].filter(Boolean) as string[];
+  const groups = parts.length > 1 ? [...parts.slice(0, -2).map((p) => [p]), parts.slice(-2)] : [parts];
   const hasImdb = useHasImdb(item);
   useEffect(() => {
     if (data && item.media_type === 'movie') seedRelease(item.id, (data as any).release_dates?.results);
@@ -62,15 +64,42 @@ const Meta: React.FC<{ item: SearchResult }> = ({ item }) => {
   // Only cinema recordings so far: a CAM pill after the details (the cards and title page show it too).
   const cam = useRelease(item) === 'cam';
   const hd = cam ? hdDate(item) : null;
+  // A dot that lands at the start of a wrapped line is hidden (it keeps its space, so nothing re-wraps).
+  const metaRef = useRef<HTMLDivElement>(null);
+  const metaKey = `${groups.join('|')}|${hasImdb}|${cam}|${hd}`;
+  useLayoutEffect(() => {
+    const box = metaRef.current;
+    if (!box) return;
+    const mark = () => {
+      let lineTop = -1;
+      for (const el of Array.from(box.children) as HTMLElement[]) {
+        const top = el.offsetTop;
+        const starts = lineTop >= 0 && top - lineTop > 10;
+        el.classList.toggle('is-line-start', starts);
+        if (lineTop < 0 || starts) lineTop = top;
+      }
+    };
+    mark();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(mark);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [metaKey]);
   return (
-    <div className="nf-hero-meta">
+    <div ref={metaRef} className="nf-hero-meta">
       <ImdbRating item={item} size="md" />
       {hasImdb && <span className="nf-dot" aria-hidden="true" />}
-      {parts.map((p, i) => (
-        <React.Fragment key={`${p}-${i}`}>
-          {i > 0 && <span className="nf-dot" aria-hidden="true" />}
-          <span>{p}</span>
-        </React.Fragment>
+      {/* Each dot stays with the detail after it, and the last two details stay together, so a line never
+          ends on a dot and a short detail (the age rating) never sits alone on a line. */}
+      {groups.map((g, gi) => (
+        <span key={`${g.join('|')}-${gi}`} className="inline-flex items-center gap-[0.55em] whitespace-nowrap">
+          {g.map((p, k) => (
+            <React.Fragment key={`${p}-${k}`}>
+              {(gi > 0 || k > 0) && <span className="nf-dot" aria-hidden="true" />}
+              <span>{p}</span>
+            </React.Fragment>
+          ))}
+        </span>
       ))}
       {cam && (
         <>
@@ -92,12 +121,12 @@ const Meta: React.FC<{ item: SearchResult }> = ({ item }) => {
 
 /* ---------- title logo ---------- */
 
-const HeroLogo: React.FC<{ item: SearchResult }> = ({ item }) => {
+const HeroLogo: React.FC<{ item: SearchResult; inHeading?: boolean }> = ({ item, inHeading }) => {
   const logo = useLogo(item);
   const [loaded, setLoaded] = useState(false);
   const title = getTitle(item);
-  if (logo === undefined) return <div className="h-[clamp(64px,9vw,170px)]" />;
-  if (!logo) return <h2 className="nf-hero-title">{title}</h2>;
+  if (logo === undefined) return <span className="block h-[clamp(64px,9vw,170px)]" />;
+  if (!logo) return inHeading ? <span className="nf-hero-title block">{title}</span> : <h2 className="nf-hero-title">{title}</h2>;
   const tall = logo.r > 0 && logo.r < 1.8;
   return (
     <img
@@ -139,7 +168,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   const [loaded, setLoaded] = useState<Record<number, boolean>>({});
   const [paused, setPaused] = useState(false);
   // Two tint layers: the new colour fades in over the previous one (opacity only, on the GPU).
-  const [ambient, setAmbient] = useState<{ cur: string; prev: string }>({ cur: '#141414', prev: '#141414' });
+  const [ambient, setAmbient] = useState<{ cur: string; prev: string }>({ cur: colors['netflix-bg'], prev: colors['netflix-bg'] });
 
   useEffect(() => {
     if (slides.length) prefetchLogos(slides);
@@ -176,6 +205,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   const blocked = usePreviewsBlocked(PREVIEW_LEVEL.billboard);
   const tabHidden = usePageHidden();
   const cardRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
   // Mostly scrolled out of view: the trailer (and the slideshow) wait.
@@ -250,6 +280,8 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   }, [slideKey]);
 
   if (!current) return null;
+  // The page's main heading on Home. Category pages already have their own h1 above the banner (top).
+  const LogoWrap = top ? 'div' : 'h1';
   const next = () => setIndex((i) => (i + 1) % slides.length);
   const halted = paused || userPaused || focusInside || !inView || blocked || tabHidden || trailerBusy;
 
@@ -261,11 +293,26 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
       </div>
       {top && <div className="nf-hero-top">{top}</div>}
 
+      {/* Hover pauses only for a mouse (a tap must not freeze the slideshow on phones). Swipe changes slide. */}
       <div
         ref={cardRef}
         className="nf-hero-card"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(document.hidden)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(document.hidden)}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          swipeRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const s = swipeRef.current;
+          swipeRef.current = null;
+          const t = e.changedTouches[0];
+          if (!s || !t || slides.length < 2) return;
+          const dx = t.clientX - s.x;
+          const dy = t.clientY - s.y;
+          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+          setIndex((i) => (i + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
+        }}
         onFocus={() => setFocusInside(true)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusInside(false);
@@ -306,9 +353,9 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
           <div key={`${current.media_type}-${current.id}`} className="nf-billboard-swap">
             {/* Staggered fade-up on every slide: logo, details, description, buttons. */}
             <div ref={headRef} className="nf-hero-head">
-              <div className="sf-rise nf-hero-logo-wrap">
-                <HeroLogo item={current} />
-              </div>
+              <LogoWrap className="sf-rise nf-hero-logo-wrap">
+                <HeroLogo item={current} inHeading={!top} />
+              </LogoWrap>
               <div className="sf-rise" style={{ ['--d' as any]: 1 }}>
                 <Meta item={current} />
               </div>
@@ -356,7 +403,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
                 onClick={() => setIndex(i)}
                 aria-label={`Show ${getTitle(slide)}`}
                 aria-current={i === index}
-                className="group py-2"
+                className="group flex h-6 items-center px-[10px]"
               >
                 <span className={`relative block h-[4px] overflow-hidden rounded-full bg-white/30 transition-[width,background-color] duration-500 ease-out-expo ${i === index ? 'w-7' : 'w-[4px] group-hover:bg-white/60'}`}>
                   {i === index && (

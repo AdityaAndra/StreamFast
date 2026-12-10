@@ -1,7 +1,9 @@
+import colors from '../tailwind.colors.js';
+
 const cache = new Map<string, string>();
 // One sample per artwork, even if several banners ask at once.
 const inflight = new Map<string, Promise<string>>();
-const FALLBACK = '#141414';
+const FALLBACK = colors['netflix-bg'];
 
 const rgbToHsl = (r: number, g: number, b: number): [number, number, number] => {
   r /= 255; g /= 255; b /= 255;
