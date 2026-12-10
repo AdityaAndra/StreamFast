@@ -7,6 +7,7 @@ import { Link, navigate } from '../utils/router';
 import { useAppContext } from '../contexts/AppContext';
 import { notifyLocalDataChange, onRemoteDataApplied } from '../services/storage';
 import { BellIcon } from './Icons';
+import { useReminders, Reminder } from '../utils/reminders';
 
 /** StreamFast wordmark (option D5 "Lean"): bold lowercase "stream" in off-white, then "fast" in
  *  StreamFast red, in italic and leaning forward. Letters are Plus Jakarta Sans ExtraBold /
@@ -198,6 +199,27 @@ const buildArrivals = async (): Promise<Note[]> => {
   return out;
 };
 
+/** Calendar "Remind me" dates: a reminder before the day, then "Out now" / "New Episode" on it (for a week). */
+const fromReminders = (list: Reminder[]): Note[] => {
+  const today = startOfToday();
+  return list.flatMap((r): Note[] => {
+    const t = day(r.date);
+    if (Number.isNaN(t) || today - t > 7 * DAY) return [];
+    const out = t <= today;
+    return [{
+      id: `rem-${r.key}-${out ? 'out' : 'soon'}`,
+      label: out ? (r.tv ? 'New Episode' : 'Out Now') : 'Reminder',
+      title: r.title,
+      sub: out ? r.sub : `${r.sub} · ${relDay(t)}`,
+      when: t,
+      upcoming: !out,
+      img: img(r.img),
+      to: r.to,
+      personal: true,
+    }];
+  });
+};
+
 const canAlert = () => typeof window !== 'undefined' && 'Notification' in window;
 
 const readAlerts = (): boolean => {
@@ -267,14 +289,21 @@ export const NotificationsBell: React.FC = () => {
   }, []);
 
   const personal = useCachedData<Note[]>(ready ? `bell:me:${tick}:${trackedKey}` : null, () => buildPersonal(tracked));
+  const reminders = useReminders();
+  // tick: "Reminder" turns into "Out Now" on the day while the site stays open.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const reminderNotes = useMemo(() => fromReminders(reminders), [reminders, tick]);
   const arrivals = useCachedData<Note[]>(ready ? `bell:new:${tick}` : null, buildArrivals);
 
   const forYou = useMemo(() => {
-    const list = personal.data || [];
+    const mine = personal.data || [];
+    // A title the bell already follows (Continue Watching / My List) isn't listed twice.
+    const have = new Set(mine.map((n) => n.to));
+    const list = [...mine, ...reminderNotes.filter((n) => !have.has(n.to))];
     const avail = list.filter((n) => !n.upcoming).sort((a, b) => b.when - a.when);
     const soon = list.filter((n) => n.upcoming).sort((a, b) => a.when - b.when);
     return [...avail, ...soon];
-  }, [personal.data]);
+  }, [personal.data, reminderNotes]);
   const newOn = useMemo(() => {
     const mine = new Set(forYou.map((n) => n.to));
     return (arrivals.data || []).filter((n) => !mine.has(n.to)).slice(0, 8);
@@ -287,13 +316,13 @@ export const NotificationsBell: React.FC = () => {
   useEffect(() => {
     if (!alerts || !personal.data || !canAlert() || Notification.permission !== 'granted') return;
     const done = readSet(NOTIFIED_KEY);
-    const fresh = personal.data.filter((n) => !n.upcoming && !done.has(n.id) && !seen.has(n.id));
+    const fresh = forYou.filter((n) => !n.upcoming && !done.has(n.id) && !seen.has(n.id));
     fresh.slice(0, 3).forEach(showAlert);
     if (fresh.length) {
       fresh.forEach((n) => done.add(n.id));
       writeSet(NOTIFIED_KEY, done);
     }
-  }, [alerts, personal.data, seen]);
+  }, [alerts, personal.data, forYou, seen]);
 
   useEffect(() => {
     if (!open) return;

@@ -13,6 +13,7 @@ import TvShowsPage from './pages/TvShowsPage';
 import LatestPage from './pages/LatestPage';
 import MyContentPage from './pages/MyContentPage';
 import LanguagesPage from './pages/LanguagesPage';
+import CalendarPage from './pages/CalendarPage';
 import SearchResultsPage from './pages/SearchResultsPage';
 import TitlePage from './pages/TitlePage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -44,6 +45,7 @@ const NAV_PATHS: Record<string, string> = {
   explore: '/categories',
   'my-list': '/my-content',
   languages: '/languages',
+  calendar: '/calendar',
 };
 
 const viewOf = (route: Route): AppView => {
@@ -55,6 +57,7 @@ const viewOf = (route: Route): AppView => {
     case 'explore': case 'browse': case 'brands': case 'company': case 'provider': case 'franchise': return 'explore';
     case 'my-list': return 'my-list';
     case 'languages': return 'languages';
+    case 'calendar': return 'calendar';
     case 'title': return 'title';
     default: return 'other';
   }
@@ -131,7 +134,7 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!['title', 'company', 'provider', 'franchise', 'person', 'watch'].includes(route.name)) {
       const titles: Partial<Record<Route['name'], string>> = {
-        home: 'Home', movies: 'Movies', tv: 'TV Shows', latest: 'New & Popular', 'my-list': 'My Content', search: 'Search', explore: 'Categories', languages: 'Browse by Languages', browse: 'Browse', brands: 'Browse', 'not-found': 'Page not found',
+        home: 'Home', movies: 'Movies', tv: 'TV Shows', latest: 'New & Popular', 'my-list': 'My Content', search: 'Search', explore: 'Categories', languages: 'Browse by Languages', calendar: 'Calendar', browse: 'Browse', brands: 'Browse', 'not-found': 'Page not found',
         login: 'Sign In', signup: 'Sign Up', 'forgot-password': 'Forgot password', 'reset-password': 'Reset password',
       };
       const name = !accountsEnabled && AUTH_ROUTES.includes(route.name) ? 'not-found' : route.name;
@@ -194,6 +197,8 @@ const App: React.FC = () => {
         return <MyContentPage onBrowse={() => navigate('/')} onThemeSelect={() => setIsThemeModalOpen(true)} onExport={exportList} />;
       case 'languages':
         return <LanguagesPage search={route.search} />;
+      case 'calendar':
+        return <CalendarPage />;
       case 'search':
         return <SearchResultsPage query={route.q} />;
       case 'title':

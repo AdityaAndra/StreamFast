@@ -217,4 +217,19 @@ export const saveRegion = (region: string) => {
   }
 };
 
+/** First visit (no country saved yet): ask Cloudflare where the visitor is and save it for the whole site.
+ *  Its /cdn-cgi/trace page gives the country of the visitor's IP address ("loc=IN") without running any of
+ *  our functions. The browser's language is only the fallback: a Spanish browser could be in Spain, Mexico,
+ *  the US or anywhere. A country picked later (Calendar, Streaming on) replaces this one. */
+export const detectRegion = async (): Promise<void> => {
+  try {
+    if (localStorage.getItem(REGION_KEY)) return;
+    const res = await fetch('/cdn-cgi/trace', { signal: AbortSignal.timeout(1500) });
+    const loc = (await res.text()).match(/^loc=([A-Z]{2})$/m)?.[1];
+    if (loc && REGIONS.some((r) => r[0] === loc)) saveRegion(loc);
+  } catch {
+    /* offline, too slow, or not served by Cloudflare (local dev): keep the browser-language guess */
+  }
+};
+
 export const regionName = (region: string) => REGIONS.find((r) => r[0] === region)?.[1] || region;

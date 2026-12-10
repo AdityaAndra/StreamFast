@@ -7,8 +7,8 @@ import { getTrending } from '../services/tmdb';
 import { titlePath } from '../utils/media';
 import { navigate } from '../utils/router';
 
-export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'title' | 'other';
-type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages';
+export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'calendar' | 'title' | 'other';
+type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages' | 'calendar';
 
 const NAV_ITEMS: { id: NavView; label: string }[] = [
     { id: 'home', label: 'Home' },
@@ -18,6 +18,7 @@ const NAV_ITEMS: { id: NavView; label: string }[] = [
     { id: 'latest', label: 'New & Popular' },
     { id: 'my-list', label: 'My Content' },
     { id: 'languages', label: 'Browse by Languages' },
+    { id: 'calendar', label: 'Calendar' },
 ];
 
 interface AppHeaderProps {
@@ -41,8 +42,15 @@ const isTypingTarget = (target: EventTarget | null) => {
 };
 
 /** Netflix-style search: an icon that expands into a box; results update live as you type. */
-const NavSearch: React.FC<{ value: string; onChange: (value: string) => void }> = ({ value, onChange }) => {
+const NavSearch: React.FC<{
+    value: string;
+    onChange: (value: string) => void;
+    /** The box that grows when search opens (the nav links measure against its final size). */
+    boxRef: React.RefObject<HTMLDivElement | null>;
+    onOpenChange: (open: boolean) => void;
+}> = ({ value, onChange, boxRef, onOpenChange }) => {
     const [open, setOpen] = useState(!!value);
+    useEffect(() => onOpenChange(open), [open, onOpenChange]);
     const [focused, setFocused] = useState(false);
     const [recent, setRecent] = useState<string[]>([]);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -71,9 +79,11 @@ const NavSearch: React.FC<{ value: string; onChange: (value: string) => void }> 
         return () => window.removeEventListener('keydown', onKey);
     }, []);
 
-    // Collapse when clicking elsewhere with an empty box.
+    // Collapse when clicking elsewhere with an empty box (but not on the nav's "More", which only exists
+    // because the box is open: it opens its list and the box stays).
     useEffect(() => {
         const onDown = (e: MouseEvent) => {
+            if ((e.target as Element | null)?.closest?.('[data-keep-search]')) return;
             if (wrapRef.current && !wrapRef.current.contains(e.target as Node) && !inputRef.current?.value) {
                 setOpen(false);
             }
@@ -87,6 +97,7 @@ const NavSearch: React.FC<{ value: string; onChange: (value: string) => void }> 
     return (
         <div ref={wrapRef} className="relative">
             <div
+                ref={boxRef}
                 className={`flex h-9 items-center overflow-hidden border transition-[width,background-color,border-color] duration-300 ease-netflix ${
                     open ? 'w-[min(56vw,17rem)] border-white/90 bg-black/80' : 'w-9 border-transparent bg-transparent'
                 }`}
@@ -184,12 +195,20 @@ const NavSearch: React.FC<{ value: string; onChange: (value: string) => void }> 
 
 /** Desktop links. They never push the search box, bell or profile off the screen: whatever doesn't fit
  *  in the space left (a narrow window, or the search box opening) moves into a "More" menu, last link first. */
-const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) => void }> = ({ active, onNavigate }) => {
+const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) => void; searchOpen: boolean; searchBoxRef: React.RefObject<HTMLDivElement | null> }> = ({
+    active,
+    onNavigate,
+    searchOpen,
+    searchBoxRef,
+}) => {
     const wrapRef = useRef<HTMLDivElement>(null);
     const measureRef = useRef<HTMLUListElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const [count, setCount] = useState(NAV_ITEMS.length);
     const [menu, setMenu] = useState(false);
+    // Measured widths: links fold to 0 (and back) by animating to/from these, instead of vanishing in one frame.
+    const [widths, setWidths] = useState<number[]>([]);
+    const [moreWidth, setMoreWidth] = useState(0);
 
     useLayoutEffect(() => {
         const wrap = wrapRef.current;
@@ -199,12 +218,20 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
         const calc = () => {
             cancelAnimationFrame(raf);
             raf = requestAnimationFrame(() => {
-                const avail = wrap.clientWidth;
+                // Decide against the space left once the search box has finished growing or shrinking
+                // (w-9 closed, w-[min(56vw,17rem)] open), not its width mid-animation. Then the links that don't
+                // fit fold in one go, over the same 0.3s as the box, instead of squeezing and dropping one by one.
+                const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+                const boxTarget = searchOpen ? Math.min(window.innerWidth * 0.56, 17 * rem) : 2.25 * rem;
+                const boxNow = searchBoxRef.current?.getBoundingClientRect().width ?? boxTarget;
+                const avail = wrap.clientWidth + boxNow - boxTarget;
                 const cells = Array.from(meas.children) as HTMLElement[];
                 const more = cells.pop();
                 if (!more) return;
                 const gap = parseFloat(getComputedStyle(meas).columnGap) || 0;
                 const widths = cells.map((c) => c.getBoundingClientRect().width);
+                setWidths((prev) => (prev.length === widths.length && prev.every((w, i) => w === widths[i]) ? prev : widths));
+                setMoreWidth(more.getBoundingClientRect().width);
                 const all = widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1);
                 if (all <= avail) return setCount(widths.length);
                 let used = more.getBoundingClientRect().width;
@@ -225,7 +252,7 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
             ro.disconnect();
             cancelAnimationFrame(raf);
         };
-    }, []);
+    }, [searchOpen, searchBoxRef]);
 
     useEffect(() => {
         if (!menu) return;
@@ -242,7 +269,6 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
         if (count >= NAV_ITEMS.length) setMenu(false);
     }, [count]);
 
-    const shown = NAV_ITEMS.slice(0, count);
     const hidden = NAV_ITEMS.slice(count);
     const hiddenActive = hidden.some((i) => i.id === active);
 
@@ -255,24 +281,37 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                 ))}
                 <li className="nf-nav-item is-active flex items-center gap-1">More<ChevronDownIcon className="h-4 w-4" /></li>
             </ul>
-            <ul className="flex items-center gap-0.5 whitespace-nowrap xl:gap-1">
-                {shown.map((item) => (
-                    <li key={item.id}>
-                        <button
-                            type="button"
-                            onClick={() => onNavigate(item.id)}
-                            aria-current={active === item.id ? 'page' : undefined}
-                            className={`nf-nav-item ${active === item.id ? 'is-active' : ''}`}
+            <ul className="flex items-center whitespace-nowrap">
+                {NAV_ITEMS.map((item, i) => {
+                    const on = i < count;
+                    return (
+                        <li
+                            key={item.id}
+                            aria-hidden={!on || undefined}
+                            className={`flex-shrink-0 overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-netflix ${on ? 'ml-0.5 first:ml-0 xl:ml-1 xl:first:ml-0' : 'pointer-events-none ml-0'}`}
+                            style={{ maxWidth: on ? (widths[i] ? widths[i] + 1 : undefined) : 0, opacity: on ? 1 : 0 }}
                         >
-                            {item.label}
-                        </button>
-                    </li>
-                ))}
-                {hidden.length > 0 && (
-                    <li>
-                        <div ref={menuRef} className="relative">
                             <button
                                 type="button"
+                                tabIndex={on ? undefined : -1}
+                                onClick={() => onNavigate(item.id)}
+                                aria-current={active === item.id ? 'page' : undefined}
+                                className={`nf-nav-item ${active === item.id ? 'is-active' : ''}`}
+                            >
+                                {item.label}
+                            </button>
+                        </li>
+                    );
+                })}
+                <li aria-hidden={!hidden.length || undefined} className={`flex-shrink-0 transition-[margin] duration-300 ease-netflix ${hidden.length ? 'ml-0.5 xl:ml-1' : 'pointer-events-none ml-0'}`}>
+                    <div ref={menuRef} data-keep-search="" className="relative">
+                        <div
+                            className="overflow-hidden transition-[max-width,opacity] duration-300 ease-netflix"
+                            style={{ maxWidth: hidden.length ? (moreWidth ? moreWidth + 1 : undefined) : 0, opacity: hidden.length ? 1 : 0 }}
+                        >
+                            <button
+                                type="button"
+                                tabIndex={hidden.length ? undefined : -1}
                                 onClick={() => setMenu((o) => !o)}
                                 aria-haspopup="menu"
                                 aria-expanded={menu}
@@ -281,7 +320,8 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                                 More
                                 <ChevronDownIcon className={`h-4 w-4 transition-transform duration-300 ${menu ? 'rotate-180' : ''}`} />
                             </button>
-                            {menu && (
+                        </div>
+                        {menu && hidden.length > 0 && (
                                 <ul role="menu" className="absolute left-0 top-full z-50 mt-3 min-w-[13rem] overflow-hidden rounded-lg border border-white/10 bg-[#181818]/[0.98] py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.7)] animate-dropdown-in">
                                     {hidden.map((item) => (
                                         <li key={item.id} role="none">
@@ -300,10 +340,9 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                                         </li>
                                     ))}
                                 </ul>
-                            )}
-                        </div>
-                    </li>
-                )}
+                        )}
+                    </div>
+                </li>
             </ul>
         </div>
     );
@@ -360,6 +399,8 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     onThemeSelect,
     overHero = false,
 }) => {
+    const [searchOpen, setSearchOpen] = useState(false);
+    const searchBoxRef = useRef<HTMLDivElement>(null);
     const active: NavView | null = !isSearching && NAV_ITEMS.some((n) => n.id === view) ? (view as NavView) : null;
 
     // Discovery: jump straight to a random trending title (Netflix-style "Shuffle Play"), from the
@@ -410,7 +451,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
         return () => window.removeEventListener('scroll', onScroll);
     }, [overHero]);
 
-    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'languages', 'other'].includes(view));
+    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'languages', 'calendar', 'other'].includes(view));
 
     return (
         <header className="sf-header fixed inset-x-0 top-0 z-40">
@@ -422,12 +463,12 @@ const AppHeader: React.FC<AppHeaderProps> = ({
                 </button>
 
                 <nav aria-label="Primary" className="flex min-w-0 flex-1 items-center">
-                    <DesktopNav active={active} onNavigate={onNavigate} />
+                    <DesktopNav active={active} onNavigate={onNavigate} searchOpen={searchOpen} searchBoxRef={searchBoxRef} />
                     <MobileBrowse active={active} onNavigate={onNavigate} />
                 </nav>
 
                 <div className="flex flex-shrink-0 items-center gap-2 sm:gap-4">
-                    <NavSearch value={searchQuery} onChange={onSearchChange} />
+                    <NavSearch value={searchQuery} onChange={onSearchChange} boxRef={searchBoxRef} onOpenChange={setSearchOpen} />
                     <button type="button" onClick={handleRandomTitle} disabled={randomLoading} aria-label="Play a random title" className="relative flex h-9 w-9 items-center justify-center text-white transition-transform duration-200 hover:scale-105 disabled:opacity-60">
                         {randomLoading ? <SpinnerIcon className="h-[20px] w-[20px]" /> : <ShuffleIcon className="h-[20px] w-[20px]" />}
                     </button>
