@@ -7,7 +7,8 @@ import { useLogo, prefetchLogos } from '../utils/artwork';
 import { useCachedData } from '../utils/useCachedData';
 import { getAmbient } from '../utils/ambient';
 import { navigate } from '../utils/router';
-import { setTitleOrigin } from '../utils/motion';
+import { prefersReducedMotion, setTitleOrigin } from '../utils/motion';
+import colors from '../tailwind.colors.js';
 import { prefetchTitle } from '../utils/prefetch';
 import { PlayIcon } from './Icons';
 import { ImdbRating, useHasImdb } from './Imdb';
@@ -167,7 +168,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   const [loaded, setLoaded] = useState<Record<number, boolean>>({});
   const [paused, setPaused] = useState(false);
   // Two tint layers: the new colour fades in over the previous one (opacity only, on the GPU).
-  const [ambient, setAmbient] = useState<{ cur: string; prev: string }>({ cur: '#141414', prev: '#141414' });
+  const [ambient, setAmbient] = useState<{ cur: string; prev: string }>({ cur: colors['netflix-bg'], prev: colors['netflix-bg'] });
 
   useEffect(() => {
     if (slides.length) prefetchLogos(slides);
@@ -195,7 +196,8 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   }, [current]);
 
   // Pause button (WCAG 2.2.2) and pause while keyboard focus is inside the banner.
-  const [userPaused, setUserPaused] = useState(false);
+  // It starts paused when the device asks for less motion (the Play button starts it).
+  const [userPaused, setUserPaused] = useState(prefersReducedMotion);
   const [focusInside, setFocusInside] = useState(false);
 
   /* ---- trailer preview ---- */

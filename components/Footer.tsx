@@ -1,9 +1,9 @@
 import React from 'react';
+import { Link } from '../utils/router';
 
 interface FooterProps {
   onThemeSelect: () => void;
   onExport: () => void;
-  onNavigate: (view: 'home' | 'tv-shows' | 'movies' | 'my-list') => void;
 }
 
 const REPO = 'https://github.com/AdityaAndra/StreamFast';
@@ -48,23 +48,32 @@ const BugIcon: React.FC<{ className?: string }> = ({ className = '' }) => (
   </svg>
 );
 
-const FooterLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
+const FooterButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
   <li>
-    <button type="button" onClick={onClick} className="text-left transition-colors hover:text-white hover:underline">
+    <button type="button" onClick={onClick} className="sf-tap text-left transition-colors hover:text-white hover:underline">
       {children}
     </button>
   </li>
 );
 
+/** A page of the site: a real link, like the header's. */
+const PageLink: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
+  <li>
+    <Link to={to} className="sf-tap transition-colors hover:text-white hover:underline">
+      {children}
+    </Link>
+  </li>
+);
+
 const ExtLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
   <li>
-    <a href={href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white hover:underline">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="sf-tap transition-colors hover:text-white hover:underline">
       {children}
     </a>
   </li>
 );
 
-const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) => (
+const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport }) => (
   // Per explicit request: don't use the site's full 4% gutter-to-gutter width here — keep a centered 70%
   // column with 15% empty margin on each side instead (w-[70%] mx-auto, independent of --nf-gutter).
   <footer className="pb-10 pt-16 text-[13px] text-netflix-gray">
@@ -133,13 +142,13 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
         legal text are capped narrower and centered as one block, instead of spanning the row's
         full width with the two pushed toward opposite edges. */}
     <div className="mb-8 flex flex-col items-center gap-4 text-center">
-      <ul className="flex max-w-xl flex-wrap items-center justify-center gap-y-2 [&>li:not(:last-child)]:after:mx-2.5 [&>li:not(:last-child)]:after:text-white/25 [&>li:not(:last-child)]:after:content-['\00b7']">
-        <FooterLink onClick={() => onNavigate('home')}>Home</FooterLink>
-        <FooterLink onClick={() => onNavigate('tv-shows')}>TV Shows</FooterLink>
-        <FooterLink onClick={() => onNavigate('movies')}>Movies</FooterLink>
-        <FooterLink onClick={() => onNavigate('my-list')}>My Content</FooterLink>
-        <FooterLink onClick={onThemeSelect}>Player theme</FooterLink>
-        <FooterLink onClick={onExport}>Export history</FooterLink>
+      <ul className="sf-tap-rows flex max-w-xl flex-wrap items-center justify-center gap-y-2 [&>li:not(:last-child)]:after:mx-2.5 [&>li:not(:last-child)]:after:text-white/25 [&>li:not(:last-child)]:after:content-['\00b7']">
+        <PageLink to="/">Home</PageLink>
+        <PageLink to="/tv">TV Shows</PageLink>
+        <PageLink to="/movies">Movies</PageLink>
+        <PageLink to="/my-content">My Content</PageLink>
+        <FooterButton onClick={onThemeSelect}>Player theme</FooterButton>
+        <FooterButton onClick={onExport}>Export history</FooterButton>
         <ExtLink href={REPO}>Source code</ExtLink>
         <ExtLink href={REPO + '/issues'}>Known issues</ExtLink>
         <ExtLink href={DISCORD}>Discord</ExtLink>
@@ -152,7 +161,7 @@ const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) 
     <p className="flex flex-wrap items-center justify-center gap-x-2 text-center text-[11px]">
       <span>© {new Date().getFullYear()} StreamFast</span>
       <span aria-hidden="true">·</span>
-      <a href={REPO} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white hover:underline">
+      <a href={REPO} target="_blank" rel="noopener noreferrer" className="sf-tap inline-flex items-center gap-1 hover:text-white hover:underline">
         <GitHubIcon className="h-3 w-3" />
         AdityaAndra/StreamFast
       </a>

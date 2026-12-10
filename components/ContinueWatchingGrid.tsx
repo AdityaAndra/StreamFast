@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { WatchProgressItem } from '../types';
 import ContinueWatchingCard from './ContinueWatchingCard';
 import { RowShell } from './ContentCarousel';
+import { ChevronDownIcon } from './Icons';
 import { useAppContext } from '../contexts/AppContext';
 import { usePlayer } from '../contexts/PlayerContext';
 import { readEntryState, saveEntryState } from '../utils/router';
@@ -46,29 +47,35 @@ const ContinueWatchingGrid: React.FC<{ onSelect?: (item: WatchProgressItem) => v
   const resume = (cw: WatchProgressItem) => (onSelect ? onSelect(cw) : openPlayer(cw.media, { progress: cw.progress, tab: 'watch' }));
 
   const actions = (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5 max-sm:gap-2">
       {FILTERS.map((f) => (
         <button
           key={f.id}
           type="button"
           onClick={() => setFilter(f.id)}
           aria-pressed={filter === f.id}
-          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium max-sm:py-1.5 transition-colors duration-150 ${
+          className={`sf-tap rounded-full border px-2.5 py-0.5 text-xs font-medium max-sm:py-1.5 transition-colors duration-150 ${
             filter === f.id ? 'border-white bg-white text-black' : 'border-white/30 text-netflix-muted hover:border-white hover:text-white'
           }`}
         >
           {f.label}
         </button>
       ))}
-      <select
-        value={sort}
-        onChange={(e) => setSort(e.target.value as 'recent' | 'az')}
-        aria-label="Sort Continue Watching"
-        className="ml-1 cursor-pointer rounded-full border border-white/30 bg-transparent px-2 py-0.5 text-xs max-sm:py-1.5 text-netflix-muted hover:border-white hover:text-white"
-      >
-        <option value="recent" className="bg-netflix-card">Recent</option>
-        <option value="az" className="bg-netflix-card">A–Z</option>
-      </select>
+      {/* The pill you see; the real select sits invisibly over it and reaches 8px further up and down, so on
+          phones it's a 44px tap target without looking bigger. It still opens the device's own picker. */}
+      <span className="relative ml-1 inline-flex items-center gap-0.5 rounded-full border border-white/30 py-0.5 pl-2 pr-1.5 text-xs text-netflix-muted transition-colors duration-150 hover:border-white hover:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white max-sm:py-1.5">
+        {sort === 'az' ? 'A–Z' : 'Recent'}
+        <ChevronDownIcon className="h-3 w-3" />
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as 'recent' | 'az')}
+          aria-label="Sort Continue Watching"
+          className="absolute inset-x-0 -inset-y-2 cursor-pointer appearance-none opacity-0"
+        >
+          <option value="recent" className="bg-netflix-card">Recent</option>
+          <option value="az" className="bg-netflix-card">A–Z</option>
+        </select>
+      </span>
     </div>
   );
 

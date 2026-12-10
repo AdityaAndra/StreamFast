@@ -10,7 +10,7 @@ import { Link, navigate } from '../utils/router';
 export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'calendar' | 'title' | 'other';
 type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages' | 'calendar';
 
-/** Same paths as NAV_PATHS in App.tsx. Real links, so they open in a new tab with a middle-click or Ctrl+click. */
+/** Real links, so they open in a new tab with a middle-click or Ctrl+click. */
 const NAV_ITEMS: { id: NavView; label: string; path: string }[] = [
     { id: 'home', label: 'Home', path: '/' },
     { id: 'movies', label: 'Movies', path: '/movies' },
@@ -27,7 +27,6 @@ interface AppHeaderProps {
     isSearching: boolean;
     searchQuery: string;
     onSearchChange: (query: string) => void;
-    onNavigate: (view: NavView) => void;
     onImport: (file: File) => void;
     onExport: () => void;
     onReset: () => void;
@@ -135,7 +134,7 @@ const NavSearch: React.FC<{
                     tabIndex={open ? 0 : -1}
                     placeholder="Titles, movies, TV shows"
                     aria-label="Search titles"
-                    className={`min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-[#8c8c8c] focus:outline-none ${open ? 'pr-1 opacity-100' : 'w-0 opacity-0'}`}
+                    className={`min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-netflix-grey-400 focus:outline-none ${open ? 'pr-1 opacity-100' : 'w-0 opacity-0'}`}
                 />
                 {open && value && (
                     <button
@@ -163,7 +162,7 @@ const NavSearch: React.FC<{
                     className="absolute right-0 top-full mt-2 w-[min(56vw,17rem)] border border-white/10 bg-black/95 py-2 shadow-2xl animate-dropdown-in"
                 >
                     <div className="flex items-center justify-between px-3 pb-1">
-                        <p className="text-[11px] uppercase tracking-widest text-[#8c8c8c]">Recent searches</p>
+                        <p className="text-[11px] uppercase tracking-widest text-netflix-grey-400">Recent searches</p>
                         <button
                             type="button"
                             onMouseDown={(e) => e.preventDefault()}
@@ -171,7 +170,7 @@ const NavSearch: React.FC<{
                                 clearRecentSearches();
                                 setRecent([]);
                             }}
-                            className="text-[11px] text-[#8c8c8c] hover:text-white"
+                            className="text-[11px] text-netflix-grey-400 hover:text-white"
                         >
                             Clear
                         </button>
@@ -184,7 +183,7 @@ const NavSearch: React.FC<{
                             onClick={() => onChange(q)}
                             className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-netflix-text hover:bg-white/10"
                         >
-                            <ClockIcon className="h-3.5 w-3.5 flex-shrink-0 text-[#8c8c8c]" />
+                            <ClockIcon className="h-3.5 w-3.5 flex-shrink-0 text-netflix-grey-400" />
                             <span className="truncate">{q}</span>
                         </button>
                     ))}
@@ -321,7 +320,7 @@ const DesktopNav: React.FC<{ active: NavView | null; searchOpen: boolean; search
                             </button>
                         </div>
                         {menu && hidden.length > 0 && (
-                                <ul role="menu" className="absolute left-0 top-full z-50 mt-3 min-w-[13rem] overflow-hidden rounded-lg border border-white/10 bg-netflix-card/[0.98] py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.7)] animate-dropdown-in">
+                                <ul role="menu" className="absolute left-0 top-full z-50 mt-3 min-w-[13rem] overflow-hidden rounded-lg border border-white/10 bg-netflix-card/[0.98] py-1.5 shadow-menu animate-dropdown-in">
                                     {hidden.map((item) => (
                                         <li key={item.id} role="none">
                                             <Link
@@ -357,7 +356,7 @@ const MobileBrowse: React.FC<{ active: NavView | null }> = ({ active }) => {
     }, []);
     return (
         <div ref={ref} className="relative lg:hidden">
-            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-1 text-sm font-bold text-white">
+            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-1 py-3 text-sm font-bold text-white">
                 Browse
                 <ChevronDownIcon className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -386,7 +385,6 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     isSearching,
     searchQuery,
     onSearchChange,
-    onNavigate,
     onImport,
     onExport,
     onReset,
@@ -452,9 +450,9 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-transparent" />
             <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-netflix-bg transition-opacity duration-500 ${solid ? 'opacity-100' : 'opacity-0'}`} />
             <div className="relative flex h-[4.25rem] items-center gap-5 px-[4%] sm:h-[4.9rem] lg:gap-6 xl:gap-9">
-                <button type="button" onClick={() => onNavigate('home')} className="sf-logo-btn flex-shrink-0 py-1" aria-label="StreamFast home">
+                <Link to="/" className="sf-logo-btn flex-shrink-0 py-1" aria-label="StreamFast home">
                     <StreamFastLogo />
-                </button>
+                </Link>
 
                 <nav aria-label="Primary" className="flex min-w-0 flex-1 items-center">
                     <DesktopNav active={active} searchOpen={searchOpen} searchBoxRef={searchBoxRef} />
