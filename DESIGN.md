@@ -56,7 +56,7 @@ When the scale was made, five greys that were 1 or 2 steps apart were merged int
 - **Curves:** `--nf-ease` (Netflix's standard), `--nf-out` (quick start, soft finish), `--nf-slide` (row paging), `--sf-spring` / `--sf-spring-soft` (small controls).
 - **Typical times:** 0.2s for hover colour, 0.3s for folds and fades, 0.72s for row paging, 0.9s for the hero's staggered fade-up (`.sf-rise`, 80ms apart).
 - **Hero:** 10s per slide, the artwork slowly zooms out over 14s, and trailers start muted.
-- **Reduced motion:** when the device asks for less motion, nothing zooms, slides or travels: the hero artwork doesn't zoom, staggered fade-ups, pop-ins and dialogs only fade, rows page instantly, cards don't lift, the hover preview and the title window appear in place, and scripted scrolls jump. The slideshow starts paused and trailers don't autoplay, unless the visitor turns them on. The rules are at the end of `index.css`; code checks `prefersReducedMotion()` in `utils/motion.ts`.
+- **Reduced motion:** animations stay on even when the device asks for reduced motion. This is the owner's choice; only the episode bars and the pause screen respect the setting.
 
 ## Patterns
 

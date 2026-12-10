@@ -102,7 +102,6 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### ⌨️ Accessible
 - Keyboard friendly: windows close with Escape, focus stays inside open windows, rows slide to the card you Tab to, and every card and button can be reached without a mouse
 - Clear focus outlines and labels for screen readers
-- Respects the device's "reduce motion" setting: nothing zooms or slides, the billboard starts paused and trailers don't play by themselves (both can be turned back on)
 - On touch screens, small links and buttons get a 44px tap area; the nav and footer are real links, so they open in a new tab too
 
 ---

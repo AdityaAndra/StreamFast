@@ -242,7 +242,7 @@ img { -webkit-user-drag: none; }
 .nf-footer-btn.is-primary { background: theme(colors.white / 92%); color: theme(colors.black); border-color: transparent; }
 .nf-footer-btn.is-primary:hover { background: theme(colors.white); }
 
-/* Devices that ask for less motion get calmer versions of all of this: see "Reduced motion" at the end of this file. */
+/* Motion is intentionally kept on even when the OS asks to reduce it (user preference). */
 
 /* ============ Premium motion ============ */
 /* Staggered fade-up: give each piece --d: 0, 1, 2… (80ms apart). "backwards" only fills the start, so hover /
@@ -825,26 +825,4 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   /* Row titles ("Trending Now  View all"): the area reaches up into the gap above, not down into the cards. */
   .nf-row-link { position: relative; }
   .nf-row-link::after { content: ''; position: absolute; left: 0; right: 0; top: -12px; bottom: -9px; }
-}
-
-/* ============ Reduced motion ============ */
-/* When the device asks for less motion, nothing zooms, slides or travels across the screen. Changes still
-   happen, and fade, so you can see what changed. The slideshow also starts paused, trailers don't play by
-   themselves (both can be turned back on) and scripted scrolls jump: see HeroBanner.tsx, utils/previews.ts
-   and utils/smoothScroll.ts. */
-@media (prefers-reduced-motion: reduce) {
-  /* No zoom: the picture just fades in when it loads (with no animation at all, Chrome could leave the first slide undrawn). */
-  .nf-billboard-img.is-active.is-loaded { animation: nf-fade 0.6s ease both; }
-  .sf-rise, .sf-pop-in, .nf-eps, .animate-fade-in-up, .animate-zoom-in, .animate-dropdown-in, .animate-toast-in, .animate-genie-in { animation-name: nf-fade; }
-  .sf-toast-out, .animate-genie-out { animation-name: sf-vt-out; }
-  ::view-transition-new(root) { animation-name: nf-fade; }
-  .nf-hero-head, .nf-hero-logo-wrap, .nf-hero-desc { transition-property: opacity; }
-  .nf-hero-info.is-playing .nf-hero-head, .nf-hero-info.is-playing .nf-hero-logo-wrap { transform: none; }
-  .nf-track { transition: none; }
-  a.nf-card, a.nf-card:hover { transform: none; }
-  .nf-viewall, .nf-viewall svg, .nf-row-link:hover .nf-viewall svg { transform: none; }
-  .nf-preview { transition: opacity 0.2s ease; }
-  .nf-preview.is-closing { transition: opacity 0.22s ease-in; }
-  .nf-title-modal, .nf-title-modal.is-from-card { transform: translateZ(0); transition: opacity 0.22s ease; }
-  .sf-logo-btn:hover .sf-logo { transform: none; }
 }
