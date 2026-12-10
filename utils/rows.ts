@@ -116,7 +116,7 @@ export const MOVIES_ROWS: RowDef[] = [
 /** Talk and news shows top TMDB's popular list but aren't billboard material (Netflix never features them). */
 const NOT_BILLBOARD_TV = [10767, 10763];
 export const TV_HERO = async () =>
-  onlyOut(await tmdb.getPopularTvShows()).filter((s) => !s.genre_ids?.some((g) => NOT_BILLBOARD_TV.includes(g)));
+  onlyOut((await tmdb.getPopularTvShows()).filter((s) => !s.genre_ids?.some((g) => NOT_BILLBOARD_TV.includes(g))));
 
 export const TV_ROWS: RowDef[] = [
   { id: 't-top10', title: 'Top 10 TV Shows Today', kind: 'top10', load: () => tmdb.getTrendingTv('day') },
