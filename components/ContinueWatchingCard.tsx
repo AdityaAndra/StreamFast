@@ -68,7 +68,7 @@ const ContinueWatchingCard: React.FC<ContinueWatchingCardProps> = ({ item, onSel
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'} ${usingPoster ? 'object-[center_25%]' : ''}`}
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#2b2b2b] to-[#151515]" />
+            <div className="absolute inset-0 bg-gradient-to-br from-netflix-grey-850 to-netflix-grey-950" />
           )}
           <span className="nf-card-shade" />
           <CardLogo item={media} />
@@ -77,7 +77,7 @@ const ContinueWatchingCard: React.FC<ContinueWatchingCardProps> = ({ item, onSel
         </div>
 
         {percent !== null && (
-          <div className="h-[3px] w-full overflow-hidden rounded-b-[4px] bg-[#4d4d4d]" aria-hidden="true">
+          <div className="h-[3px] w-full overflow-hidden rounded-b-[4px] bg-netflix-grey-600" aria-hidden="true">
             <div className="h-full bg-netflix-red" style={{ width: `${percent}%` }} />
           </div>
         )}

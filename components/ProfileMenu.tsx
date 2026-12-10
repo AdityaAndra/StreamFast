@@ -58,7 +58,7 @@ export const HeaderSignInButton: React.FC = () => {
     return (
         <Link
             to={signInPath()}
-            className="hidden h-8 flex-shrink-0 items-center rounded bg-netflix-red px-3.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#c11119] sm:inline-flex"
+            className="hidden h-8 flex-shrink-0 items-center rounded bg-netflix-red px-3.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-netflix-red-hover sm:inline-flex"
         >
             Sign In
         </Link>
@@ -69,7 +69,7 @@ export const HeaderSignInButton: React.FC = () => {
 const SyncLine: React.FC = () => {
     const status = useSyncStatus();
     const label = status === 'error' ? 'Not synced yet · will retry' : status === 'synced' ? 'Synced' : 'Syncing…';
-    const dot = status === 'error' ? 'bg-amber-400' : status === 'synced' ? 'bg-netflix-green' : 'animate-pulse bg-[#b3b3b3]';
+    const dot = status === 'error' ? 'bg-amber-400' : status === 'synced' ? 'bg-netflix-green' : 'animate-pulse bg-netflix-muted';
     return (
         <p className="flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${dot}`} aria-hidden="true" />

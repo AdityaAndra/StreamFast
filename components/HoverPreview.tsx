@@ -337,7 +337,7 @@ const PreviewCard: React.FC<{ req: PreviewRequest; closing: boolean; onClose: ()
           <span className="nf-card-shade" />
           <CardLogo item={item} />
           {percent !== null && (
-            <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#4d4d4d]/80">
+            <span className="absolute inset-x-0 bottom-0 h-[3px] bg-netflix-grey-600/80">
               <span className="block h-full bg-netflix-red" style={{ width: `${percent}%` }} />
             </span>
           )}
@@ -407,15 +407,15 @@ const PreviewCard: React.FC<{ req: PreviewRequest; closing: boolean; onClose: ()
             {(season && episode) ? (
               <p className="mb-[0.45em] truncate text-[14px] font-semibold text-white">
                 S{season}:E{episode}
-                {episodeName && <span className="font-normal text-[#bcbcbc]"> &ldquo;{episodeName}&rdquo;</span>}
+                {episodeName && <span className="font-normal text-netflix-grey-200"> &ldquo;{episodeName}&rdquo;</span>}
               </p>
             ) : null}
             {percent !== null && (
               <div className="flex items-center gap-[0.7em]">
-                <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#4d4d4d]" aria-hidden="true">
+                <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-netflix-grey-600" aria-hidden="true">
                   <div className="h-full rounded-full bg-netflix-red" style={{ width: `${percent}%` }} />
                 </div>
-                {timeText && <span className="flex-shrink-0 text-[12px] text-[#bcbcbc]">{timeText}</span>}
+                {timeText && <span className="flex-shrink-0 text-[12px] text-netflix-grey-200">{timeText}</span>}
               </div>
             )}
           </div>
@@ -423,17 +423,17 @@ const PreviewCard: React.FC<{ req: PreviewRequest; closing: boolean; onClose: ()
 
         <div className="mb-[0.6em] flex flex-wrap items-center gap-x-[0.5em] gap-y-1 font-medium">
           <ImdbRating item={item} size="sm" />
-          <span className="border border-white/40 px-[0.4em] text-[11px] leading-[1.6] text-[#bcbcbc]">{item.media_type === 'movie' ? 'Movie' : 'Series'}</span>
-          {cert && <span className="border border-white/40 px-[0.45em] text-[11px] leading-[1.6] text-[#bcbcbc]">{cert}</span>}
-          {year && <span className="text-[#bcbcbc]">{year}</span>}
-          <QualityPill item={item} hd="short" className="rounded-[3px] border border-white/40 px-[0.3em] text-[10px] font-bold leading-[1.5] text-[#bcbcbc]" />
+          <span className="border border-white/40 px-[0.4em] text-[11px] leading-[1.6] text-netflix-grey-200">{item.media_type === 'movie' ? 'Movie' : 'Series'}</span>
+          {cert && <span className="border border-white/40 px-[0.45em] text-[11px] leading-[1.6] text-netflix-grey-200">{cert}</span>}
+          {year && <span className="text-netflix-grey-200">{year}</span>}
+          <QualityPill item={item} hd="short" className="rounded-[3px] border border-white/40 px-[0.3em] text-[10px] font-bold leading-[1.5] text-netflix-grey-200" />
         </div>
 
         {genres.length > 0 && (
           <p className="flex flex-wrap items-center text-white">
             {genres.map((g, i) => (
               <React.Fragment key={g}>
-                {i > 0 && <span className="mx-[0.45em] text-[#646464]">•</span>}
+                {i > 0 && <span className="mx-[0.45em] text-netflix-grey-500">•</span>}
                 {g}
               </React.Fragment>
             ))}

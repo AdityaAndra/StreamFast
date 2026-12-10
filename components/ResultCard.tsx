@@ -135,7 +135,7 @@ const ResultCard: React.FC<ResultCardProps> = ({ item, onRemove, variant = 'land
           className={`nf-art ${loaded ? 'is-loaded' : ''} ${isLandscape && !hasBackdrop ? 'object-[center_20%]' : ''}`}
         />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#2b2b2b] to-[#161616]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-netflix-grey-850 to-netflix-grey-950" />
       )}
 
       {isLandscape && (

@@ -24,7 +24,7 @@ const Toast: React.FC<{ message: string | null }> = ({ message }) => {
         key={text}
         role="status"
         aria-live="polite"
-        className={`pointer-events-auto flex w-full max-w-md items-stretch gap-3 overflow-hidden rounded-[4px] bg-[#2f2f2f]/[0.97] py-3 pl-0 pr-4 text-white shadow-[0_8px_30px_rgba(0,0,0,0.6)] sm:w-auto ${leaving ? 'sf-toast-out' : 'animate-toast-in'}`}
+        className={`pointer-events-auto flex w-full max-w-md items-stretch gap-3 overflow-hidden rounded-[4px] bg-netflix-grey-800/[0.97] py-3 pl-0 pr-4 text-white shadow-toast sm:w-auto ${leaving ? 'sf-toast-out' : 'animate-toast-in'}`}
       >
         <span className="w-1 flex-shrink-0 bg-netflix-red" aria-hidden="true" />
         <p className="text-sm leading-snug">{text}</p>
