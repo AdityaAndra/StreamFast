@@ -7,7 +7,7 @@ import { useLogo, prefetchLogos } from '../utils/artwork';
 import { useCachedData } from '../utils/useCachedData';
 import { getAmbient } from '../utils/ambient';
 import { navigate } from '../utils/router';
-import { prefersReducedMotion, setTitleOrigin } from '../utils/motion';
+import { setTitleOrigin } from '../utils/motion';
 import colors from '../tailwind.colors.js';
 import { prefetchTitle } from '../utils/prefetch';
 import { PlayIcon } from './Icons';
@@ -196,8 +196,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   }, [current]);
 
   // Pause button (WCAG 2.2.2) and pause while keyboard focus is inside the banner.
-  // It starts paused when the device asks for less motion (the Play button starts it).
-  const [userPaused, setUserPaused] = useState(prefersReducedMotion);
+  const [userPaused, setUserPaused] = useState(false);
   const [focusInside, setFocusInside] = useState(false);
 
   /* ---- trailer preview ---- */
