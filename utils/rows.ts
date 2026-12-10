@@ -157,7 +157,7 @@ export const EXPLORE_ROWS: RowDef[] = [
   { id: 'x-trending', title: 'Trending Now', load: () => tmdb.getTrending(), viewAll: browse({ list: 'trending', window: 'week' }) },
   { id: 'x-new', title: 'New Releases', load: () => tmdb.getNowPlayingMovies(), viewAll: browse({ type: 'movie', list: 'new' }) },
   { id: 'x-popular-movies', title: 'Popular Movies', load: () => tmdb.getPopularMovies(), viewAll: browse({ type: 'movie' }) },
-  { id: 'x-popular-tv', title: 'Popular TV Shows', load: () => tmdb.getPopularTvShows(), viewAll: browse({ type: 'tv' }) },
+  { id: 'x-popular-tv', title: 'Popular TV Shows', load: async () => withoutTalkShows(await tmdb.getPopularTvShows()), viewAll: browse({ type: 'tv' }) },
   brands('providers', 'Streaming Services'),
   brands('studios', 'Studios'),
   brands('production', 'Production Houses'),
