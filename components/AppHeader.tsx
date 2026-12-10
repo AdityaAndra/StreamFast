@@ -7,8 +7,8 @@ import { getTrending } from '../services/tmdb';
 import { titlePath } from '../utils/media';
 import { navigate } from '../utils/router';
 
-export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'calendar' | 'title' | 'other';
-type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages' | 'calendar';
+export type AppView = 'home' | 'movies' | 'tv-shows' | 'latest' | 'explore' | 'my-list' | 'languages' | 'title' | 'other';
+type NavView = 'home' | 'movies' | 'tv-shows' | 'explore' | 'latest' | 'my-list' | 'languages';
 
 const NAV_ITEMS: { id: NavView; label: string }[] = [
     { id: 'home', label: 'Home' },
@@ -18,7 +18,6 @@ const NAV_ITEMS: { id: NavView; label: string }[] = [
     { id: 'latest', label: 'New & Popular' },
     { id: 'my-list', label: 'My Content' },
     { id: 'languages', label: 'Browse by Languages' },
-    { id: 'calendar', label: 'Calendar' },
 ];
 
 interface AppHeaderProps {
@@ -191,6 +190,9 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
     const menuRef = useRef<HTMLDivElement>(null);
     const [count, setCount] = useState(NAV_ITEMS.length);
     const [menu, setMenu] = useState(false);
+    // Measured widths: links fold to 0 (and back) by animating to/from these, instead of vanishing in one frame.
+    const [widths, setWidths] = useState<number[]>([]);
+    const [moreWidth, setMoreWidth] = useState(0);
 
     useLayoutEffect(() => {
         const wrap = wrapRef.current;
@@ -206,6 +208,8 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                 if (!more) return;
                 const gap = parseFloat(getComputedStyle(meas).columnGap) || 0;
                 const widths = cells.map((c) => c.getBoundingClientRect().width);
+                setWidths((prev) => (prev.length === widths.length && prev.every((w, i) => w === widths[i]) ? prev : widths));
+                setMoreWidth(more.getBoundingClientRect().width);
                 const all = widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1);
                 if (all <= avail) return setCount(widths.length);
                 let used = more.getBoundingClientRect().width;
@@ -243,7 +247,6 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
         if (count >= NAV_ITEMS.length) setMenu(false);
     }, [count]);
 
-    const shown = NAV_ITEMS.slice(0, count);
     const hidden = NAV_ITEMS.slice(count);
     const hiddenActive = hidden.some((i) => i.id === active);
 
@@ -256,24 +259,37 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                 ))}
                 <li className="nf-nav-item is-active flex items-center gap-1">More<ChevronDownIcon className="h-4 w-4" /></li>
             </ul>
-            <ul className="flex items-center gap-0.5 whitespace-nowrap xl:gap-1">
-                {shown.map((item) => (
-                    <li key={item.id}>
-                        <button
-                            type="button"
-                            onClick={() => onNavigate(item.id)}
-                            aria-current={active === item.id ? 'page' : undefined}
-                            className={`nf-nav-item ${active === item.id ? 'is-active' : ''}`}
+            <ul className="flex items-center whitespace-nowrap">
+                {NAV_ITEMS.map((item, i) => {
+                    const on = i < count;
+                    return (
+                        <li
+                            key={item.id}
+                            aria-hidden={!on || undefined}
+                            className={`overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-netflix ${on ? 'ml-0.5 first:ml-0 xl:ml-1 xl:first:ml-0' : 'pointer-events-none ml-0'}`}
+                            style={{ maxWidth: on ? (widths[i] ? widths[i] + 1 : undefined) : 0, opacity: on ? 1 : 0 }}
                         >
-                            {item.label}
-                        </button>
-                    </li>
-                ))}
-                {hidden.length > 0 && (
-                    <li>
-                        <div ref={menuRef} className="relative">
                             <button
                                 type="button"
+                                tabIndex={on ? undefined : -1}
+                                onClick={() => onNavigate(item.id)}
+                                aria-current={active === item.id ? 'page' : undefined}
+                                className={`nf-nav-item ${active === item.id ? 'is-active' : ''}`}
+                            >
+                                {item.label}
+                            </button>
+                        </li>
+                    );
+                })}
+                <li aria-hidden={!hidden.length || undefined} className={`transition-[margin] duration-300 ease-netflix ${hidden.length ? 'ml-0.5 xl:ml-1' : 'pointer-events-none ml-0'}`}>
+                    <div ref={menuRef} className="relative">
+                        <div
+                            className="overflow-hidden transition-[max-width,opacity] duration-300 ease-netflix"
+                            style={{ maxWidth: hidden.length ? (moreWidth ? moreWidth + 1 : undefined) : 0, opacity: hidden.length ? 1 : 0 }}
+                        >
+                            <button
+                                type="button"
+                                tabIndex={hidden.length ? undefined : -1}
                                 onClick={() => setMenu((o) => !o)}
                                 aria-haspopup="menu"
                                 aria-expanded={menu}
@@ -282,7 +298,8 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                                 More
                                 <ChevronDownIcon className={`h-4 w-4 transition-transform duration-300 ${menu ? 'rotate-180' : ''}`} />
                             </button>
-                            {menu && (
+                        </div>
+                        {menu && hidden.length > 0 && (
                                 <ul role="menu" className="absolute left-0 top-full z-50 mt-3 min-w-[13rem] overflow-hidden rounded-lg border border-white/10 bg-[#181818]/[0.98] py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.7)] animate-dropdown-in">
                                     {hidden.map((item) => (
                                         <li key={item.id} role="none">
@@ -301,10 +318,9 @@ const DesktopNav: React.FC<{ active: NavView | null; onNavigate: (v: NavView) =>
                                         </li>
                                     ))}
                                 </ul>
-                            )}
-                        </div>
-                    </li>
-                )}
+                        )}
+                    </div>
+                </li>
             </ul>
         </div>
     );
@@ -411,7 +427,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
         return () => window.removeEventListener('scroll', onScroll);
     }, [overHero]);
 
-    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'languages', 'calendar', 'other'].includes(view));
+    const solid = isSearching || (overHero ? scrolledPastHero : ['my-list', 'explore', 'languages', 'other'].includes(view));
 
     return (
         <header className="sf-header fixed inset-x-0 top-0 z-40">
