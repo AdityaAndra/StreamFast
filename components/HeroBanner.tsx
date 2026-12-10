@@ -403,7 +403,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
                 onClick={() => setIndex(i)}
                 aria-label={`Show ${getTitle(slide)}`}
                 aria-current={i === index}
-                className="group flex h-6 items-center px-[10px]"
+                className="group py-2 max-sm:flex max-sm:h-6 max-sm:items-center max-sm:px-[10px] max-sm:py-0"
               >
                 <span className={`relative block h-[4px] overflow-hidden rounded-full bg-white/30 transition-[width,background-color] duration-500 ease-out-expo ${i === index ? 'w-7' : 'w-[4px] group-hover:bg-white/60'}`}>
                   {i === index && (
