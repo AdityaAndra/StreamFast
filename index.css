@@ -461,10 +461,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
 }
 @media (max-width: 639px) { .nf-hero-desc { display: none; } }
-/* Each dot is a 24px-tall button with 10px of padding each side, so the tap targets are 24px apart (WCAG 2.5.8). */
-.nf-hero-dots { position: absolute; right: 3.2%; bottom: 7.5%; z-index: 2; display: flex; align-items: center; }
+.nf-hero-dots { position: absolute; right: 3.2%; bottom: 7.5%; z-index: 2; display: flex; align-items: center; gap: 6px; }
 /* Phones: the dots stay (they carry the slide timer), centred under the buttons. */
-@media (max-width: 639px) { .nf-hero-dots { left: 50%; right: auto; bottom: 2px; transform: translateX(-50%); } }
+/* Phones: each dot is a 24px-tall button with 10px of padding each side, so the tap targets are 24px apart (WCAG 2.5.8). */
+@media (max-width: 639px) { .nf-hero-dots { left: 50%; right: auto; bottom: 2px; gap: 0; transform: translateX(-50%); } }
 
 /* ============ Badges ============ */
 .nf-recent-badge {
