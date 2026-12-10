@@ -24,14 +24,14 @@
 
 html {
   font-size: 16px;
-  background: #141414;
+  background: theme('colors.netflix-bg');
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
 }
 body {
-  background: #141414;
-  color: #e5e5e5;
+  background: theme('colors.netflix-bg');
+  color: theme('colors.netflix-text');
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'cv11', 'ss01';
@@ -42,7 +42,7 @@ img { -webkit-user-drag: none; }
 ::selection { background: rgba(229, 9, 20, 0.6); color: #fff; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #141414; }
+::-webkit-scrollbar-track { background: theme('colors.netflix-bg'); }
 ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #595959; }
 
@@ -66,7 +66,7 @@ img { -webkit-user-drag: none; }
 
 /* ============ Skeletons (Netflix-style staggered pulse) ============ */
 .nf-skel {
-  background: #232323;
+  background: theme('colors.netflix-elevated');
   border-radius: 4px;
   animation: nf-pulse 1.6s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * 0.12s);
@@ -126,7 +126,7 @@ img { -webkit-user-drag: none; }
 /* ============ Cards ============ */
 .nf-card {
   position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
-  border-radius: max(8px, 0.78vw); overflow: hidden; background: #232323; cursor: pointer;
+  border-radius: max(8px, 0.78vw); overflow: hidden; background: theme('colors.netflix-elevated'); cursor: pointer;
 }
 .nf-card.is-poster { aspect-ratio: 2 / 3; }
 .nf-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s ease; }
@@ -152,7 +152,7 @@ img { -webkit-user-drag: none; }
 
 .nf-top10-badge {
   position: absolute; top: 0; left: 0; width: 13%; max-width: 27px; aspect-ratio: 0.72;
-  background: #e50914; color: #fff; border-radius: 0 0 2px 2px;
+  background: theme('colors.netflix-red'); color: #fff; border-radius: 0 0 2px 2px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-weight: 800; line-height: 0.9; letter-spacing: -0.02em; box-shadow: 0 0 6px rgba(0,0,0,0.35);
 }
@@ -180,11 +180,11 @@ img { -webkit-user-drag: none; }
   position: absolute; inset: 0; pointer-events: none;
   /* bottom fade listed first so it paints on top (no seam where the page begins) */
   background:
-    linear-gradient(180deg, rgba(20,20,20,0) 58%, rgba(20,20,20,0.18) 68%, rgba(20,20,20,0.6) 82%, #141414 99%),
+    linear-gradient(180deg, rgba(20,20,20,0) 58%, rgba(20,20,20,0.18) 68%, rgba(20,20,20,0.6) 82%, theme('colors.netflix-bg') 99%),
     linear-gradient(77deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.22) 42%, rgba(0,0,0,0) 85%);
 }
 @media (max-width: 640px) {
-  .nf-billboard-vignette { background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(20,20,20,0.4) 65%, #141414 98%); }
+  .nf-billboard-vignette { background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(20,20,20,0.4) 65%, theme('colors.netflix-bg') 98%); }
 }
 /* Slide change: the billboard's logo, details, description and buttons fade up one after another (.sf-rise). */
 .nf-billboard-swap { position: relative; }
@@ -194,7 +194,7 @@ img { -webkit-user-drag: none; }
 
 /* ============ Hover preview (mini modal) ============ */
 .nf-preview {
-  position: fixed; z-index: 45; overflow: hidden; border-radius: 6px; background: #181818;
+  position: fixed; z-index: 45; overflow: hidden; border-radius: 6px; background: theme('colors.netflix-card');
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
   transform-origin: 0 0; will-change: transform, opacity; backface-visibility: hidden;
   transition: transform 0.46s var(--sf-spring), opacity 0.2s ease;
@@ -397,7 +397,7 @@ html.sf-scrolling .nf-row, html.sf-scrolling main a { pointer-events: none; }
 .nf-tool-btn:active { transform: scale(0.96); }
 .nf-tool-btn svg { width: 1.05em; height: 1.05em; }
 .nf-select.is-active { border-color: #fff; background-color: #fff; color: #000; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); }
-.nf-select option { background: #181818; color: #fff; }
+.nf-select option { background: theme('colors.netflix-card'); color: #fff; }
 .nf-select:disabled { opacity: 0.45; cursor: not-allowed; }
 .nf-seg { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 3px; overflow: hidden; }
 .nf-seg button { padding: 0.5em 0.95em; font-size: 14px; font-weight: 600; color: #ddd; line-height: 1.2; transition: background-color 0.15s ease, color 0.15s ease; }
@@ -468,7 +468,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 /* ============ Badges ============ */
 .nf-recent-badge {
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2;
-  background: #e50914; color: #fff; font-weight: 700; font-size: max(9px, 0.68vw); line-height: 1.25;
+  background: theme('colors.netflix-red'); color: #fff; font-weight: 700; font-size: max(9px, 0.68vw); line-height: 1.25;
   padding: 0.25em 0.65em; border-radius: 2px 2px 0 0; white-space: nowrap; letter-spacing: 0.01em;
 }
 .nf-card.has-badge .nf-card-logo, .nf-card.has-badge .nf-card-title { bottom: 18%; }
@@ -490,10 +490,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .nf-flag b.is-word { font-size: 0.85em; letter-spacing: 0.04em; }
 .nf-flag small { font-size: 0.65em; letter-spacing: 0.03em; margin-top: 0.12em; white-space: nowrap; }
 .nf-flag i { font-style: normal; font-size: 0.55em; letter-spacing: 0.06em; opacity: 0.85; margin-bottom: 0.15em; }
-.nf-flag.is-cinema { background: #fff; color: #141414; }
+.nf-flag.is-cinema { background: #fff; color: theme('colors.netflix-bg'); }
 .nf-flag.is-digital { background: #2f2f2f; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 6px rgba(0, 0, 0, 0.35); }
-.nf-flag.is-cam { background: #e50914; color: #fff; }
-.nf-flag.is-hd { background: #141414; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 6px rgba(0, 0, 0, 0.35); }
+.nf-flag.is-cam { background: theme('colors.netflix-red'); color: #fff; }
+.nf-flag.is-hd { background: theme('colors.netflix-bg'); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 6px rgba(0, 0, 0, 0.35); }
 
 /* ============ Logo ============ */
 .sf-logo { display: block; height: clamp(19px, 1.5vw, 26px); width: auto; overflow: visible; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45)); transition: transform 0.35s var(--nf-out), filter 0.35s ease; }
@@ -542,7 +542,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .nf-title-overlay.is-open::before { opacity: 1; }
 .nf-title-modal {
   position: relative; margin: 0 auto; width: min(94vw, 850px); overflow: hidden; border-radius: 8px;
-  background: #181818; color: #fff; box-shadow: rgba(0,0,0,0.75) 0 3px 10px;
+  background: theme('colors.netflix-card'); color: #fff; box-shadow: rgba(0,0,0,0.75) 0 3px 10px;
   opacity: 0; transform: translate3d(0, 28px, 0) scale(0.96); transform-origin: 50% 0;
   transition: opacity 0.22s ease, transform 0.45s var(--nf-out);
   /* This box is ~the whole height of the title window, clipped to rounded corners (just the top/
@@ -567,7 +567,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .nf-title-overlay.is-open .nf-title-modal { opacity: 1; transform: translateZ(0); }
 .nf-title-close {
   position: absolute; right: 1em; top: 1em; z-index: 5; display: flex; height: 36px; width: 36px; align-items: center; justify-content: center;
-  border-radius: 9999px; background: #181818; color: #fff; transition: background-color 0.2s, transform 0.45s var(--sf-spring-soft);
+  border-radius: 9999px; background: theme('colors.netflix-card'); color: #fff; transition: background-color 0.2s, transform 0.45s var(--sf-spring-soft);
 }
 .nf-title-close:hover { background: #2a2a2a; }
 .nf-title-close:active { transform: scale(0.9); transition-duration: 0.2s, 0.08s; }
@@ -724,7 +724,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .nf-ep-num { flex-shrink: 0; padding: 0 1.1em 0 0.76em; font-weight: 500; }
 .nf-ep-name { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nf-ep-bar { flex-shrink: 0; width: 6.3em; height: 2px; margin-left: 1.2em; background: rgba(128, 128, 128, 0.5); }
-.nf-ep-bar i { display: block; height: 100%; background: #e50914; }
+.nf-ep-bar i { display: block; height: 100%; background: theme('colors.netflix-red'); }
 .nf-ep-open { display: flex; align-items: flex-start; gap: 1.43em; margin-top: 0.85em; }
 .nf-ep-thumb { position: relative; flex-shrink: 0; width: 11.9em; aspect-ratio: 16 / 9; overflow: hidden; background: #333; }
 .nf-ep-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -770,8 +770,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .sf-pause-season { margin: 0 0 1.25em; font-size: max(2.4em, 17px); font-weight: 700; color: #fff; }
 .sf-pause-ep { margin: 0 0 0.55em; font-size: max(2.6em, 18px); font-weight: 700; line-height: 1.2; color: #fff; }
 .sf-pause-meta { margin: 0 0 0.8em; font-size: max(2.2em, 16px); font-weight: 600; color: #fff; }
-.sf-pause-desc { margin: 0; font-size: max(1.9em, 14px); line-height: 1.3; color: #e5e5e5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.sf-pause-tag { position: absolute; right: 10%; bottom: 10.5%; z-index: 1; font-size: max(2.1em, 16px); font-weight: 400; color: #e5e5e5; }
+.sf-pause-desc { margin: 0; font-size: max(1.9em, 14px); line-height: 1.3; color: theme('colors.netflix-text'); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sf-pause-tag { position: absolute; right: 10%; bottom: 10.5%; z-index: 1; font-size: max(2.1em, 16px); font-weight: 400; color: theme('colors.netflix-text'); }
 @media (max-width: 640px) { .sf-pause-body { left: 7%; width: 84%; } }
 @media (prefers-reduced-motion: reduce) { .sf-pause, .sf-pause-body { transition-duration: 0.01s !important; } .sf-pause-body { transform: translateY(-50%) !important; } }
 
