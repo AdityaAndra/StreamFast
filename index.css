@@ -441,7 +441,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @media (max-width: 639px) { .nf-hero-shade { background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0.05) 75%); } }
 .nf-hero-info { position: absolute; left: 4.4%; bottom: 7.5%; z-index: 2; width: min(42%, 700px); }
 @media (max-width: 1024px) { .nf-hero-info { width: 58%; } }
-@media (max-width: 639px) { .nf-hero-info { left: 6%; right: 6%; bottom: 6%; width: auto; text-align: center; } }
+@media (max-width: 639px) { .nf-hero-info { left: 6%; right: 6%; bottom: calc(6% + 10px); width: auto; text-align: center; } }
 .nf-hero-logo { display: block; max-width: min(100%, 30vw); max-height: clamp(64px, 9.5vw, 180px); object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 22px rgba(0,0,0,0.45)); opacity: 0; transition: opacity 0.5s ease; }
 .nf-hero-logo.is-tall { max-height: clamp(90px, 12.5vw, 230px); max-width: min(100%, 22vw); }
 .nf-hero-logo.is-loaded { opacity: 1; }
@@ -456,8 +456,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
 }
 @media (max-width: 639px) { .nf-hero-desc { display: none; } }
-.nf-hero-dots { position: absolute; right: 3.2%; bottom: 7.5%; z-index: 2; display: flex; align-items: center; gap: 6px; }
-@media (max-width: 639px) { .nf-hero-dots { display: none; } }
+/* Each dot is a 24px-tall button with 10px of padding each side, so the tap targets are 24px apart (WCAG 2.5.8). */
+.nf-hero-dots { position: absolute; right: 3.2%; bottom: 7.5%; z-index: 2; display: flex; align-items: center; }
+/* Phones: the dots stay (they carry the slide timer), centred under the buttons. */
+@media (max-width: 639px) { .nf-hero-dots { left: 50%; right: auto; bottom: 2px; transform: translateX(-50%); } }
 
 /* ============ Badges ============ */
 .nf-recent-badge {
