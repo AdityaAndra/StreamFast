@@ -833,7 +833,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
    themselves (both can be turned back on) and scripted scrolls jump: see HeroBanner.tsx, utils/previews.ts
    and utils/smoothScroll.ts. */
 @media (prefers-reduced-motion: reduce) {
+  /* No zoom, so no layer hint either: with the hint but no animation, Chrome can leave the first slide's picture undrawn. */
   .nf-billboard-img.is-active.is-loaded { animation: none; }
+  .nf-billboard-img, .nf-billboard-img.is-active { will-change: auto; }
   .sf-rise, .sf-pop-in, .nf-eps, .animate-fade-in-up, .animate-zoom-in, .animate-dropdown-in, .animate-toast-in, .animate-genie-in { animation-name: nf-fade; }
   .sf-toast-out, .animate-genie-out { animation-name: sf-vt-out; }
   ::view-transition-new(root) { animation-name: nf-fade; }
