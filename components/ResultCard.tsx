@@ -18,7 +18,7 @@ interface ResultCardProps {
   eager?: boolean;
 }
 
-const LANDSCAPE_SIZES = '(min-width: 1400px) 16vw, (min-width: 1100px) 19vw, (min-width: 800px) 23vw, (min-width: 500px) 31vw, 46vw';
+export const LANDSCAPE_SIZES = '(min-width: 1400px) 16vw, (min-width: 1100px) 19vw, (min-width: 800px) 23vw, (min-width: 500px) 31vw, 46vw';
 
 /** Title logo (or bold text fallback) over textless artwork — what Netflix boxart looks like. */
 export const CardLogo: React.FC<{ item: SearchResult; className?: string; textClassName?: string; size?: 'w300' | 'w500' }> = ({

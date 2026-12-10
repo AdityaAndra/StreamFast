@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import type { WatchProgressItem } from '../types';
 import { CloseIcon, PlayIcon, InfoIcon } from './Icons';
-import { CardLogo } from './ResultCard';
+import { CardLogo, LANDSCAPE_SIZES } from './ResultCard';
 import { useHoverPreview } from './HoverPreview';
 import { Link } from '../utils/router';
 import { titlePath, tmdbImage } from '../utils/media';
@@ -28,6 +28,13 @@ const ContinueWatchingCard: React.FC<ContinueWatchingCardProps> = ({ item, onSel
 
   const image = tmdbImage(media.backdrop_path, 'w780') || tmdbImage(cleanPosterPath || media.poster_path, 'w500');
   const usingPoster = !media.backdrop_path;
+  // Smaller copies for small cards (same sizes as the row cards in ResultCard).
+  const posterPath = cleanPosterPath || media.poster_path;
+  const srcSet = !usingPoster
+    ? `${tmdbImage(media.backdrop_path, 'w300')} 300w, ${tmdbImage(media.backdrop_path, 'w780')} 780w`
+    : posterPath
+      ? `${tmdbImage(posterPath, 'w342')} 342w, ${tmdbImage(posterPath, 'w500')} 500w`
+      : undefined;
   const remove = () => removeItem(media.id, media.media_type);
 
   const progressText =
@@ -51,6 +58,8 @@ const ContinueWatchingCard: React.FC<ContinueWatchingCardProps> = ({ item, onSel
           {image ? (
             <img
               src={image}
+              srcSet={srcSet}
+              sizes={LANDSCAPE_SIZES}
               alt=""
               data-art=""
               loading="lazy"
