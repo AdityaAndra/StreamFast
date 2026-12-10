@@ -214,7 +214,12 @@ const CalendarPage: React.FC = () => {
     window.addEventListener('scroll', off, { passive: true });
     return () => window.removeEventListener('scroll', off);
   }, [peek]);
+  // Hovering a day for 3 seconds opens its list, as if it was clicked.
+  const HOVER_OPEN_MS = 3000;
+  const hoverTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const pickDay = (k: string) => {
+    window.clearTimeout(hoverTimer.current);
     setPeek(null);
     setSelected(k);
     requestAnimationFrame(() => {
@@ -307,9 +312,15 @@ const CalendarPage: React.FC = () => {
                   type="button"
                   onClick={() => pickDay(k)}
                   onMouseEnter={(e) => {
-                    if (its.length && window.matchMedia('(hover: hover)').matches) setPeek({ k, rect: e.currentTarget.getBoundingClientRect() });
+                    if (!its.length || !window.matchMedia('(hover: hover)').matches) return;
+                    setPeek({ k, rect: e.currentTarget.getBoundingClientRect() });
+                    window.clearTimeout(hoverTimer.current);
+                    hoverTimer.current = window.setTimeout(() => pickDay(k), HOVER_OPEN_MS);
                   }}
-                  onMouseLeave={() => setPeek((p) => (p?.k === k ? null : p))}
+                  onMouseLeave={() => {
+                    window.clearTimeout(hoverTimer.current);
+                    setPeek((p) => (p?.k === k ? null : p));
+                  }}
                   aria-pressed={k === selected}
                   aria-label={`${dt(k).getDate()} ${MO[dt(k).getMonth()]}, ${its.length} release${its.length === 1 ? '' : 's'}`}
                   className={`flex min-h-[118px] flex-col items-start justify-start rounded p-1.5 text-left transition-colors ${out ? 'opacity-35' : ''} ${k === selected ? 'bg-[#262626]' : 'bg-[#1a1a1a] hover:bg-[#202020]'} ${k === today ? 'ring-1 ring-netflix-red' : ''}`}
