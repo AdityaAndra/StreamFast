@@ -63,8 +63,29 @@ const Meta: React.FC<{ item: SearchResult }> = ({ item }) => {
   // Only cinema recordings so far: a CAM pill after the details (the cards and title page show it too).
   const cam = useRelease(item) === 'cam';
   const hd = cam ? hdDate(item) : null;
+  // A dot that lands at the start of a wrapped line is hidden (it keeps its space, so nothing re-wraps).
+  const metaRef = useRef<HTMLDivElement>(null);
+  const metaKey = `${groups.join('|')}|${hasImdb}|${cam}|${hd}`;
+  useLayoutEffect(() => {
+    const box = metaRef.current;
+    if (!box) return;
+    const mark = () => {
+      let lineTop = -1;
+      for (const el of Array.from(box.children) as HTMLElement[]) {
+        const top = el.offsetTop;
+        const starts = lineTop >= 0 && top - lineTop > 10;
+        el.classList.toggle('is-line-start', starts);
+        if (lineTop < 0 || starts) lineTop = top;
+      }
+    };
+    mark();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(mark);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [metaKey]);
   return (
-    <div className="nf-hero-meta">
+    <div ref={metaRef} className="nf-hero-meta">
       <ImdbRating item={item} size="md" />
       {hasImdb && <span className="nf-dot" aria-hidden="true" />}
       {/* Each dot stays with the detail after it, and the last two details stay together, so a line never
