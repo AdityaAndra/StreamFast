@@ -1,12 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { notifyLocalDataChange, onRemoteDataApplied } from '../services/storage';
-import { prefersReducedMotion } from './motion';
 
 /**
  * Trailer previews (Netflix-style): the billboard, the hover card and the title window play the
  * title's trailer, muted, after the picture has been up for a moment.
  *
- *  - "Autoplay previews" setting (on by default, off when the device asks for less motion), saved in localStorage as '1' / '0'. It is synced to
+ *  - "Autoplay previews" setting (on by default), saved in localStorage as '1' / '0'. It is synced to
  *    signed-in devices with the notifications settings (services/cloudSync.ts) and applies straight
  *    away everywhere: this tab, other tabs (storage event) and after a cloud sync.
  *  - Sound: previews always start muted; unmuting one keeps the sound on for the next ones (this visit).
@@ -23,11 +22,9 @@ export const AUTOPLAY_PREVIEWS_EVENT = 'sf:autoplay-previews';
 
 const readAutoplay = (): boolean => {
   try {
-    const saved = localStorage.getItem(AUTOPLAY_PREVIEWS_KEY);
-    // Never set: on, unless the device asks for less motion. Once set (either way), that choice wins.
-    return saved === null ? !prefersReducedMotion() : saved !== '0';
+    return localStorage.getItem(AUTOPLAY_PREVIEWS_KEY) !== '0';
   } catch {
-    return !prefersReducedMotion();
+    return true;
   }
 };
 
