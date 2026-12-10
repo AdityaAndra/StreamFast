@@ -53,7 +53,7 @@ const ContinueWatchingGrid: React.FC<{ onSelect?: (item: WatchProgressItem) => v
           type="button"
           onClick={() => setFilter(f.id)}
           aria-pressed={filter === f.id}
-          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors duration-150 ${
+          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium max-sm:py-1.5 transition-colors duration-150 ${
             filter === f.id ? 'border-white bg-white text-black' : 'border-white/30 text-netflix-muted hover:border-white hover:text-white'
           }`}
         >
@@ -64,7 +64,7 @@ const ContinueWatchingGrid: React.FC<{ onSelect?: (item: WatchProgressItem) => v
         value={sort}
         onChange={(e) => setSort(e.target.value as 'recent' | 'az')}
         aria-label="Sort Continue Watching"
-        className="ml-1 cursor-pointer rounded-full border border-white/30 bg-transparent px-2 py-0.5 text-xs text-netflix-muted hover:border-white hover:text-white"
+        className="ml-1 cursor-pointer rounded-full border border-white/30 bg-transparent px-2 py-0.5 text-xs max-sm:py-1.5 text-netflix-muted hover:border-white hover:text-white"
       >
         <option value="recent" className="bg-netflix-card">Recent</option>
         <option value="az" className="bg-netflix-card">A–Z</option>
