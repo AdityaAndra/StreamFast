@@ -17,6 +17,7 @@ export type Route =
   | { name: 'title'; mediaType: 'movie' | 'tv'; id: number; play: boolean }
   | { name: 'explore' }
   | { name: 'languages'; search: string }
+  | { name: 'calendar' }
   | { name: 'browse'; search: string }
   | { name: 'brands'; kind: BrandKind }
   | { name: 'company'; key: string; search: string }
@@ -309,6 +310,7 @@ export const parseRoute = (loc: string): Route => {
   if (path === '/search') return { name: 'search', q: url.searchParams.get('q') || '' };
   if (path === '/explore' || path === '/categories') return { name: 'explore' };
   if (path === '/languages' || path === '/browse-by-languages') return { name: 'languages', search: url.search };
+  if (path === '/calendar') return { name: 'calendar' };
   if (path === '/browse') return { name: 'browse', search: url.search };
   if (path === '/login' || path === '/signin') return { name: 'login', next: safeNext(url.searchParams.get('next')) };
   if (path === '/signup') return { name: 'signup', next: safeNext(url.searchParams.get('next')) };
