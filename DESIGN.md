@@ -62,7 +62,7 @@ When the scale was made, five greys that were 1 or 2 steps apart were merged int
 
 - **Rows** (`.nf-row`): title on the left, row controls on the right. When they don't fit on one line the controls move under the title. Arrows and page dots only appear for mouse users; touch users scroll the row natively.
 - **Cards** (`.nf-card`): 16:9 artwork with the title logo, lift 3px on hover (mouse only), open a hover preview after a moment.
-- **Hero** (`.nf-hero`): full-width billboard on desktop, a rounded card on phones. Dots bottom-right on desktop (small bars 6px apart), centred under the buttons on phones with 24px tap spacing. Swipe to change slide on phones. On Movies and TV Shows the page title and Genres sit above the card (`.has-top`), which is made shorter so it ends where Home's does; only the card is the slideshow for screen readers.
+- **Hero** (`.nf-hero`): full-width billboard on desktop, a rounded card on phones. Dots bottom-right on desktop (small bars 6px apart), centred under the buttons on phones with 24px tap spacing. Swipe to change slide on phones. On Movies and TV Shows the page title and Genres sit above the card (`.has-top`), at the same card height as Home; only the card is the slideshow for screen readers.
 - **Genres** (`GenresMenu`): a show/hide list of links, not an app menu. On phones it spans the page width under the title row.
 - **Nav:** real links (`Link` from `utils/router`) in the header (logo included) and footer, pill highlight for the current page, items fold into More when space runs out.
 - **Focus:** a 2px white outline on anything focused from the keyboard.
