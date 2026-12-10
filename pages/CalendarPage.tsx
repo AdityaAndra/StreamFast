@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { SearchResult } from '../types';
 import ErrorState from '../components/ErrorState';
 import { BellIcon, ChevronLeftIcon, ChevronRightIcon } from '../components/Icons';
 import { useAppContext } from '../contexts/AppContext';
-import { getRegion, regionName } from '../utils/brands';
+import { getRegion, regionName, REGIONS, saveRegion } from '../utils/brands';
 import { CalData, CalItem, loadCalendar } from '../utils/calendar';
 import { getTitle, tmdbImage, titlePath } from '../utils/media';
 import { toggleReminder, useReminders } from '../utils/reminders';
@@ -71,6 +72,42 @@ const Card: React.FC<{ item: CalItem; mine: boolean }> = ({ item, mine }) => {
   );
 };
 
+/** Month view: hovering a day shows every title on it (mouse only; a tap just opens the day's list). */
+const PEEK_W = 280;
+const PEEK_MAX = 8;
+const Peek: React.FC<{ k: string; rect: DOMRect; items: CalItem[] }> = ({ k, rect, items }) => {
+  const d = dt(k);
+  const shown = items.slice(0, PEEK_MAX);
+  const below = rect.bottom + 8 + 48 + shown.length * 42 < window.innerHeight;
+  const left = Math.min(Math.max(8, rect.left + rect.width / 2 - PEEK_W / 2), window.innerWidth - PEEK_W - 8);
+  return (
+    <div
+      role="tooltip"
+      className="pointer-events-none fixed z-[60] rounded-lg bg-[#181818]/[0.98] p-3 shadow-[0_18px_50px_rgba(0,0,0,0.7)] ring-1 ring-white/10 animate-fade-in-fast"
+      style={{ width: PEEK_W, left, ...(below ? { top: rect.bottom + 8 } : { bottom: window.innerHeight - rect.top + 8 }) }}
+    >
+      <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#8c8c8c]">
+        {WD[d.getDay()]} {d.getDate()} {MO[d.getMonth()]} · {items.length} release{items.length === 1 ? '' : 's'}
+      </p>
+      <ul className="space-y-1.5">
+        {shown.map((x) => (
+          <li key={x.key} className="flex items-start gap-2">
+            <span className={`mt-[6px] h-2 w-2 flex-shrink-0 rounded-full ${x.media.media_type === 'tv' ? 'bg-white' : 'bg-netflix-red'}`} />
+            <span className="min-w-0">
+              <span className="block truncate text-[14px] font-medium text-white">{getTitle(x.media)}</span>
+              <span className="block truncate text-[12px] text-netflix-muted">
+                {x.badge ? `${x.badge} · ` : ''}
+                {x.media.media_type === 'tv' ? x.sub : x.label}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {items.length > shown.length && <p className="mt-2 text-[12px] text-netflix-muted">+{items.length - shown.length} more · click the day to see all</p>}
+    </div>
+  );
+};
+
 const Cards: React.FC<{ items: CalItem[]; mine: Set<string> }> = ({ items, mine }) => (
   <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
     {items.map((i) => (
@@ -83,7 +120,12 @@ const CalendarPage: React.FC = () => {
   const { continueWatchingList, myList } = useAppContext();
   const [view, setView] = useQueryParam('view', 'agenda');
   const [filter, setFilter] = useQueryParam('show', 'all');
-  const region = getRegion();
+  // The country is the site-wide one (same as "Streaming on"); changing it here saves it for the whole site.
+  const [region, setRegion] = useState(getRegion);
+  const changeRegion = (r: string) => {
+    saveRegion(r);
+    setRegion(r);
+  };
   const today = todayIso();
 
   const mineList = useMemo(() => {
@@ -159,7 +201,15 @@ const CalendarPage: React.FC = () => {
 
   // Month view: picking a day glides down to that day's list.
   const detailRef = useRef<HTMLDivElement>(null);
+  const [peek, setPeek] = useState<{ k: string; rect: DOMRect } | null>(null);
+  useEffect(() => {
+    if (!peek) return;
+    const off = () => setPeek(null);
+    window.addEventListener('scroll', off, { passive: true });
+    return () => window.removeEventListener('scroll', off);
+  }, [peek]);
   const pickDay = (k: string) => {
+    setPeek(null);
     setSelected(k);
     requestAnimationFrame(() => {
       const el = detailRef.current;
@@ -250,6 +300,10 @@ const CalendarPage: React.FC = () => {
                   key={k}
                   type="button"
                   onClick={() => pickDay(k)}
+                  onMouseEnter={(e) => {
+                    if (its.length && window.matchMedia('(hover: hover)').matches) setPeek({ k, rect: e.currentTarget.getBoundingClientRect() });
+                  }}
+                  onMouseLeave={() => setPeek((p) => (p?.k === k ? null : p))}
                   aria-pressed={k === selected}
                   aria-label={`${dt(k).getDate()} ${MO[dt(k).getMonth()]}, ${its.length} release${its.length === 1 ? '' : 's'}`}
                   className={`flex min-h-[118px] flex-col items-start justify-start rounded p-1.5 text-left transition-colors ${out ? 'opacity-35' : ''} ${k === selected ? 'bg-[#262626]' : 'bg-[#1a1a1a] hover:bg-[#202020]'} ${k === today ? 'ring-1 ring-netflix-red' : ''}`}
@@ -273,6 +327,7 @@ const CalendarPage: React.FC = () => {
           </h2>
           {sel.length ? <Cards items={sel} mine={mine} /> : <p className="text-[15px] text-netflix-muted">Nothing on this day. Pick another date.</p>}
         </div>
+        {peek && (byDay.get(peek.k) || []).length > 0 && createPortal(<Peek k={peek.k} rect={peek.rect} items={byDay.get(peek.k) || []} />, document.body)}
       </>
     );
   };
@@ -297,6 +352,16 @@ const CalendarPage: React.FC = () => {
             {f.label}
           </button>
         ))}
+        <label className="ml-auto flex items-center gap-2 text-[13px] text-netflix-muted">
+          Country
+          <select aria-label="Country" value={region} onChange={(e) => changeRegion(e.target.value)} className="nf-select is-active !text-[14px] !font-semibold">
+            {REGIONS.map(([c, n]) => (
+              <option key={c} value={c}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       {failed && !parts.length ? (
         <ErrorState message="We couldn't load the calendar right now." onRetry={() => setFailed(false)} />
