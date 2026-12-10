@@ -77,8 +77,14 @@ const PEEK_W = 280;
 const PEEK_MAX = 8;
 const Peek: React.FC<{ k: string; rect: DOMRect; items: CalItem[] }> = ({ k, rect, items }) => {
   const d = dt(k);
-  const shown = items.slice(0, PEEK_MAX);
-  const below = rect.bottom + 8 + 48 + shown.length * 42 < window.innerHeight;
+  // Open below the day if it all fits there, else on the side with more room (under the fixed header),
+  // listing only as many titles as fit; the rest go into "+N more".
+  const need = 64 + Math.min(items.length, PEEK_MAX) * 42;
+  const spaceBelow = window.innerHeight - rect.bottom - 16;
+  const spaceAbove = rect.top - HEADER_SPACE - 8;
+  const below = need <= spaceBelow || spaceBelow >= spaceAbove;
+  const fit = Math.max(1, Math.floor(((below ? spaceBelow : spaceAbove) - 64) / 42));
+  const shown = items.slice(0, Math.min(PEEK_MAX, fit));
   const left = Math.min(Math.max(8, rect.left + rect.width / 2 - PEEK_W / 2), window.innerWidth - PEEK_W - 8);
   return (
     <div
