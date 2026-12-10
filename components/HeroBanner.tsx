@@ -176,6 +176,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
   const blocked = usePreviewsBlocked(PREVIEW_LEVEL.billboard);
   const tabHidden = usePageHidden();
   const cardRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
   // Mostly scrolled out of view: the trailer (and the slideshow) wait.
@@ -263,11 +264,26 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
       </div>
       {top && <div className="nf-hero-top">{top}</div>}
 
+      {/* Hover pauses only for a mouse (a tap must not freeze the slideshow on phones). Swipe changes slide. */}
       <div
         ref={cardRef}
         className="nf-hero-card"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(document.hidden)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(document.hidden)}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          swipeRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const s = swipeRef.current;
+          swipeRef.current = null;
+          const t = e.changedTouches[0];
+          if (!s || !t || slides.length < 2) return;
+          const dx = t.clientX - s.x;
+          const dy = t.clientY - s.y;
+          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+          setIndex((i) => (i + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
+        }}
         onFocus={() => setFocusInside(true)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusInside(false);
@@ -358,7 +374,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ items, top }) => {
                 onClick={() => setIndex(i)}
                 aria-label={`Show ${getTitle(slide)}`}
                 aria-current={i === index}
-                className="group py-2"
+                className="group flex h-6 items-center px-[10px]"
               >
                 <span className={`relative block h-[4px] overflow-hidden rounded-full bg-white/30 transition-[width,background-color] duration-500 ease-out-expo ${i === index ? 'w-7' : 'w-[4px] group-hover:bg-white/60'}`}>
                   {i === index && (
