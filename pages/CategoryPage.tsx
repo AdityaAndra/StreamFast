@@ -27,7 +27,7 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ id, heading, loadHero, rows
   const shuffled = React.useMemo(() => shuffleRows(rows), [rows]);
 
   const titleRow = (
-    <div className="flex flex-wrap items-center gap-[max(14px,1.4vw)]">
+    <div className="relative flex flex-wrap items-center gap-[max(14px,1.4vw)]">
       <h1 className="nf-row-title">{heading}</h1>
       {mediaType && <GenresMenu mediaType={mediaType} />}
     </div>
