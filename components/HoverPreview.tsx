@@ -308,7 +308,7 @@ const PreviewCard: React.FC<{ req: PreviewRequest; closing: boolean; onClose: ()
     >
       {/* Picture (click = play), the trailer over it, then the shade / logo / progress on top.
           The trailer and the overlays never take the pointer, so clicks still reach the picture. */}
-      <div className="relative aspect-video w-full overflow-hidden bg-[#232323]">
+      <div className="relative aspect-video w-full overflow-hidden bg-netflix-elevated">
         <button
           type="button"
           onClick={play}

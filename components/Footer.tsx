@@ -67,7 +67,7 @@ const ExtLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, 
 const Footer: React.FC<FooterProps> = ({ onThemeSelect, onExport, onNavigate }) => (
   // Per explicit request: don't use the site's full 4% gutter-to-gutter width here — keep a centered 70%
   // column with 15% empty margin on each side instead (w-[70%] mx-auto, independent of --nf-gutter).
-  <footer className="pb-10 pt-16 text-[13px] text-[#808080]">
+  <footer className="pb-10 pt-16 text-[13px] text-netflix-gray">
     <div className="mx-auto w-[70%]">
     {/* Open source + bug reports. Buttons use the dedicated .nf-footer-btn style (small, quiet) -- NOT .nf-btn,
         which is the big hero CTA class (Play/More Info). A stale CDN read of this file earlier in the session

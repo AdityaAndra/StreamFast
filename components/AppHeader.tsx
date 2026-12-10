@@ -321,7 +321,7 @@ const DesktopNav: React.FC<{ active: NavView | null; searchOpen: boolean; search
                             </button>
                         </div>
                         {menu && hidden.length > 0 && (
-                                <ul role="menu" className="absolute left-0 top-full z-50 mt-3 min-w-[13rem] overflow-hidden rounded-lg border border-white/10 bg-[#181818]/[0.98] py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.7)] animate-dropdown-in">
+                                <ul role="menu" className="absolute left-0 top-full z-50 mt-3 min-w-[13rem] overflow-hidden rounded-lg border border-white/10 bg-netflix-card/[0.98] py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.7)] animate-dropdown-in">
                                     {hidden.map((item) => (
                                         <li key={item.id} role="none">
                                             <Link
@@ -329,7 +329,7 @@ const DesktopNav: React.FC<{ active: NavView | null; searchOpen: boolean; search
                                                 role="menuitem"
                                                 onClick={() => setMenu(false)}
                                                 aria-current={active === item.id ? 'page' : undefined}
-                                                className={`block w-full px-4 py-2.5 text-left text-[15px] transition-colors hover:bg-white/[0.08] ${active === item.id ? 'font-bold text-white' : 'text-[#e5e5e5]'}`}
+                                                className={`block w-full px-4 py-2.5 text-left text-[15px] transition-colors hover:bg-white/[0.08] ${active === item.id ? 'font-bold text-white' : 'text-netflix-text'}`}
                                             >
                                                 {item.label}
                                             </Link>
