@@ -31,6 +31,7 @@ export interface CalData {
 const DAYS_AHEAD = 60;
 const POPULAR_SHOWS = 12;
 const CACHE_KEY = 'sf_calendar_cache';
+const CACHE_VERSION = 2;
 const CACHE_MS = 6 * 60 * 60 * 1000;
 const HIDDEN_TV_GENRES = '10767,10763,10766'; // Talk, News, Soap
 
@@ -54,7 +55,7 @@ export const loadCalendar = async (region: string, mine: SearchResult[]): Promis
   const today = todayIso();
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    if (c && c.region === region && c.mineKey === mineKey && c.today === today && Date.now() - c.at < CACHE_MS) return c.data;
+    if (c && c.v === CACHE_VERSION && c.region === region && c.mineKey === mineKey && c.today === today && Date.now() - c.at < CACHE_MS) return c.data;
   } catch {
     /* ignore */
   }
@@ -66,7 +67,8 @@ export const loadCalendar = async (region: string, mine: SearchResult[]): Promis
 
   // Movies: theatrical releases in your region (TMDB gives the regional date when region is set).
   const movieParams = { region, 'release_date.gte': from, 'release_date.lte': to, with_release_type: '2|3', 'vote_count.gte': '0' };
-  const pages = await Promise.all(['1', '2'].map((page) => discover('movie', { ...movieParams, page }).catch(() => [] as SearchResult[])));
+  // Page 1 has to load (otherwise the page shows an error with Try again, and nothing is saved); page 2 is a bonus.
+  const pages = await Promise.all([discover('movie', { ...movieParams, page: '1' }), discover('movie', { ...movieParams, page: '2' }).catch(() => [] as SearchResult[])]);
   const seenMovies = new Set<number>();
   for (const m of pages.flat()) {
     if (m.media_type !== 'movie' || seenMovies.has(m.id) || !m.release_date) continue;
@@ -84,7 +86,7 @@ export const loadCalendar = async (region: string, mine: SearchResult[]): Promis
   }
 
   // Shows: yours, then popular shows with an episode coming up.
-  const popular = await discover('tv', { 'air_date.gte': today, 'air_date.lte': to, 'vote_count.gte': '100', without_genres: HIDDEN_TV_GENRES }).catch(() => [] as SearchResult[]);
+  const popular = await discover('tv', { 'air_date.gte': today, 'air_date.lte': to, 'vote_count.gte': '100', without_genres: HIDDEN_TV_GENRES });
   const shows = new Map<number, true>();
   for (const s of mine) if (s.media_type === 'tv') shows.set(s.id, true);
   for (const s of popular.slice(0, POPULAR_SHOWS)) shows.set(s.id, true);
@@ -112,7 +114,7 @@ export const loadCalendar = async (region: string, mine: SearchResult[]): Promis
     items: items.filter((i) => !seenKeys.has(i.key) && seenKeys.add(i.key)).sort((a, b) => a.date.localeCompare(b.date) || b.media.popularity - a.media.popularity),
   };
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ region, mineKey, today, at: Date.now(), data }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ v: CACHE_VERSION, region, mineKey, today, at: Date.now(), data }));
   } catch {
     /* ignore */
   }
