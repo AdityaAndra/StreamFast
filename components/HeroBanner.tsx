@@ -55,6 +55,7 @@ const Meta: React.FC<{ item: SearchResult }> = ({ item }) => {
     lengthOf(data),
     certificationOf(data),
   ].filter(Boolean) as string[];
+  const groups = parts.length > 1 ? [...parts.slice(0, -2).map((p) => [p]), parts.slice(-2)] : [parts];
   const hasImdb = useHasImdb(item);
   useEffect(() => {
     if (data && item.media_type === 'movie') seedRelease(item.id, (data as any).release_dates?.results);
@@ -66,11 +67,17 @@ const Meta: React.FC<{ item: SearchResult }> = ({ item }) => {
     <div className="nf-hero-meta">
       <ImdbRating item={item} size="md" />
       {hasImdb && <span className="nf-dot" aria-hidden="true" />}
-      {parts.map((p, i) => (
-        <React.Fragment key={`${p}-${i}`}>
-          {i > 0 && <span className="nf-dot" aria-hidden="true" />}
-          <span>{p}</span>
-        </React.Fragment>
+      {/* Each dot stays with the detail after it, and the last two details stay together, so a line never
+          ends on a dot and a short detail (the age rating) never sits alone on a line. */}
+      {groups.map((g, gi) => (
+        <span key={`${g.join('|')}-${gi}`} className="inline-flex items-center gap-[0.55em] whitespace-nowrap">
+          {g.map((p, k) => (
+            <React.Fragment key={`${p}-${k}`}>
+              {(gi > 0 || k > 0) && <span className="nf-dot" aria-hidden="true" />}
+              <span>{p}</span>
+            </React.Fragment>
+          ))}
+        </span>
       ))}
       {cam && (
         <>
