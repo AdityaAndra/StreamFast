@@ -102,6 +102,8 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### ⌨️ Accessible
 - Keyboard friendly: windows close with Escape, focus stays inside open windows, rows slide to the card you Tab to, and every card and button can be reached without a mouse
 - Clear focus outlines and labels for screen readers
+- Respects the device's "reduce motion" setting: nothing zooms or slides, the billboard starts paused and trailers don't play by themselves (both can be turned back on)
+- On touch screens, small links and buttons get a 44px tap area; the nav and footer are real links, so they open in a new tab too
 
 ---
 
@@ -195,6 +197,8 @@ public/
   sitemap.xml      The site's static routes, for Google and other crawlers
 .github/workflows/ Type check on every push, hourly keep-awake check, daily ratings rebuild
 index.html         App page (also moves saved lists over from the old address, canonical tag + structured data)
+tailwind.colors.js The site's colours, in one place (Tailwind classes, index.css and app code all read them)
+DESIGN.md          Design system: colours, type, spacing, motion and patterns
 vercel.json        Builds and serves only public/bridge.html as the legacy address's output
 ~~~
 

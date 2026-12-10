@@ -24,14 +24,14 @@
 
 html {
   font-size: 16px;
-  background: theme('colors.netflix-bg');
+  background: theme(colors.netflix-bg);
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
 }
 body {
-  background: theme('colors.netflix-bg');
-  color: theme('colors.netflix-text');
+  background: theme(colors.netflix-bg);
+  color: theme(colors.netflix-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'cv11', 'ss01';
@@ -39,34 +39,34 @@ body {
 }
 input, button, select, textarea { font-family: inherit; }
 img { -webkit-user-drag: none; }
-::selection { background: rgba(229, 9, 20, 0.6); color: #fff; }
+::selection { background: theme(colors.netflix-red / 60%); color: theme(colors.white); }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: theme('colors.netflix-bg'); }
-::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #595959; }
+::-webkit-scrollbar-track { background: theme(colors.netflix-bg); }
+::-webkit-scrollbar-thumb { background: theme(colors.netflix-grey.700); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: theme(colors.netflix-grey.550); }
 
 :focus { outline: none; }
-:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid theme(colors.white); outline-offset: 2px; border-radius: 4px; }
 /* Dialogs and panels get focus so the keyboard starts inside them; they aren't buttons, so no white frame. */
 [tabindex="-1"]:focus-visible, [role="dialog"]:focus-visible, main:focus-visible { outline: none; }
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-.text-shadow-netflix { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+.text-shadow-netflix { text-shadow: 0 1px 4px theme(colors.black / 45%); }
 .page-in { animation: nf-fade 0.3s ease-out both; }
 @keyframes nf-fade { from { opacity: 0; } to { opacity: 1; } }
 
 @keyframes scroll-gradient { to { background-position: 200% center; } }
 .animated-title {
-  background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #84cc16, #22c55e, #10b981, #06b6d4, #3b82f6, #8b5cf6, #d946ef, #ec4899, #ef4444);
+  background: linear-gradient(90deg, theme(colors.red.500), theme(colors.orange.500), theme(colors.yellow.500), theme(colors.lime.500), theme(colors.green.500), theme(colors.emerald.500), theme(colors.cyan.500), theme(colors.blue.500), theme(colors.violet.500), theme(colors.fuchsia.500), theme(colors.pink.500), theme(colors.red.500));
   background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: scroll-gradient 4s linear infinite;
 }
 
 /* ============ Skeletons (Netflix-style staggered pulse) ============ */
 .nf-skel {
-  background: theme('colors.netflix-elevated');
+  background: theme(colors.netflix-elevated);
   border-radius: 4px;
   animation: nf-pulse 1.6s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * 0.12s);
@@ -86,7 +86,7 @@ img { -webkit-user-drag: none; }
 }
 .nf-row-title {
   font-size: max(18px, 1.5625vw); font-weight: 500; line-height: 1.3;
-  color: #fff; letter-spacing: -0.005em;
+  color: theme(colors.white); letter-spacing: -0.005em;
 }
 .nf-row-title a { color: inherit; }
 /* Netflix's own /latest page uses a smaller row-title size than Home/Movies/TV — measured 21.504px at 1536px viewport. */
@@ -106,55 +106,55 @@ img { -webkit-user-drag: none; }
 .nf-arrow {
   position: absolute; top: 0; bottom: 0; z-index: 20; width: var(--nf-gutter);
   display: flex; align-items: center; justify-content: center;
-  background: rgba(20, 20, 20, 0.5); color: #fff;
+  background: theme(colors.netflix-bg / 50%); color: theme(colors.white);
   opacity: 0; transition: opacity 0.2s ease, background-color 0.2s ease;
 }
 .nf-arrow.left { left: 0; border-radius: 0 4px 4px 0; }
 .nf-arrow.right { right: 0; border-radius: 4px 0 0 4px; }
 .nf-row:hover .nf-arrow, .nf-arrow:focus-visible { opacity: 1; }
-.nf-arrow:hover { background: rgba(20, 20, 20, 0.7); }
+.nf-arrow:hover { background: theme(colors.netflix-bg / 70%); }
 .nf-arrow svg { width: 2.2vw; min-width: 22px; height: auto; transition: transform 0.12s ease-out; }
 .nf-arrow:hover svg { transform: scale(1.25); }
 
 .nf-pager { display: flex; gap: 2px; opacity: 0; transition: opacity 0.3s; }
 .nf-row:hover .nf-pager { opacity: 1; }
-.nf-pager span { width: 12px; height: 2px; background: #4d4d4d; transition: background-color 0.3s; }
-.nf-pager span.on { background: #aaa; }
+.nf-pager span { width: 12px; height: 2px; background: theme(colors.netflix-grey.600); transition: background-color 0.3s; }
+.nf-pager span.on { background: theme(colors.netflix-grey.250); }
 /* Narrow windows: no room for the hover-only page dots next to the title. */
 @media (max-width: 639px) { .nf-pager { display: none; } }
 
 /* ============ Cards ============ */
 .nf-card {
   position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
-  border-radius: max(8px, 0.78vw); overflow: hidden; background: theme('colors.netflix-elevated'); cursor: pointer;
+  border-radius: max(8px, 0.78vw); overflow: hidden; background: theme(colors.netflix-elevated); cursor: pointer;
 }
 .nf-card.is-poster { aspect-ratio: 2 / 3; }
 .nf-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s ease; }
 .nf-art.is-loaded { opacity: 1; }
-.nf-card-shade { position: absolute; inset: 0; background: linear-gradient(25deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 45%, transparent 70%); pointer-events: none; }
+.nf-card-shade { position: absolute; inset: 0; background: linear-gradient(25deg, theme(colors.black / 60%) 0%, theme(colors.black / 15%) 45%, transparent 70%); pointer-events: none; }
 .nf-card-logo {
   position: absolute; left: 7%; bottom: 9%; max-width: 62%; max-height: 42%;
   object-fit: contain; object-position: left bottom;
-  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 1px 5px theme(colors.black / 55%));
   opacity: 0; transition: opacity 0.35s ease;
 }
 .nf-card-logo.is-loaded { opacity: 1; }
 .nf-card-logo.is-tall { max-height: 58%; max-width: 40%; }
 .nf-card-title {
   position: absolute; left: 7%; right: 7%; bottom: 9%;
-  font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; color: #fff;
+  font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; color: theme(colors.white);
   font-size: max(12px, 1.15vw);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 8px theme(colors.black / 60%);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.nf-card-hover { position: absolute; inset: 0; background: rgba(255, 255, 255, 0); transition: background-color 0.25s; pointer-events: none; }
-.nf-card:hover .nf-card-hover { background: rgba(255, 255, 255, 0.05); }
+.nf-card-hover { position: absolute; inset: 0; background: theme(colors.white / 0%); transition: background-color 0.25s; pointer-events: none; }
+.nf-card:hover .nf-card-hover { background: theme(colors.white / 5%); }
 
 .nf-top10-badge {
   position: absolute; top: 0; left: 0; width: 13%; max-width: 27px; aspect-ratio: 0.72;
-  background: theme('colors.netflix-red'); color: #fff; border-radius: 0 0 2px 2px;
+  background: theme(colors.netflix-red); color: theme(colors.white); border-radius: 0 0 2px 2px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-weight: 800; line-height: 0.9; letter-spacing: -0.02em; box-shadow: 0 0 6px rgba(0,0,0,0.35);
+  font-weight: 800; line-height: 0.9; letter-spacing: -0.02em; box-shadow: 0 0 6px theme(colors.black / 35%);
 }
 .nf-top10-badge small { font-size: max(5px, 0.36vw); }
 .nf-top10-badge b { font-size: max(10px, 0.72vw); }
@@ -166,7 +166,7 @@ img { -webkit-user-drag: none; }
 .nf-top10-poster { position: relative; width: 50%; flex-shrink: 0; }
 /* .nf-card.is-poster is shared with other poster-variant cards sitewide (fixed 2:3 ratio); Top 10's own
    half-of-item box isn't 2:3 (measured 139.275x198.95px live — ~0.7:1), so override it here only. */
-.nf-top10-poster .nf-card.is-poster { aspect-ratio: auto; width: 100%; height: 100%; border-radius: 4px; box-shadow: -10px 0 22px -6px rgba(0, 0, 0, 0.65); }
+.nf-top10-poster .nf-card.is-poster { aspect-ratio: auto; width: 100%; height: 100%; border-radius: 4px; box-shadow: -10px 0 22px -6px theme(colors.black / 65%); }
 .nf-top10-poster .nf-art { object-fit: cover; }
 .nf-top10-poster .nf-recent-badge { font-size: max(10px, 0.78vw); padding: 0.3em 0.7em; }
 
@@ -180,11 +180,11 @@ img { -webkit-user-drag: none; }
   position: absolute; inset: 0; pointer-events: none;
   /* bottom fade listed first so it paints on top (no seam where the page begins) */
   background:
-    linear-gradient(180deg, rgba(20,20,20,0) 58%, rgba(20,20,20,0.18) 68%, rgba(20,20,20,0.6) 82%, theme('colors.netflix-bg') 99%),
-    linear-gradient(77deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.22) 42%, rgba(0,0,0,0) 85%);
+    linear-gradient(180deg, theme(colors.netflix-bg / 0%) 58%, theme(colors.netflix-bg / 18%) 68%, theme(colors.netflix-bg / 60%) 82%, theme(colors.netflix-bg) 99%),
+    linear-gradient(77deg, theme(colors.black / 62%) 0%, theme(colors.black / 22%) 42%, theme(colors.black / 0%) 85%);
 }
 @media (max-width: 640px) {
-  .nf-billboard-vignette { background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(20,20,20,0.4) 65%, theme('colors.netflix-bg') 98%); }
+  .nf-billboard-vignette { background: linear-gradient(180deg, theme(colors.black / 35%) 0%, theme(colors.black / 0%) 30%, theme(colors.netflix-bg / 40%) 65%, theme(colors.netflix-bg) 98%); }
 }
 /* Slide change: the billboard's logo, details, description and buttons fade up one after another (.sf-rise). */
 .nf-billboard-swap { position: relative; }
@@ -194,21 +194,21 @@ img { -webkit-user-drag: none; }
 
 /* ============ Hover preview (mini modal) ============ */
 .nf-preview {
-  position: fixed; z-index: 45; overflow: hidden; border-radius: 6px; background: theme('colors.netflix-card');
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+  position: fixed; z-index: 45; overflow: hidden; border-radius: 6px; background: theme(colors.netflix-card);
+  box-shadow: 0 3px 10px theme(colors.black / 75%);
   transform-origin: 0 0; will-change: transform, opacity; backface-visibility: hidden;
   transition: transform 0.46s var(--sf-spring), opacity 0.2s ease;
 }
 .nf-preview.is-closing { transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease-in; pointer-events: none; }
 .nf-circle {
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 2.4em; height: 2.4em; border-radius: 9999px; border: 2px solid rgba(255,255,255,0.5);
-  background: rgba(42, 42, 42, 0.6); color: #fff; transition: border-color 0.15s, background-color 0.15s, transform 0.45s var(--sf-spring-soft);
+  width: 2.4em; height: 2.4em; border-radius: 9999px; border: 2px solid theme(colors.white / 50%);
+  background: theme(colors.netflix-grey.850 / 60%); color: theme(colors.white); transition: border-color 0.15s, background-color 0.15s, transform 0.45s var(--sf-spring-soft);
 }
-.nf-circle:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+.nf-circle:hover { border-color: theme(colors.white); background: theme(colors.white / 10%); }
 .nf-circle:active { transform: scale(0.92); transition-duration: 0.15s, 0.15s, 0.08s; }
-.nf-circle.is-primary { background: #fff; border-color: #fff; color: #000; }
-.nf-circle.is-primary:hover { background: rgba(255,255,255,0.8); }
+.nf-circle.is-primary { background: theme(colors.white); border-color: theme(colors.white); color: theme(colors.black); }
+.nf-circle.is-primary:hover { background: theme(colors.white / 80%); }
 
 /* ============ Buttons ============ */
 .nf-btn {
@@ -219,10 +219,10 @@ img { -webkit-user-drag: none; }
 }
 .nf-btn:active { transform: scale(0.96); transition-duration: 0.2s, 0.08s; }
 .nf-btn svg { width: 1.3em; height: 1.3em; margin-left: -0.2em; }
-.nf-btn-white { background: #fff; color: #000; }
-.nf-btn-white:hover { background: rgba(255, 255, 255, 0.82); }
-.nf-btn-grey { background: rgba(128, 128, 128, 0.4); color: #fff; }
-.nf-btn-grey:hover { background: rgba(128, 128, 128, 0.5); }
+.nf-btn-white { background: theme(colors.white); color: theme(colors.black); }
+.nf-btn-white:hover { background: theme(colors.white / 82%); }
+.nf-btn-grey { background: theme(colors.netflix-gray / 40%); color: theme(colors.white); }
+.nf-btn-grey:hover { background: theme(colors.netflix-gray / 50%); }
 
 /* Small, quiet utility-link button — distinct from .nf-btn on purpose. .nf-btn is a prominent CTA (Play /
    More Info on the hero): fixed min-height 42px, 15px+ bold text, scales up with viewport. That register is
@@ -232,17 +232,17 @@ img { -webkit-user-drag: none; }
   display: inline-flex; align-items: center; gap: 0.35em;
   height: 28px; padding: 0 11px; border-radius: 9999px;
   font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1;
-  background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.85);
-  border: 0.8px solid rgba(255, 255, 255, 0.1);
+  background: theme(colors.white / 6%); color: theme(colors.white / 85%);
+  border: 0.8px solid theme(colors.white / 10%);
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-.nf-footer-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.18); }
+.nf-footer-btn:hover { background: theme(colors.white / 12%); border-color: theme(colors.white / 18%); }
 .nf-footer-btn:active { transform: scale(0.96); }
 .nf-footer-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
-.nf-footer-btn.is-primary { background: rgba(255, 255, 255, 0.92); color: #000; border-color: transparent; }
-.nf-footer-btn.is-primary:hover { background: #fff; }
+.nf-footer-btn.is-primary { background: theme(colors.white / 92%); color: theme(colors.black); border-color: transparent; }
+.nf-footer-btn.is-primary:hover { background: theme(colors.white); }
 
-/* Motion is intentionally kept on even when the OS asks to reduce it (user preference). */
+/* Devices that ask for less motion get calmer versions of all of this: see "Reduced motion" at the end of this file. */
 
 /* ============ Premium motion ============ */
 /* Staggered fade-up: give each piece --d: 0, 1, 2… (80ms apart). "backwards" only fills the start, so hover /
@@ -255,8 +255,8 @@ img { -webkit-user-drag: none; }
 /* Row cards lift a little under the pointer (before the hover preview opens). */
 @media (hover: hover) and (pointer: fine) {
   a.nf-card { transition: transform 0.45s var(--nf-out), box-shadow 0.45s ease; }
-  a.nf-card:hover { transform: translate3d(0, -3px, 0); box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.9); }
-  .nf-top10-poster a.nf-card:hover { box-shadow: -10px 0 22px -6px rgba(0, 0, 0, 0.65), 0 14px 28px -14px rgba(0, 0, 0, 0.9); }
+  a.nf-card:hover { transform: translate3d(0, -3px, 0); box-shadow: 0 14px 28px -14px theme(colors.black / 90%); }
+  .nf-top10-poster a.nf-card:hover { box-shadow: -10px 0 22px -6px theme(colors.black / 65%), 0 14px 28px -14px theme(colors.black / 90%); }
 }
 
 /* ============ Trailer previews (components/TrailerPreview.tsx) ============ */
@@ -269,11 +269,11 @@ img { -webkit-user-drag: none; }
 /* Netflix's round speaker / replay button. */
 .sf-sound-btn {
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 2.75em; height: 2.75em; border-radius: 9999px; color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.7); background: rgba(20, 20, 20, 0.35);
+  width: 2.75em; height: 2.75em; border-radius: 9999px; color: theme(colors.white);
+  border: 1px solid theme(colors.white / 70%); background: theme(colors.netflix-bg / 35%);
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.45s var(--sf-spring-soft);
 }
-.sf-sound-btn:hover { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
+.sf-sound-btn:hover { background: theme(colors.white / 16%); border-color: theme(colors.white); }
 .sf-sound-btn:active { transform: scale(0.9); transition-duration: 0.2s, 0.2s, 0.08s; }
 .sf-sound-btn svg { width: 54%; height: 54%; }
 
@@ -337,7 +337,7 @@ html.sf-scrolling .nf-row, html.sf-scrolling main a { pointer-events: none; }
 
 /* ============ Row "View all" (Netflix "Explore All") ============ */
 .nf-row-link { display: inline-flex; align-items: baseline; gap: 0.6em; color: inherit; }
-.nf-viewall { display: inline-flex; align-items: center; gap: 0.1em; font-size: 0.6em; font-weight: 600; color: #54b9c5; white-space: nowrap; }
+.nf-viewall { display: inline-flex; align-items: center; gap: 0.1em; font-size: 0.6em; font-weight: 600; color: theme(colors.netflix-link); white-space: nowrap; }
 .nf-viewall svg { width: 1.15em; height: 1.15em; transition: transform 0.3s var(--nf-out); }
 .nf-row-link:hover .nf-viewall svg { transform: translate3d(3px, 0, 0); }
 @media (hover: hover) and (pointer: fine) {
@@ -351,69 +351,69 @@ html.sf-scrolling .nf-row, html.sf-scrolling main a { pointer-events: none; }
 /* ============ Brand tiles (studios / production houses / streaming / franchises) ============ */
 .nf-brand {
   position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9;
-  border-radius: 6px; overflow: hidden; background: linear-gradient(155deg, #3a3a3a 0%, #242424 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 10px rgba(0, 0, 0, 0.4);
+  border-radius: 6px; overflow: hidden; background: linear-gradient(155deg, theme(colors.netflix-grey.700) 0%, theme(colors.netflix-elevated) 100%);
+  box-shadow: inset 0 0 0 1px theme(colors.white / 8%), 0 2px 10px theme(colors.black / 40%);
   transition: transform 0.35s var(--nf-out), box-shadow 0.35s ease;
 }
-.nf-brand:hover { transform: scale(1.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 28px rgba(0, 0, 0, 0.55); }
+.nf-brand:hover { transform: scale(1.05); box-shadow: inset 0 0 0 1px theme(colors.white / 10%), 0 10px 28px theme(colors.black / 55%); }
 .nf-brand img { max-width: 66%; max-height: 50%; object-fit: contain; opacity: 0; transition: opacity 0.35s ease; }
 .nf-brand img.is-loaded { opacity: 1; }
 /* Plain black/near-black logo art — invert to white so it reads on our dark card. Never applied to logos
    with real color/gradient art. Ported from main's dark-card treatment (was missing on this branch). */
 .nf-brand img.is-mono { filter: invert(1); }
-.nf-brand-name { font-weight: 800; letter-spacing: -0.02em; color: #e8e8e8; font-size: max(13px, 1.05vw); text-align: center; padding: 0 10%; line-height: 1.1; }
-.nf-brand.is-dark { background: radial-gradient(120% 130% at 25% 15%, #333 0%, #1a1a1a 55%, #111 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+.nf-brand-name { font-weight: 800; letter-spacing: -0.02em; color: theme(colors.netflix-grey.50); font-size: max(13px, 1.05vw); text-align: center; padding: 0 10%; line-height: 1.1; }
+.nf-brand.is-dark { background: radial-gradient(120% 130% at 25% 15%, theme(colors.netflix-grey.750) 0%, theme(colors.netflix-grey.920) 55%, theme(colors.netflix-grey.970) 100%); box-shadow: inset 0 0 0 1px theme(colors.white / 7%); }
 /* Streaming-service logos without a verified transparent source are opaque square app icons (checked
    pixel-by-pixel: zero transparent pixels on every provider tested before this). Shown directly on the
    same dark card as the plain logos, near full-bleed, no ring and no caption — the icon's own art already
    names the service. Applies to any provider that falls back to this treatment, including ones added later. */
 .nf-brand.is-dark img { max-width: 86%; max-height: 72%; }
-.nf-franchise-name { position: absolute; left: 7%; right: 7%; bottom: 9%; font-weight: 900; letter-spacing: -0.02em; line-height: 1.02; color: #fff; font-size: max(14px, 1.3vw); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65); }
+.nf-franchise-name { position: absolute; left: 7%; right: 7%; bottom: 9%; font-weight: 900; letter-spacing: -0.02em; line-height: 1.02; color: theme(colors.white); font-size: max(14px, 1.3vw); text-shadow: 0 2px 10px theme(colors.black / 65%); }
 /* Franchise title logos (rows, the /franchises grid and the franchise page). */
-.nf-card-shade.has-logo { background: linear-gradient(20deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.35) 42%, transparent 72%); }
-.nf-franchise-logo { position: absolute; left: 7%; bottom: 10%; width: auto; height: auto; max-width: 62%; max-height: 44%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.7)); opacity: 0; transform: translateY(4px); transition: opacity 0.4s ease, transform 0.5s var(--nf-out); pointer-events: none; }
+.nf-card-shade.has-logo { background: linear-gradient(20deg, theme(colors.black / 78%) 0%, theme(colors.black / 35%) 42%, transparent 72%); }
+.nf-franchise-logo { position: absolute; left: 7%; bottom: 10%; width: auto; height: auto; max-width: 62%; max-height: 44%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 2px 8px theme(colors.black / 70%)); opacity: 0; transform: translateY(4px); transition: opacity 0.4s ease, transform 0.5s var(--nf-out); pointer-events: none; }
 .nf-franchise-logo.is-loaded { opacity: 1; transform: none; }
 .nf-card:hover .nf-franchise-logo.is-loaded { transform: scale(1.03); transform-origin: left bottom; }
-.nf-franchise-hero-logo { display: block; width: auto; height: auto; max-width: min(100%, 34vw); max-height: clamp(90px, 13vw, 210px); object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.6)); opacity: 0; transition: opacity 0.6s ease; }
+.nf-franchise-hero-logo { display: block; width: auto; height: auto; max-width: min(100%, 34vw); max-height: clamp(90px, 13vw, 210px); object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 18px theme(colors.black / 60%)); opacity: 0; transition: opacity 0.6s ease; }
 .nf-franchise-hero-logo.is-loaded { opacity: 1; }
 @media (max-width: 640px) { .nf-franchise-hero-logo { max-width: 78vw; max-height: 26vw; } }
 
 /* ============ Filters ============ */
 .nf-select {
   -webkit-appearance: none; appearance: none; cursor: pointer; max-width: 15rem;
-  background: rgba(0, 0, 0, 0.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 0.7em center / 0.85em;
-  color: #fff; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 3px;
+  background: theme(colors.black / 60%) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 0.7em center / 0.85em;
+  color: theme(colors.white); border: 1px solid theme(colors.white / 50%); border-radius: 3px;
   padding: 0.5em 2.1em 0.5em 0.85em; font-size: 14px; font-weight: 500; line-height: 1.2;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-.nf-select:hover { border-color: #fff; background-color: rgba(255, 255, 255, 0.08); }
+.nf-select:hover { border-color: theme(colors.white); background-color: theme(colors.white / 8%); }
 /* A button that sits in a row of .nf-select filters: same height, border and type, so the row lines up. */
 .nf-tool-btn {
-  display: inline-flex; align-items: center; gap: 0.3em; color: #fff; border: 1px solid #fff; border-radius: 3px;
-  background: #fff; color: #000; padding: 0.5em 0.7em 0.5em 0.85em; font-size: 14px; font-weight: 600; line-height: 1.2;
+  display: inline-flex; align-items: center; gap: 0.3em; color: theme(colors.white); border: 1px solid theme(colors.white); border-radius: 3px;
+  background: theme(colors.white); color: theme(colors.black); padding: 0.5em 0.7em 0.5em 0.85em; font-size: 14px; font-weight: 600; line-height: 1.2;
   transition: background-color 0.15s ease, transform 0.3s var(--sf-spring-soft);
 }
-.nf-tool-btn:hover { background: rgba(255, 255, 255, 0.85); }
+.nf-tool-btn:hover { background: theme(colors.white / 85%); }
 .nf-tool-btn:active { transform: scale(0.96); }
 .nf-tool-btn svg { width: 1.05em; height: 1.05em; }
-.nf-select.is-active { border-color: #fff; background-color: #fff; color: #000; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); }
-.nf-select option { background: theme('colors.netflix-card'); color: #fff; }
+.nf-select.is-active { border-color: theme(colors.white); background-color: theme(colors.white); color: theme(colors.black); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); }
+.nf-select option { background: theme(colors.netflix-card); color: theme(colors.white); }
 .nf-select:disabled { opacity: 0.45; cursor: not-allowed; }
-.nf-seg { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 3px; overflow: hidden; }
-.nf-seg button { padding: 0.5em 0.95em; font-size: 14px; font-weight: 600; color: #ddd; line-height: 1.2; transition: background-color 0.15s ease, color 0.15s ease; }
-.nf-seg button:hover { background: rgba(255, 255, 255, 0.1); }
-.nf-seg button.on { background: #fff; color: #000; }
-.nf-input { width: 100%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 3px; color: #fff; padding: 0.5em 0.85em 0.5em 2.3em; font-size: 14px; line-height: 1.2; transition: border-color 0.15s ease; }
-.nf-input::placeholder { color: #8c8c8c; }
-.nf-input:focus { border-color: #fff; outline: none; }
-.nf-input:focus-visible { box-shadow: 0 0 0 1px #fff; }
+.nf-seg { display: inline-flex; border: 1px solid theme(colors.white / 50%); border-radius: 3px; overflow: hidden; }
+.nf-seg button { padding: 0.5em 0.95em; font-size: 14px; font-weight: 600; color: theme(colors.netflix-grey.100); line-height: 1.2; transition: background-color 0.15s ease, color 0.15s ease; }
+.nf-seg button:hover { background: theme(colors.white / 10%); }
+.nf-seg button.on { background: theme(colors.white); color: theme(colors.black); }
+.nf-input { width: 100%; background: theme(colors.black / 60%); border: 1px solid theme(colors.white / 50%); border-radius: 3px; color: theme(colors.white); padding: 0.5em 0.85em 0.5em 2.3em; font-size: 14px; line-height: 1.2; transition: border-color 0.15s ease; }
+.nf-input::placeholder { color: theme(colors.netflix-grey.400); }
+.nf-input:focus { border-color: theme(colors.white); outline: none; }
+.nf-input:focus-visible { box-shadow: 0 0 0 1px theme(colors.white); }
 /* Keyboard focus on the search box and form fields is always clearly visible. */
-input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid theme(colors.white); outline-offset: 2px; }
 
 /* ============ Netflix pill navigation ============ */
-.nf-nav-item { border-radius: 9999px; padding: 10px 16px; font-size: 16px; color: rgba(255, 255, 255, 0.7); white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease; }
-.nf-nav-item:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-.nf-nav-item.is-active { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.nf-nav-item { border-radius: 9999px; padding: 10px 16px; font-size: 16px; color: theme(colors.white / 70%); white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease; }
+.nf-nav-item:hover { background: theme(colors.white / 10%); color: theme(colors.white); }
+.nf-nav-item.is-active { background: theme(colors.white / 20%); color: theme(colors.white); }
 @media (max-width: 1279px) { .nf-nav-item { font-size: 14px; padding: 0.4em 0.7em; } }
 
 /* ============ Netflix 2026 billboard: inset rounded card + ambient tint ============ */
@@ -425,39 +425,39 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @keyframes nf-ambient-in { from { opacity: 0; } to { opacity: 1; } }
 .nf-ambient {
   position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 24vw); z-index: 0; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.35) 72%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.35) 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, theme(colors.black) 0%, theme(colors.black / 85%) 40%, theme(colors.black / 35%) 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, theme(colors.black) 0%, theme(colors.black / 85%) 40%, theme(colors.black / 35%) 72%, transparent 100%);
 }
 .nf-hero-top { position: relative; z-index: 3; margin: 0.4vw 0 1.4vw; }
 .nf-hero-card {
-  position: relative; z-index: 1; isolation: isolate; overflow: hidden; background: #0d0d0d;
+  position: relative; z-index: 1; isolation: isolate; overflow: hidden; background: theme(colors.netflix-grey.980);
   height: min(45vw, calc(100vh - 7.5rem)); min-height: 420px;
   border-radius: clamp(12px, 1.6vw, 26px);
-  box-shadow: 0 22px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: 0 22px 60px -18px theme(colors.black / 70%), 0 0 0 1px theme(colors.white / 4%);
 }
 @media (max-width: 639px) { .nf-hero-card { height: 128vw; max-height: 76vh; min-height: 0; border-radius: 14px; } }
 .nf-hero-shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.45) 30%, rgba(0,0,0,0.08) 58%, rgba(0,0,0,0) 70%),
-    linear-gradient(0deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 38%);
+    linear-gradient(90deg, theme(colors.black / 74%) 0%, theme(colors.black / 45%) 30%, theme(colors.black / 8%) 58%, theme(colors.black / 0%) 70%),
+    linear-gradient(0deg, theme(colors.black / 50%) 0%, theme(colors.black / 0%) 38%);
 }
-@media (max-width: 639px) { .nf-hero-shade { background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0.05) 75%); } }
+@media (max-width: 639px) { .nf-hero-shade { background: linear-gradient(0deg, theme(colors.black / 88%) 0%, theme(colors.black / 45%) 45%, theme(colors.black / 5%) 75%); } }
 .nf-hero-info { position: absolute; left: 4.4%; bottom: 7.5%; z-index: 2; width: min(42%, 700px); }
 @media (max-width: 1024px) { .nf-hero-info { width: 58%; } }
 @media (max-width: 639px) { .nf-hero-info { left: 6%; right: 6%; bottom: calc(6% + 10px); width: auto; text-align: center; } }
-.nf-hero-logo { display: block; max-width: min(100%, 30vw); max-height: clamp(64px, 9.5vw, 180px); object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 22px rgba(0,0,0,0.45)); opacity: 0; transition: opacity 0.5s ease; }
+.nf-hero-logo { display: block; max-width: min(100%, 30vw); max-height: clamp(64px, 9.5vw, 180px); object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 22px theme(colors.black / 45%)); opacity: 0; transition: opacity 0.5s ease; }
 .nf-hero-logo.is-tall { max-height: clamp(90px, 12.5vw, 230px); max-width: min(100%, 22vw); }
 .nf-hero-logo.is-loaded { opacity: 1; }
 @media (max-width: 639px) { .nf-hero-logo { margin: 0 auto; object-position: center bottom; max-width: 72vw; } .nf-hero-logo.is-tall { max-width: 52vw; } }
-.nf-hero-title { font-size: clamp(2.2rem, 4.4vw, 5.2rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.03em; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,0.5); }
-.nf-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55em; margin: max(12px, 1.3vw) 0 max(8px, 0.8vw); font-size: max(13px, 1.05vw); font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+.nf-hero-title { font-size: clamp(2.2rem, 4.4vw, 5.2rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.03em; color: theme(colors.white); text-shadow: 0 2px 14px theme(colors.black / 50%); }
+.nf-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55em; margin: max(12px, 1.3vw) 0 max(8px, 0.8vw); font-size: max(13px, 1.05vw); font-weight: 600; color: theme(colors.white); text-shadow: 0 1px 4px theme(colors.black / 50%); }
 @media (max-width: 639px) { .nf-hero-meta { justify-content: center; } }
 .nf-hero-meta .is-line-start > .nf-dot:first-child { visibility: hidden; }
-.nf-dot { width: 3px; height: 3px; border-radius: 9999px; background: rgba(255,255,255,0.6); }
+.nf-dot { width: 3px; height: 3px; border-radius: 9999px; background: theme(colors.white / 60%); }
 .nf-hero-desc {
-  margin-bottom: max(14px, 1.6vw); max-width: 36em; font-size: max(14px, 1.2vw); line-height: 1.45; color: rgba(255,255,255,0.94);
-  text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+  margin-bottom: max(14px, 1.6vw); max-width: 36em; font-size: max(14px, 1.2vw); line-height: 1.45; color: theme(colors.white / 94%);
+  text-shadow: 0 1px 6px theme(colors.black / 45%);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
 }
 @media (max-width: 639px) { .nf-hero-desc { display: none; } }
@@ -469,7 +469,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 /* ============ Badges ============ */
 .nf-recent-badge {
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2;
-  background: theme('colors.netflix-red'); color: #fff; font-weight: 700; font-size: max(9px, 0.68vw); line-height: 1.25;
+  background: theme(colors.netflix-red); color: theme(colors.white); font-weight: 700; font-size: max(9px, 0.68vw); line-height: 1.25;
   padding: 0.25em 0.65em; border-radius: 2px 2px 0 0; white-space: nowrap; letter-spacing: 0.01em;
 }
 .nf-card.has-badge .nf-card-logo, .nf-card.has-badge .nf-card-title { bottom: 18%; }
@@ -484,32 +484,32 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .nf-flag {
   min-width: 2.7em; min-height: 3.7em; padding: 0.4em 0.3em; display: flex; flex-direction: column; align-items: center; justify-content: center;
   border-radius: 0 0 2px 2px; font-weight: 800; line-height: 0.92; letter-spacing: -0.02em; text-align: center;
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 6px theme(colors.black / 35%);
 }
 .nf-flag svg { width: 1em; height: 1em; flex: none; margin-bottom: 0.22em; }
 .nf-flag b { font-size: 1.4em; }
 .nf-flag b.is-word { font-size: 0.85em; letter-spacing: 0.04em; }
 .nf-flag small { font-size: 0.65em; letter-spacing: 0.03em; margin-top: 0.12em; white-space: nowrap; }
 .nf-flag i { font-style: normal; font-size: 0.55em; letter-spacing: 0.06em; opacity: 0.85; margin-bottom: 0.15em; }
-.nf-flag.is-cinema { background: #fff; color: theme('colors.netflix-bg'); }
-.nf-flag.is-digital { background: #2f2f2f; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 6px rgba(0, 0, 0, 0.35); }
-.nf-flag.is-cam { background: theme('colors.netflix-red'); color: #fff; }
-.nf-flag.is-hd { background: theme('colors.netflix-bg'); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 6px rgba(0, 0, 0, 0.35); }
+.nf-flag.is-cinema { background: theme(colors.white); color: theme(colors.netflix-bg); }
+.nf-flag.is-digital { background: theme(colors.netflix-grey.800); color: theme(colors.white); box-shadow: inset 0 0 0 1px theme(colors.white / 35%), 0 0 6px theme(colors.black / 35%); }
+.nf-flag.is-cam { background: theme(colors.netflix-red); color: theme(colors.white); }
+.nf-flag.is-hd { background: theme(colors.netflix-bg); color: theme(colors.white); box-shadow: inset 0 0 0 1px theme(colors.white / 35%), 0 0 6px theme(colors.black / 35%); }
 
 /* ============ Logo ============ */
-.sf-logo { display: block; height: clamp(19px, 1.5vw, 26px); width: auto; overflow: visible; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45)); transition: transform 0.35s var(--nf-out), filter 0.35s ease; }
-.sf-logo-btn:hover .sf-logo { transform: scale(1.04); filter: drop-shadow(0 2px 12px rgba(229, 9, 20, 0.35)) brightness(1.06); }
+.sf-logo { display: block; height: clamp(19px, 1.5vw, 26px); width: auto; overflow: visible; filter: drop-shadow(0 2px 8px theme(colors.black / 45%)); transition: transform 0.35s var(--nf-out), filter 0.35s ease; }
+.sf-logo-btn:hover .sf-logo { transform: scale(1.04); filter: drop-shadow(0 2px 12px theme(colors.netflix-red / 35%)) brightness(1.06); }
 
 /* ============ IMDb badge ============ */
-.nf-imdb { display: inline-flex; align-items: center; gap: 0.42em; line-height: 1; white-space: nowrap; vertical-align: middle; font-weight: 700; color: #fff; }
+.nf-imdb { display: inline-flex; align-items: center; gap: 0.42em; line-height: 1; white-space: nowrap; vertical-align: middle; font-weight: 700; color: theme(colors.white); }
 .nf-imdb-logo {
-  display: inline-flex; align-items: center; justify-content: center; background: #f5c518; color: #000;
+  display: inline-flex; align-items: center; justify-content: center; background: theme(colors.imdb); color: theme(colors.black);
   font-family: "Arial Black", "Inter Variable", Impact, sans-serif; font-weight: 900; letter-spacing: -0.03em;
   font-size: 0.74em; padding: 0.24em 0.36em 0.2em; border-radius: 3px; text-shadow: none;
 }
 .nf-imdb-score { font-variant-numeric: tabular-nums; }
-.nf-imdb-out { margin-left: 0.08em; font-size: 0.78em; font-weight: 500; color: rgba(255, 255, 255, 0.62); }
-.nf-imdb-votes { font-size: 0.82em; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+.nf-imdb-out { margin-left: 0.08em; font-size: 0.78em; font-weight: 500; color: theme(colors.white / 62%); }
+.nf-imdb-votes { font-size: 0.82em; font-weight: 500; color: theme(colors.white / 60%); }
 .nf-imdb-sm { font-size: 13px; }
 .nf-imdb-md { font-size: inherit; }
 .nf-imdb-lg { font-size: 1.04em; }
@@ -517,18 +517,18 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 /* ============ People ============ */
 .nf-person { display: block; text-align: center; padding: 0 6%; }
 .nf-person-img {
-  position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 9999px; overflow: hidden; background: #2a2a2a;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06); transition: transform 0.35s var(--nf-out), box-shadow 0.35s ease;
+  position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 9999px; overflow: hidden; background: theme(colors.netflix-grey.850);
+  box-shadow: 0 0 0 1px theme(colors.white / 6%); transition: transform 0.35s var(--nf-out), box-shadow 0.35s ease;
 }
 .nf-person-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
-.nf-person:hover .nf-person-img { transform: scale(1.05); box-shadow: 0 0 0 2px #fff, 0 10px 24px rgba(0, 0, 0, 0.5); }
-.nf-person-initials { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: max(18px, 1.6vw); color: #8c8c8c; }
-.nf-person-name { display: block; margin-top: 0.6em; font-size: max(13px, 0.95vw); font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nf-person:hover .nf-person-img { transform: scale(1.05); box-shadow: 0 0 0 2px theme(colors.white), 0 10px 24px theme(colors.black / 50%); }
+.nf-person-initials { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: max(18px, 1.6vw); color: theme(colors.netflix-grey.400); }
+.nf-person-name { display: block; margin-top: 0.6em; font-size: max(13px, 0.95vw); font-weight: 600; color: theme(colors.white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nf-person:hover .nf-person-name { text-decoration: underline; text-underline-offset: 2px; }
-.nf-person-sub { display: block; font-size: max(12px, 0.82vw); color: #a3a3a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nf-person-sub { display: block; font-size: max(12px, 0.82vw); color: theme(colors.netflix-grey.300); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ============ In-site player (/watch) ============ */
-.nf-watch { position: fixed; inset: 0; z-index: 50; background: #000; }
+.nf-watch { position: fixed; inset: 0; z-index: 50; background: theme(colors.black); }
 
 /* ============ Title window (Netflix "jbv" modal) ============ */
 .nf-title-overlay {
@@ -538,12 +538,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 /* The dim behind the window fades on its own GPU layer (opacity) instead of repainting the whole screen. */
 .nf-title-overlay::before {
   content: ''; position: fixed; inset: 0; pointer-events: none;
-  background: rgba(0,0,0,0.7); opacity: 0; transition: opacity 0.3s ease; will-change: opacity;
+  background: theme(colors.black / 70%); opacity: 0; transition: opacity 0.3s ease; will-change: opacity;
 }
 .nf-title-overlay.is-open::before { opacity: 1; }
 .nf-title-modal {
   position: relative; margin: 0 auto; width: min(94vw, 850px); overflow: hidden; border-radius: 8px;
-  background: theme('colors.netflix-card'); color: #fff; box-shadow: rgba(0,0,0,0.75) 0 3px 10px;
+  background: theme(colors.netflix-card); color: theme(colors.white); box-shadow: theme(colors.black / 75%) 0 3px 10px;
   opacity: 0; transform: translate3d(0, 28px, 0) scale(0.96); transform-origin: 50% 0;
   transition: opacity 0.22s ease, transform 0.45s var(--nf-out);
   /* This box is ~the whole height of the title window, clipped to rounded corners (just the top/
@@ -568,23 +568,23 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .nf-title-overlay.is-open .nf-title-modal { opacity: 1; transform: translateZ(0); }
 .nf-title-close {
   position: absolute; right: 1em; top: 1em; z-index: 5; display: flex; height: 36px; width: 36px; align-items: center; justify-content: center;
-  border-radius: 9999px; background: theme('colors.netflix-card'); color: #fff; transition: background-color 0.2s, transform 0.45s var(--sf-spring-soft);
+  border-radius: 9999px; background: theme(colors.netflix-card); color: theme(colors.white); transition: background-color 0.2s, transform 0.45s var(--sf-spring-soft);
 }
-.nf-title-close:hover { background: #2a2a2a; }
+.nf-title-close:hover { background: theme(colors.netflix-grey.850); }
 .nf-title-close:active { transform: scale(0.9); transition-duration: 0.2s, 0.08s; }
 .nf-season-select {
-  cursor: pointer; border-radius: 4px; border: 1px solid #4d4d4d; background: #242424; padding: 0.55em 1em;
-  font-size: 16px; font-weight: 700; color: #fff; transition: border-color 0.2s;
+  cursor: pointer; border-radius: 4px; border: 1px solid theme(colors.netflix-grey.600); background: theme(colors.netflix-elevated); padding: 0.55em 1em;
+  font-size: 16px; font-weight: 700; color: theme(colors.white); transition: border-color 0.2s;
 }
-.nf-season-select:hover { border-color: #fff; }
+.nf-season-select:hover { border-color: theme(colors.white); }
 .nf-chip {
   display: inline-flex; max-width: 100%; align-items: center; gap: 8px; height: 34px; padding: 0 13px 0 3px; border-radius: 9999px;
-  background: rgba(255,255,255,0.07); color: #ddd; font-size: 13.5px; transition: background-color 0.2s, color 0.2s;
+  background: theme(colors.white / 7%); color: theme(colors.netflix-grey.100); font-size: 13.5px; transition: background-color 0.2s, color 0.2s;
 }
-.nf-chip:hover { background: rgba(255,255,255,0.16); color: #fff; }
+.nf-chip:hover { background: theme(colors.white / 16%); color: theme(colors.white); }
 .nf-chip-img {
   display: flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; border-radius: 9999px;
-  background: #3a3a3a; font-size: 11px; font-weight: 700; color: #bbb;
+  background: theme(colors.netflix-grey.700); font-size: 11px; font-weight: 700; color: theme(colors.netflix-grey.200);
 }
 .nf-chip-img img { height: 100%; width: 100%; object-fit: cover; }
 @media (max-width: 640px) {
@@ -608,11 +608,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
    slight lift on hover, and it fades with the controls (250ms, same as VidFast). */
 .sf-back {
   position: absolute; left: 0; top: 0; z-index: 4; margin: 2em; padding: 1em; line-height: 0;
-  color: rgba(255, 255, 255, 0.92); transition: opacity 250ms ease, transform 0.2s ease, color 0.15s;
+  color: theme(colors.white / 92%); transition: opacity 250ms ease, transform 0.2s ease, color 0.15s;
 }
-.sf-back svg { width: min(5.6em, 50px); height: min(5.6em, 50px); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)); }
-.sf-back:hover { color: #fff; transform: scale(1.12); }
-.sf-back:active { color: #fff; transform: scale(0.96); }
+.sf-back svg { width: min(5.6em, 50px); height: min(5.6em, 50px); filter: drop-shadow(0 2px 6px theme(colors.black / 55%)); }
+.sf-back:hover { color: theme(colors.white); transform: scale(1.12); }
+.sf-back:active { color: theme(colors.white); transform: scale(0.96); }
 .sf-back.is-hidden { opacity: 0; pointer-events: none; }
 
 /* Bottom control row: buttons are 5.2em, 3em apart, 3em above the bottom, 4.5em in from the right. */
@@ -635,7 +635,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .sf-bottom.has-menu { z-index: 3; }
 .sf-bottom.has-menu::before {
   content: ''; position: absolute; left: 0; right: 0; top: -2.4em; bottom: -3em; z-index: -1; pointer-events: none;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.72) 45%, rgba(0, 0, 0, 0.18) 85%, rgba(0, 0, 0, 0) 100%);
+  background: linear-gradient(0deg, theme(colors.black / 92%) 0%, theme(colors.black / 72%) 45%, theme(colors.black / 18%) 85%, theme(colors.black / 0%) 100%);
 }
 .sf-bottom > .sf-title, .sf-bottom > .sf-right { opacity: 0; transition: opacity 250ms ease; }
 .sf-bottom.is-on > .sf-title, .sf-bottom.is-on > .sf-right, .sf-bottom.is-stuck > .sf-right { opacity: 1; }
@@ -644,37 +644,37 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .sf-title {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 30%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em;
-  text-align: center; line-height: 1.2; color: #fff;
+  text-align: center; line-height: 1.2; color: theme(colors.white);
 }
 /* Main title on top; for shows the episode line sits centred below it (never runs into our buttons). */
 .sf-title > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-title-main { font-size: max(2.05em, 16px); font-weight: 500; }
-.sf-title-ep { font-size: max(1.6em, 13px); font-weight: 400; color: #d2d2d2; }
-.sf-title-ep b { font-weight: 500; color: #fff; margin-right: 0.35em; }
+.sf-title-ep { font-size: max(1.6em, 13px); font-weight: 400; color: theme(colors.netflix-grey.150); }
+.sf-title-ep b { font-weight: 500; color: theme(colors.white); margin-right: 0.35em; }
 /* Player's right group (in our page): fullscreen, settings, subtitles. Ours sit right before subtitles. */
 .sf-right { position: absolute; top: 0; right: calc(4.5em + 3 * 8.2em); display: flex; flex-direction: row-reverse; gap: 3em; }
-.sf-btn { display: block; width: 5.2em; height: 5.2em; line-height: 0; color: rgba(255, 255, 255, 0.8); transition: color 0.15s; }
+.sf-btn { display: block; width: 5.2em; height: 5.2em; line-height: 0; color: theme(colors.white / 80%); transition: color 0.15s; }
 .sf-btn svg { width: 100%; height: 100%; }
-.sf-btn:hover, .sf-btn:active, .sf-btn.is-active { color: #fff; }
+.sf-btn:hover, .sf-btn:active, .sf-btn.is-active { color: theme(colors.white); }
 
 /* Server list: VidFast's own menu. */
 .sf-menu {
   position: absolute; right: -1em; bottom: calc(100% + 1.5em); width: 29.5em; max-height: 70vh; overflow-y: auto;
   display: flex; flex-direction: column; gap: 2px; padding: 1.225em;
-  border: 1.6px solid rgba(255, 255, 255, 0.1); border-radius: 1.35em; background: rgba(0, 0, 0, 0.95);
+  border: 1.6px solid theme(colors.white / 10%); border-radius: 1.35em; background: theme(colors.black / 95%);
   pointer-events: auto; animation: sf-menu-in 0.15s ease both;
 }
 @keyframes sf-menu-in { from { opacity: 0; } to { opacity: 1; } }
-.sf-menu-row { display: flex; width: 100%; align-items: center; gap: 0.8em; padding: 1.225em; border-radius: 0.655em; color: #fff; font-weight: 500; }
-.sf-menu-row:hover, .sf-menu-row:active { background: rgb(26, 26, 26); }
-.sf-menu-badge { display: flex; width: 2.67em; height: 2.67em; flex-shrink: 0; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.8); }
+.sf-menu-row { display: flex; width: 100%; align-items: center; gap: 0.8em; padding: 1.225em; border-radius: 0.655em; color: theme(colors.white); font-weight: 500; }
+.sf-menu-row:hover, .sf-menu-row:active { background: theme(colors.netflix-grey.920); }
+.sf-menu-badge { display: flex; width: 2.67em; height: 2.67em; flex-shrink: 0; align-items: center; justify-content: center; color: theme(colors.white / 80%); }
 .sf-menu-badge img, .sf-menu-badge svg { width: 100%; height: 100%; object-fit: contain; }
-.sf-menu-name { display: block; font-size: 1.6em; line-height: 1.2; color: #fff; }
-.sf-menu-details { display: block; margin-top: 0.15em; font-size: 1.2em; line-height: 1.2; color: rgb(113, 113, 122); }
-.sf-menu-end { display: flex; width: 2.45em; height: 2.45em; flex-shrink: 0; color: #fff; }
+.sf-menu-name { display: block; font-size: 1.6em; line-height: 1.2; color: theme(colors.white); }
+.sf-menu-details { display: block; margin-top: 0.15em; font-size: 1.2em; line-height: 1.2; color: theme(colors.zinc.500); }
+.sf-menu-end { display: flex; width: 2.45em; height: 2.45em; flex-shrink: 0; color: theme(colors.white); }
 .sf-menu-end svg { width: 100%; height: 100%; }
 
-.nf-watch:fullscreen { background: #000; }
+.nf-watch:fullscreen { background: theme(colors.black); }
 @media (max-width: 640px) { .sf-title { display: none; } }
 
 /* 4 buttons on the right when VidFast shows picture-in-picture: subtitles, PiP, settings, fullscreen. */
@@ -685,11 +685,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Server list: star = default server (VidFast's 14px outline star, filled when it's yours). */
 .sf-menu-row { cursor: pointer; outline: none; }
-.sf-menu-row:focus-visible { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 2px #fff; }
+.sf-menu-row:focus-visible { background: theme(colors.white / 12%); box-shadow: inset 0 0 0 2px theme(colors.white); }
 .sf-menu-star { display: flex; width: 2.2em; height: 2.2em; flex-shrink: 0; align-items: center; justify-content: center; padding: 0.3em; border-radius: 0.4em; opacity: 0.85; transition: opacity 0.15s, background-color 0.15s; }
 .sf-menu-star svg { width: 1.56em; height: 1.56em; }
 .sf-menu-star:hover, .sf-menu-star.is-default { opacity: 1; }
-.sf-menu-star:hover { background: rgba(255, 255, 255, 0.06); }
+.sf-menu-star:hover { background: theme(colors.white / 6%); }
 .nf-watch:focus { outline: none; }
 
 
@@ -708,40 +708,40 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .nf-eps-wrap { position: absolute; right: 4.5em; bottom: calc(3em + 5.2em + 2.2em); z-index: 5; pointer-events: none; }
 .nf-eps {
   pointer-events: auto; display: flex; flex-direction: column; width: clamp(320px, 44.5vw, 860px); max-height: 75vh;
-  font-size: clamp(13px, 1.23vw, 22px); line-height: 1.2; color: #fff; background: #262626; border-radius: 0.38em; overflow: hidden;
-  box-shadow: 0 0.6em 2.4em rgba(0, 0, 0, 0.45); animation: nf-eps-in 0.15s linear both;
+  font-size: clamp(13px, 1.23vw, 22px); line-height: 1.2; color: theme(colors.white); background: theme(colors.netflix-grey.880); border-radius: 0.38em; overflow: hidden;
+  box-shadow: 0 0.6em 2.4em theme(colors.black / 45%); animation: nf-eps-in 0.15s linear both;
 }
 @keyframes nf-eps-in { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
-.nf-eps-head { display: flex; flex-shrink: 0; align-items: center; gap: 0.75em; width: 100%; padding: 0.95em 1.43em; text-align: left; color: #fff; }
+.nf-eps-head { display: flex; flex-shrink: 0; align-items: center; gap: 0.75em; width: 100%; padding: 0.95em 1.43em; text-align: left; color: theme(colors.white); }
 .nf-eps-head svg { width: 1.27em; height: 1.27em; flex-shrink: 0; transition: transform 0.15s; }
 .nf-eps-head:not(.is-static):hover svg { transform: translateX(-0.15em); }
 .nf-eps-head.is-static { cursor: default; }
 .nf-eps-title { font-size: 1.43em; font-weight: 500; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nf-eps-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #5a5a5a transparent; }
+.nf-eps-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: theme(colors.netflix-grey.550) transparent; }
 .nf-ep { padding: 1.43em; cursor: pointer; outline: none; transition: background-color 0.15s; }
-.nf-ep:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
-.nf-ep.is-open { background: rgba(0, 0, 0, 0.5); box-shadow: inset 0 0 0 3px #fff; }
+.nf-ep:focus-visible { box-shadow: inset 0 0 0 2px theme(colors.white); }
+.nf-ep.is-open { background: theme(colors.black / 50%); box-shadow: inset 0 0 0 3px theme(colors.white); }
 .nf-ep-row { display: flex; align-items: center; }
 .nf-ep-num { flex-shrink: 0; padding: 0 1.1em 0 0.76em; font-weight: 500; }
 .nf-ep-name { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nf-ep-bar { flex-shrink: 0; width: 6.3em; height: 2px; margin-left: 1.2em; background: rgba(128, 128, 128, 0.5); }
-.nf-ep-bar i { display: block; height: 100%; background: theme('colors.netflix-red'); }
+.nf-ep-bar { flex-shrink: 0; width: 6.3em; height: 2px; margin-left: 1.2em; background: theme(colors.netflix-gray / 50%); }
+.nf-ep-bar i { display: block; height: 100%; background: theme(colors.netflix-red); }
 .nf-ep-open { display: flex; align-items: flex-start; gap: 1.43em; margin-top: 0.85em; }
-.nf-ep-thumb { position: relative; flex-shrink: 0; width: 11.9em; aspect-ratio: 16 / 9; overflow: hidden; background: #333; }
+.nf-ep-thumb { position: relative; flex-shrink: 0; width: 11.9em; aspect-ratio: 16 / 9; overflow: hidden; background: theme(colors.netflix-grey.750); }
 .nf-ep-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.nf-ep-now { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.4em; background: rgba(0, 0, 0, 0.7); font-weight: 500; }
-.nf-ep-bars { width: 1.16em; height: 1.16em; fill: #fff; }
+.nf-ep-now { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.4em; background: theme(colors.black / 70%); font-weight: 500; }
+.nf-ep-bars { width: 1.16em; height: 1.16em; fill: theme(colors.white); }
 .nf-ep-bars rect { transform-box: fill-box; transform-origin: center; animation: nf-eq 0.9s ease-in-out infinite alternate; }
 .nf-ep-bars rect:nth-child(2) { animation-delay: -0.3s; } .nf-ep-bars rect:nth-child(3) { animation-delay: -0.6s; }
 .nf-ep-bars rect:nth-child(4) { animation-delay: -0.15s; } .nf-ep-bars rect:nth-child(5) { animation-delay: -0.45s; }
 @keyframes nf-eq { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
 .nf-ep-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.nf-ep-play > span { display: flex; width: 2.4em; height: 2.4em; padding: 0.62em 0.55em 0.62em 0.7em; border-radius: 50%; background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9); }
-.nf-ep-desc { margin: 0; color: #fff; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-.nf-eps-season { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1em; padding: 1.15em 1.43em; text-align: left; font-weight: 500; color: #fff; transition: background-color 0.15s; }
-.nf-eps-season:hover { background: rgba(255, 255, 255, 0.08); }
-.nf-eps-season.is-on { background: rgba(0, 0, 0, 0.5); box-shadow: inset 0 0 0 3px #fff; }
-.nf-eps-count { flex-shrink: 0; font-size: 0.85em; font-weight: 400; color: #a3a3a3; }
+.nf-ep-play > span { display: flex; width: 2.4em; height: 2.4em; padding: 0.62em 0.55em 0.62em 0.7em; border-radius: 50%; background: theme(colors.black / 60%); box-shadow: inset 0 0 0 1.5px theme(colors.white / 90%); }
+.nf-ep-desc { margin: 0; color: theme(colors.white); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.nf-eps-season { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1em; padding: 1.15em 1.43em; text-align: left; font-weight: 500; color: theme(colors.white); transition: background-color 0.15s; }
+.nf-eps-season:hover { background: theme(colors.white / 8%); }
+.nf-eps-season.is-on { background: theme(colors.black / 50%); box-shadow: inset 0 0 0 3px theme(colors.white); }
+.nf-eps-count { flex-shrink: 0; font-size: 0.85em; font-weight: 400; color: theme(colors.netflix-grey.300); }
 @media (prefers-reduced-motion: reduce) { .nf-ep-bars rect { animation: none; } }
 
 /* ============ Pause screen (Netflix's "You're watching … Paused") ============
@@ -751,34 +751,34 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
    and any mouse move fades it out and brings the controls back. */
 .sf-pause {
   position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; visibility: hidden;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.42) 45%, rgba(0, 0, 0, 0.3) 100%);
+  background: linear-gradient(90deg, theme(colors.black / 62%) 0%, theme(colors.black / 42%) 45%, theme(colors.black / 30%) 100%);
   transition: opacity 0.25s ease, visibility 0s linear 0.25s;
 }
 .sf-pause.is-on { opacity: 1; visibility: visible; transition: opacity 0.9s ease, visibility 0s; }
 /* cover VidFast's cast button (top) and control bar (bottom) */
 .sf-pause::before, .sf-pause::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; }
-.sf-pause::before { top: 0; height: 17em; background: linear-gradient(180deg, rgba(0, 0, 0, 0.97) 0, rgba(0, 0, 0, 0.97) 10.5em, rgba(0, 0, 0, 0) 100%); }
-.sf-pause::after { bottom: 0; height: 23em; background: linear-gradient(0deg, rgba(0, 0, 0, 0.97) 0, rgba(0, 0, 0, 0.97) 13.5em, rgba(0, 0, 0, 0) 100%); }
+.sf-pause::before { top: 0; height: 17em; background: linear-gradient(180deg, theme(colors.black / 97%) 0, theme(colors.black / 97%) 10.5em, theme(colors.black / 0%) 100%); }
+.sf-pause::after { bottom: 0; height: 23em; background: linear-gradient(0deg, theme(colors.black / 97%) 0, theme(colors.black / 97%) 13.5em, theme(colors.black / 0%) 100%); }
 .sf-pause-body {
   position: absolute; left: 12%; top: 45%; width: min(46%, 64em); z-index: 1;
   transform: translateY(calc(-50% + 1.4em)); opacity: 0;
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
 .sf-pause.is-on .sf-pause-body { transform: translateY(-50%); opacity: 1; transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s, opacity 0.9s ease 0.15s; }
-.sf-pause-kicker { margin: 0 0 0.45em; font-size: max(2em, 15px); font-weight: 400; color: #d2d2d2; }
-.sf-pause-logo { display: block; width: auto; max-width: min(100%, 36em); max-height: 12em; margin: 0 0 0.9em; object-fit: contain; object-position: left center; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5)); }
-.sf-pause-name { margin: 0 0 0.15em; font-size: max(5.6em, 34px); font-weight: 700; line-height: 1.1; color: #fff; }
-.sf-pause-season { margin: 0 0 1.25em; font-size: max(2.4em, 17px); font-weight: 700; color: #fff; }
-.sf-pause-ep { margin: 0 0 0.55em; font-size: max(2.6em, 18px); font-weight: 700; line-height: 1.2; color: #fff; }
-.sf-pause-meta { margin: 0 0 0.8em; font-size: max(2.2em, 16px); font-weight: 600; color: #fff; }
-.sf-pause-desc { margin: 0; font-size: max(1.9em, 14px); line-height: 1.3; color: theme('colors.netflix-text'); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.sf-pause-tag { position: absolute; right: 10%; bottom: 10.5%; z-index: 1; font-size: max(2.1em, 16px); font-weight: 400; color: theme('colors.netflix-text'); }
+.sf-pause-kicker { margin: 0 0 0.45em; font-size: max(2em, 15px); font-weight: 400; color: theme(colors.netflix-grey.150); }
+.sf-pause-logo { display: block; width: auto; max-width: min(100%, 36em); max-height: 12em; margin: 0 0 0.9em; object-fit: contain; object-position: left center; filter: drop-shadow(0 2px 10px theme(colors.black / 50%)); }
+.sf-pause-name { margin: 0 0 0.15em; font-size: max(5.6em, 34px); font-weight: 700; line-height: 1.1; color: theme(colors.white); }
+.sf-pause-season { margin: 0 0 1.25em; font-size: max(2.4em, 17px); font-weight: 700; color: theme(colors.white); }
+.sf-pause-ep { margin: 0 0 0.55em; font-size: max(2.6em, 18px); font-weight: 700; line-height: 1.2; color: theme(colors.white); }
+.sf-pause-meta { margin: 0 0 0.8em; font-size: max(2.2em, 16px); font-weight: 600; color: theme(colors.white); }
+.sf-pause-desc { margin: 0; font-size: max(1.9em, 14px); line-height: 1.3; color: theme(colors.netflix-text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sf-pause-tag { position: absolute; right: 10%; bottom: 10.5%; z-index: 1; font-size: max(2.1em, 16px); font-weight: 400; color: theme(colors.netflix-text); }
 @media (max-width: 640px) { .sf-pause-body { left: 7%; width: 84%; } }
 @media (prefers-reduced-motion: reduce) { .sf-pause, .sf-pause-body { transition-duration: 0.01s !important; } .sf-pause-body { transform: translateY(-50%) !important; } }
 
 
 /* ============ "Servers & Mode" picker: Mode (Direct/Embed) + Source list, nested in one sf-menu ============ */
-.sf-menu-divider { border-top: 1.6px solid rgba(255, 255, 255, 0.1); margin-top: 0.4em; padding-top: 0.4em; }
+.sf-menu-divider { border-top: 1.6px solid theme(colors.white / 10%); margin-top: 0.4em; padding-top: 0.4em; }
 .sf-menu-row-indent { padding-left: calc(1.225em + 1.2em); }
 
 /* ============ Embed mode: the one thing of ours left on screen ============ */
@@ -789,28 +789,61 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   position: absolute; top: 2em; left: 50%; transform: translateX(-50%); z-index: 4;
   display: flex; flex-direction: column; align-items: center; gap: 0.6em;
 }
-.sf-mode-float .sf-btn { width: 4.4em; height: 4.4em; padding: 0.9em; border-radius: 999px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px); }
+.sf-mode-float .sf-btn { width: 4.4em; height: 4.4em; padding: 0.9em; border-radius: 999px; background: theme(colors.black / 55%); backdrop-filter: blur(6px); }
 .sf-mode-float .sf-menu { bottom: auto; top: calc(100% + 0.8em); right: auto; left: 50%; transform: translateX(-50%); }
 /* The one safety-net exception: if nothing has proven playback after 15s, a small hint re-opens the
    same menu so the viewer can pick a different source — not drawn over their player, just beside our own button. */
 .sf-mode-stuck-hint {
-  font-size: max(1.3em, 11px); font-weight: 500; color: rgba(255, 255, 255, 0.85); white-space: nowrap;
-  padding: 0.5em 1em; border-radius: 999px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+  font-size: max(1.3em, 11px); font-weight: 500; color: theme(colors.white / 85%); white-space: nowrap;
+  padding: 0.5em 1em; border-radius: 999px; background: theme(colors.black / 55%); backdrop-filter: blur(6px);
 }
-.sf-mode-stuck-hint:hover { color: #fff; }
+.sf-mode-stuck-hint:hover { color: theme(colors.white); }
 
 /* First-time "Servers & Mode" guide: same dark-glass panel as .sf-menu, same dual positioning as
    .sf-menu (opens upward in Direct's bottom bar, downward from the Embed floating button). */
 .sf-tour-tip {
   position: absolute; right: -1em; bottom: calc(100% + 1.5em); z-index: 5; width: 19em;
   display: flex; flex-direction: column; gap: 0.8em; padding: 1.225em;
-  border: 1.6px solid rgba(255, 255, 255, 0.1); border-radius: 1.35em; background: rgba(0, 0, 0, 0.95);
+  border: 1.6px solid theme(colors.white / 10%); border-radius: 1.35em; background: theme(colors.black / 95%);
   pointer-events: auto; animation: sf-menu-in 0.15s ease both;
 }
 .sf-mode-float .sf-tour-tip { bottom: auto; top: calc(100% + 0.8em); right: auto; left: 50%; transform: translateX(-50%); }
-.sf-tour-tip p { margin: 0; font-size: 1.3em; line-height: 1.35; color: #fff; }
+.sf-tour-tip p { margin: 0; font-size: 1.3em; line-height: 1.35; color: theme(colors.white); }
 .sf-tour-skip {
-  align-self: flex-end; font-size: 1.1em; font-weight: 500; color: rgba(255, 255, 255, 0.6);
+  align-self: flex-end; font-size: 1.1em; font-weight: 500; color: theme(colors.white / 60%);
   background: none; border: none; padding: 0; cursor: pointer;
 }
-.sf-tour-skip:hover { color: #fff; }
+.sf-tour-skip:hover { color: theme(colors.white); }
+
+/* ============ Touch screens: 44px tap areas ============ */
+/* Small text links and chips keep their look; an invisible area around them takes the tap. */
+@media (pointer: coarse) {
+  .sf-tap { position: relative; }
+  .sf-tap::after { content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%); }
+  /* Rows of tap targets (the footer links) sit 44px apart so their tap areas don't overlap. */
+  .sf-tap-rows { row-gap: 24px !important; }
+  /* Row titles ("Trending Now  View all"): the area reaches up into the gap above, not down into the cards. */
+  .nf-row-link { position: relative; }
+  .nf-row-link::after { content: ''; position: absolute; left: 0; right: 0; top: -12px; bottom: -9px; }
+}
+
+/* ============ Reduced motion ============ */
+/* When the device asks for less motion, nothing zooms, slides or travels across the screen. Changes still
+   happen, and fade, so you can see what changed. The slideshow also starts paused, trailers don't play by
+   themselves (both can be turned back on) and scripted scrolls jump: see HeroBanner.tsx, utils/previews.ts
+   and utils/smoothScroll.ts. */
+@media (prefers-reduced-motion: reduce) {
+  .nf-billboard-img.is-active.is-loaded { animation: none; }
+  .sf-rise, .sf-pop-in, .nf-eps, .animate-fade-in-up, .animate-zoom-in, .animate-dropdown-in, .animate-toast-in, .animate-genie-in { animation-name: nf-fade; }
+  .sf-toast-out, .animate-genie-out { animation-name: sf-vt-out; }
+  ::view-transition-new(root) { animation-name: nf-fade; }
+  .nf-hero-head, .nf-hero-logo-wrap, .nf-hero-desc { transition-property: opacity; }
+  .nf-hero-info.is-playing .nf-hero-head, .nf-hero-info.is-playing .nf-hero-logo-wrap { transform: none; }
+  .nf-track { transition: none; }
+  a.nf-card, a.nf-card:hover { transform: none; }
+  .nf-viewall, .nf-viewall svg, .nf-row-link:hover .nf-viewall svg { transform: none; }
+  .nf-preview { transition: opacity 0.2s ease; }
+  .nf-preview.is-closing { transition: opacity 0.22s ease-in; }
+  .nf-title-modal, .nf-title-modal.is-from-card { transform: translateZ(0); transition: opacity 0.22s ease; }
+  .sf-logo-btn:hover .sf-logo { transform: none; }
+}

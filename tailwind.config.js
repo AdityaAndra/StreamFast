@@ -1,4 +1,6 @@
 /** Build-time Tailwind (replaces the in-browser CDN compiler, which re-scanned the DOM on every change and caused jank). */
+import colors from './tailwind.colors.js';
+
 export default {
   content: [
     './index.html',
@@ -14,18 +16,12 @@ export default {
       fontFamily: {
         sans: ['"Inter Variable"', 'Inter', '"Helvetica Neue"', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
       },
-      colors: {
-        'netflix-red': '#E50914',
-        'netflix-red-dark': '#B20710',
-        'netflix-dark': '#181818',
-        'netflix-gray': '#808080',
-        'netflix-bg': '#141414',
-        'netflix-card': '#181818',
-        'netflix-elevated': '#232323',
-        'netflix-line': '#404040',
-        'netflix-text': '#e5e5e5',
-        'netflix-muted': '#b3b3b3',
-        'netflix-green': '#46d369',
+      colors,
+      // Shadows that sit under menus and toasts (black at an opacity, like the rest of the site).
+      boxShadow: {
+        menu: '0 18px 50px rgb(0 0 0 / 0.7)',
+        dropdown: '0 2px 8px rgb(0 0 0 / 0.4)',
+        toast: '0 8px 30px rgb(0 0 0 / 0.6)',
       },
       transitionTimingFunction: {
         netflix: 'cubic-bezier(0.5, 0, 0.1, 1)',

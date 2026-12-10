@@ -2,36 +2,38 @@
 
 StreamFast is a Netflix-style site for browsing and watching movies and TV shows. The look follows Netflix on purpose: dark surfaces, one red accent, big artwork, rows of cards. This file records the tokens and patterns the code already uses, so new work matches them.
 
-Tokens live in `tailwind.config.js`. In Tailwind classes use the token name (`bg-netflix-card`, `text-netflix-muted`). In `index.css` use `theme('colors.netflix-card')`. Don't type the hex value directly.
-
 ## Colour
+
+Every colour is defined once, in `tailwind.colors.js`. In Tailwind classes use the token name (`bg-netflix-card`, `text-netflix-grey-400`, `bg-netflix-bg/50` for transparency). In `index.css` use `theme(colors.netflix-card)` or, with transparency, `theme(colors.netflix-bg / 50%)`. Code that needs a colour at runtime imports `tailwind.colors.js`. Don't type a hex or `rgba()` value anywhere else.
 
 | Token | Value | Used for |
 |---|---|---|
-| `netflix-bg` | `#141414` | Page background, scrollbar track, the end of the hero fade |
-| `netflix-card` | `#181818` | Menus, hover previews, dropdown options, small round buttons |
-| `netflix-dark` | `#181818` | Same value as `netflix-card`; prefer `netflix-card` for surfaces |
-| `netflix-elevated` | `#232323` | Card placeholders while artwork loads, raised panels |
+| `netflix-bg` | `#141414` | Page background, scrollbar track, the end of the hero fade, ambient fallback |
+| `netflix-card` | `#181818` | Menus, dialogs, hover previews, the title window, small round buttons |
+| `netflix-elevated` | `#232323` | Card placeholders while artwork loads, raised panels, the genres menu |
 | `netflix-line` | `#404040` | Borders and dividers |
 | `netflix-text` | `#e5e5e5` | Body text |
 | `netflix-muted` | `#b3b3b3` | Secondary text, inactive filters |
-| `netflix-gray` | `#808080` | Footer text and links (4.66:1 on `netflix-bg`, the lowest contrast allowed) |
-| `netflix-red` | `#E50914` | The single accent: Top 10 badges, the CAM flag, watch-progress bars |
-| `netflix-red-dark` | `#B20710` | Pressed / hover state of red |
+| `netflix-gray` | `#808080` | Footer text and links (4.66:1 on `netflix-bg`, the lowest contrast allowed); grey buttons at an opacity |
+| `netflix-red` | `#E50914` | The single accent: Top 10 badges, the CAM flag, watch-progress bars, switches that are on |
+| `netflix-red-dark` | `#B20710` | Pressed state of red |
+| `netflix-red-hover` | `#C11119` | Sign In button on hover |
+| `netflix-red-light`, `netflix-red-deep` | `#FF4652`, `#8F050D` | The avatar's red gradient |
+| `netflix-logo-white` | `#F5F5F1` | The logo's off-white wordmark |
 | `netflix-green` | `#46d369` | Match / positive indicators |
+| `netflix-link` | `#54b9c5` | "View all" next to row titles |
+| `imdb` | `#f5c518` | The IMDb rating badge |
+| `white`, `black` | | Text and buttons on artwork; shadows and scrims at an opacity |
 
-White (`#fff`) is the main text and button colour on artwork and isn't a token.
+### Greys
 
-### Values not yet tokenised
+`netflix-grey-50` to `netflix-grey-980`, lightest first, fill the steps between the named surfaces (for example `400` `#8c8c8c` for placeholders and quiet labels, `600` `#4d4d4d` for progress tracks and switches that are off, `850` `#2b2b2b` for card gradients). Pick the nearest step rather than adding a new grey.
 
-These appear as typed-in values. They're close to a token but not equal, so they were left as they are. Decide per case whether to add a token or switch to the nearest one.
+When the scale was made, five greys that were 1 or 2 steps apart were merged into their neighbour: `#bbb` → `200`, `#595959` → `550`, `#2a2a2a` → `850`, `#242424` → `netflix-elevated`, `#151515` → `950`. The difference can't be seen.
 
-- `rgba(20, 20, 20, x)`: `netflix-bg` with transparency (arrows, gradients, sound buttons). Tailwind: `bg-netflix-bg/50`.
-- `#8c8c8c`: search placeholder and recent-search icons (header).
-- `#4d4d4d`: pager dots, progress tracks, hover-preview buttons.
-- `#bcbcbc`, `#646464`: hover-preview secondary text.
-- `#2b2b2b` → `#151515` / `#161616`: card gradient when there's no artwork.
-- `#aaa`, `#3a3a3a`, `#595959`, `#2a2a2a`, `#242424`, `#262626`, `#333`, `#ddd`, `#a3a3a3`, `#d2d2d2`: one-off greys in `index.css`.
+### Shadows
+
+`shadow-menu` (menus and the notifications panel), `shadow-dropdown` (the genres menu) and `shadow-toast`. Shadows in `index.css` use black at an opacity.
 
 ## Type
 
@@ -54,13 +56,14 @@ These appear as typed-in values. They're close to a token but not equal, so they
 - **Curves:** `--nf-ease` (Netflix's standard), `--nf-out` (quick start, soft finish), `--nf-slide` (row paging), `--sf-spring` / `--sf-spring-soft` (small controls).
 - **Typical times:** 0.2s for hover colour, 0.3s for folds and fades, 0.72s for row paging, 0.9s for the hero's staggered fade-up (`.sf-rise`, 80ms apart).
 - **Hero:** 10s per slide, the artwork slowly zooms out over 14s, and trailers start muted.
-- **Reduced motion:** animations stay on even when the device asks for reduced motion. This was the owner's choice; only the episode bars and the pause screen respect the setting.
+- **Reduced motion:** when the device asks for less motion, nothing zooms, slides or travels: the hero artwork doesn't zoom, staggered fade-ups, pop-ins and dialogs only fade, rows page instantly, cards don't lift, the hover preview and the title window appear in place, and scripted scrolls jump. The slideshow starts paused and trailers don't autoplay, unless the visitor turns them on. The rules are at the end of `index.css`; code checks `prefersReducedMotion()` in `utils/motion.ts`.
 
 ## Patterns
 
 - **Rows** (`.nf-row`): title on the left, row controls on the right. When they don't fit on one line the controls move under the title. Arrows and page dots only appear for mouse users; touch users scroll the row natively.
 - **Cards** (`.nf-card`): 16:9 artwork with the title logo, lift 3px on hover (mouse only), open a hover preview after a moment.
 - **Hero** (`.nf-hero`): full-width billboard on desktop, a rounded card on phones. Dots bottom-right on desktop, centred under the buttons on phones. Swipe to change slide on phones.
-- **Nav:** real links (`Link` from `utils/router`), pill highlight for the current page, items fold into More when space runs out.
+- **Nav:** real links (`Link` from `utils/router`) in the header (logo included) and footer, pill highlight for the current page, items fold into More when space runs out.
 - **Focus:** a 2px white outline on anything focused from the keyboard.
-- **Tap targets:** at least 24×24px.
+- **Tap targets:** at least 24×24px everywhere. On touch screens small links and chips get a 44px tap area with `.sf-tap` (rows of them use `.sf-tap-rows`), without changing how they look.
+- **Page address:** each page sets its own canonical and `og:url` (App.tsx); `index.html` only has the home page's.
