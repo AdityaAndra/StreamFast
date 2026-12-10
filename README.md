@@ -45,15 +45,25 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Trailer previews** like Netflix: the billboard fades from the artwork into the muted trailer after a moment (sound and replay buttons), and pauses when you scroll away, open a title or switch tabs. Turn **Autoplay previews** on or off in the account menu or on My Content
 - **Top 10** rows with big outlined rank numbers, plus *Recently added* and *New episode* badges
 - **Title logos and IMDb ratings** on cards, like Netflix shows them
-- **Pages for everything**: Home, Movies, TV Shows, Categories, New & Popular, My Content and Browse by Languages
+- **Pages for everything**: Home, Movies, TV Shows, Categories, New & Popular, My Content, Browse by Languages and Calendar
 - **Brand pages** for studios, TV networks and streaming services (Netflix, Prime Video, Disney+, Marvel Studios, HBO…) and **franchise pages** for collections like *The Lord of the Rings*, shown with each franchise's own logo
 - **Browse with filters**: type, genre, year or decade, language, rating, streaming service and sort order (popular, newest, oldest, top rated, A–Z, revenue…)
 - **Recommended for You** row on Home, seeded from your real Continue Watching / My List history (hidden until you have some)
 - **Shuffle button** in the header to jump straight to a random trending title
 - **Smooth scrolling**, and Back always returns you to exactly where you were on the page
+- **Your country, found for you**: on a first visit the site reads your country from your IP (Cloudflare's `/cdn-cgi/trace`, no function call) instead of guessing from your browser's language, and uses it everywhere — release dates, streaming services, age ratings. Pick another country any time on the Calendar or Streaming services page and it's saved for the whole site
+
+### 📅 Calendar
+- **Agenda** view (default) and a **Month** grid: movies coming to cinemas in your country, and the latest and next episodes of your shows and of popular shows (talk, news and soap shows are left out)
+- Filters for **All / Movies / TV Shows / My shows** (titles in your Continue Watching or My List), and a **country picker**
+- **Season Premiere, Series Premiere, Season Finale and Midseason Finale** badges
+- **Show more** loads the next two months and scrolls down to them; the month arrows keep going as far ahead as TMDB has dates
+- In Month view, **hover a day** to peek at its titles; click it, or keep hovering for 3 seconds, to glide down to that day's list
+- **Remind me** (bell button on each card) puts the title in the notifications bell, and on the day it turns into *Out Now* / *New Episode*
+- Loads two months at a time and keeps them in the browser for 6 hours, so it costs few requests
 
 ### 🔎 Search
-- **Live search** in the top bar (press `/` or `Ctrl + K`), with recent searches
+- **Live search** in the top bar (press `/` or `Ctrl + K`), with recent searches. As the box opens, nav links that no longer fit fold smoothly into **More**, and More's list opens without closing the search
 - Best matches first, then titles related to the top result, with **Movies / TV Shows / People** tabs
 - Searching a person ("Christopher Nolan") shows their work first
 
@@ -77,7 +87,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### 📚 Your stuff
 - **Continue Watching** with progress bars, filters (All / Movies / TV) and A–Z or recent sort
 - **My List** to save titles for later
-- **Notifications bell**: new episodes and seasons of shows you watch, release dates of titles on your list, and what's new on StreamFast, with optional desktop alerts
+- **Notifications bell**: new episodes and seasons of shows you watch, release dates of titles on your list, your Calendar reminders, and what's new on StreamFast, with optional desktop alerts
 - **Export and import** your lists as a file, or reset everything
 - Saved in your browser (local storage) — and, if you sign in, synced to your account
 
@@ -171,11 +181,12 @@ functions/api/     Thin Cloudflare Pages Functions adapters over shared/api/* �
 components/        Header, billboard, rows, hover preview, cards, bell, filters, dialogs…
 contexts/          Continue Watching, My List and player theme (AppContext), accounts (AuthContext), player state
 data/              VidFast server list for the player's server menu
-pages/             Home, Movies, TV, Categories, New & Popular, My Content, Languages, Browse,
+pages/             Home, Movies, TV, Categories, New & Popular, My Content, Languages, Calendar, Browse,
                    brand and franchise pages, Search, Title window, Person, Watch (player),
                    Sign In, Sign Up, Forgot / Reset password
 services/          TMDB client (with cache), browser storage, Supabase client and cloud sync
-utils/             Router, rows, browse filters, artwork and logos, search ranking, smooth scroll…
+utils/             Router, rows, browse filters, artwork and logos, search ranking, smooth scroll,
+                   Calendar data (calendar.ts) and reminders (reminders.ts)…
 scripts/
   build-ratings.mjs  Build step: packs IMDb's ratings dataset into dist/imdb-ratings.bin
 public/
