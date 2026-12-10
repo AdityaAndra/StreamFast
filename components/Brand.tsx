@@ -463,7 +463,7 @@ export const NotificationsBell: React.FC = () => {
                 onClick={toggleAlerts}
                 className={`relative h-[22px] w-[40px] flex-shrink-0 rounded-full transition-colors duration-200 disabled:opacity-40 ${alerts ? 'bg-netflix-red' : 'bg-[#4d4d4d]'}`}
               >
-                <span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 ${alerts ? 'translate-x-[21px]' : 'translate-x-[3px]'}`} />
+                <span className={`absolute left-0 top-[3px] h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 ${alerts ? 'translate-x-[21px]' : 'translate-x-[3px]'}`} />
               </button>
             </div>
           )}
