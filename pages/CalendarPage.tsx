@@ -173,7 +173,7 @@ const CalendarPage: React.FC = () => {
                   onClick={() => setSelected(k)}
                   aria-pressed={k === selected}
                   aria-label={`${dt(k).getDate()} ${MO[dt(k).getMonth()]}, ${its.length} release${its.length === 1 ? '' : 's'}`}
-                  className={`min-h-[118px] rounded p-1.5 text-left align-top transition-colors ${out ? 'opacity-35' : ''} ${k === selected ? 'bg-[#262626]' : 'bg-[#1a1a1a] hover:bg-[#202020]'} ${k === today ? 'ring-1 ring-netflix-red' : ''}`}
+                  className={`flex min-h-[118px] flex-col items-start justify-start rounded p-1.5 text-left transition-colors ${out ? 'opacity-35' : ''} ${k === selected ? 'bg-[#262626]' : 'bg-[#1a1a1a] hover:bg-[#202020]'} ${k === today ? 'ring-1 ring-netflix-red' : ''}`}
                 >
                   <span className={`mb-1.5 block text-[13px] font-semibold ${k === today ? 'text-netflix-red' : 'text-white'}`}>{dt(k).getDate()}</span>
                   <span className="flex flex-wrap gap-[3px]">
