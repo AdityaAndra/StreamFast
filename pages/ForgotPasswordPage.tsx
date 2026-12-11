@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AuthShell, FormNotice, SubmitButton, TextField } from '../components/AuthForm';
+import { AuthShell, FormNotice, SubmitButton, TextField, focusField } from '../components/AuthForm';
 import { EMAIL_RE, useAuth } from '../contexts/AuthContext';
 import { Link } from '../utils/router';
 
@@ -17,6 +17,7 @@ const ForgotPasswordPage: React.FC = () => {
     const value = email.trim();
     if (!EMAIL_RE.test(value)) {
       setError('Please enter a valid email address.');
+      focusField('forgot-email');
       return;
     }
     setError(null);
@@ -45,7 +46,7 @@ const ForgotPasswordPage: React.FC = () => {
         </>
       ) : (
         <form onSubmit={onSubmit} noValidate>
-          <p className="mb-5 text-[15px] leading-relaxed text-[#b3b3b3]">
+          <p className="mb-5 text-[15px] leading-relaxed text-netflix-muted">
             Enter the email address of your StreamFast account and we'll send you a link to choose a new password. It can take a few minutes to arrive.
           </p>
           <TextField
@@ -66,7 +67,7 @@ const ForgotPasswordPage: React.FC = () => {
         </form>
       )}
 
-      <p className="mt-10 text-base text-[#b3b3b3]">
+      <p className="mt-10 text-base text-netflix-muted">
         Remembered it?{' '}
         <Link to="/login" className="font-semibold text-white hover:underline">
           Back to Sign In.

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AuthShell, FormError, FormNotice, PasswordField, SubmitButton, TextField } from '../components/AuthForm';
+import { AuthShell, FormError, FormNotice, PasswordField, SubmitButton, TextField, focusField } from '../components/AuthForm';
 import { CheckStaticIcon, SpinnerIcon } from '../components/Icons';
 import { EMAIL_RE, USERNAME_RE, useAuth } from '../contexts/AuthContext';
 import { useAppContext } from '../contexts/AppContext';
@@ -71,7 +71,10 @@ const SignUpPage: React.FC<{ next: string }> = ({ next }) => {
     setNotice(null);
     const found = validate();
     setErrors(found);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) {
+      focusField(`signup-${Object.keys(found)[0]}`);
+      return;
+    }
 
     const name = username.trim();
     setBusy(true);
@@ -180,13 +183,13 @@ const SignUpPage: React.FC<{ next: string }> = ({ next }) => {
         <SubmitButton busy={busy}>{busy ? 'Creating account…' : 'Create account'}</SubmitButton>
       </form>
 
-      <p className="mt-10 text-base text-[#b3b3b3]">
+      <p className="mt-10 text-base text-netflix-muted">
         Already have an account?{' '}
         <Link to={signInTo} className="font-semibold text-white hover:underline">
           Sign in.
         </Link>
       </p>
-      <p className="mt-4 text-[13px] leading-snug text-[#8c8c8c]">
+      <p className="mt-4 text-[13px] leading-snug text-netflix-grey-400">
         Anything already saved in this browser (Continue Watching, My List, settings) is added to your new account.
       </p>
     </AuthShell>

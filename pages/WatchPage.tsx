@@ -1055,9 +1055,9 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
           <VfBack />
         </button>
         <div className="relative max-w-[600px] px-6 text-center">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#bcbcbc]">Not out yet</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-netflix-grey-200">Not out yet</p>
           <h1 className="mt-3 text-[clamp(1.7rem,3.2vw,2.6rem)] font-bold leading-tight text-white">{title}</h1>
-          <p className="mt-4 text-[17px] leading-relaxed text-[#d2d2d2]">
+          <p className="mt-4 text-[17px] leading-relaxed text-netflix-grey-150">
             {comingSentence(item)} Add it to My List and the bell will tell you when it's here.
           </p>
           <button type="button" onClick={back} className="nf-btn nf-btn-white mt-7">
@@ -1070,6 +1070,7 @@ const WatchPage: React.FC<WatchPageProps> = ({ mediaType, id, season: seasonProp
 
   return (
     <div ref={rootRef} className={`nf-watch ${HAS_PIP ? 'has-pip' : ''} ${mediaType === 'tv' && next ? 'has-next' : ''} ${started && !paused && !chrome ? 'is-idle' : ''}`}>
+      <h1 className="sr-only">{title ? `Watching ${title}` : 'Player'}</h1>
       <iframe
         ref={iframeRef}
         key={src}

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AuthShell, FormError, PasswordField, SubmitButton, TextField } from '../components/AuthForm';
+import { AuthShell, FormError, PasswordField, SubmitButton, TextField, focusField } from '../components/AuthForm';
 import { EMAIL_RE, SIGN_IN_FAILED, USERNAME_RE, useAuth } from '../contexts/AuthContext';
 import { useAppContext } from '../contexts/AppContext';
 import { Link, navigate, navigateAfterAuth } from '../utils/router';
@@ -32,7 +32,10 @@ const LoginPage: React.FC<{ next: string }> = ({ next }) => {
     if (!password) nextErrors.password = 'Please enter your password.';
     setErrors(nextErrors);
     setFormError(null);
-    if (nextErrors.identifier || nextErrors.password) return;
+    if (nextErrors.identifier || nextErrors.password) {
+      focusField(nextErrors.identifier ? 'login-identifier' : 'login-password');
+      return;
+    }
 
     setBusy(true);
     submitting.current = true;
@@ -87,13 +90,13 @@ const LoginPage: React.FC<{ next: string }> = ({ next }) => {
         </Link>
       </div>
 
-      <p className="mt-10 text-base text-[#b3b3b3]">
+      <p className="mt-10 text-base text-netflix-muted">
         New to StreamFast?{' '}
         <Link to={signUpTo} className="font-semibold text-white hover:underline">
           Sign up now.
         </Link>
       </p>
-      <p className="mt-4 text-[13px] leading-snug text-[#8c8c8c]">
+      <p className="mt-4 text-[13px] leading-snug text-netflix-grey-400">
         Signing in keeps your Continue Watching, My List and settings in sync on every device. Without an account, everything stays saved in this browser.
       </p>
     </AuthShell>
