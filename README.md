@@ -1,4 +1,3 @@
-- **Steady endless scroll**: Trending with a language picked shows the most popular titles in that language, and Browse / View all pages stop loading after a few pages with nothing new instead of fetching page after page
 <div align="center">
 
 <p>
@@ -51,6 +50,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **New & Popular** always opens with *New on StreamFast* (the other rows still reshuffle each visit), and its header turns solid black like the other pages without a banner
 - **Brand pages** for studios, TV networks and streaming services (Netflix, Prime Video, Disney+, Marvel Studios, HBO…) and **franchise pages** for collections like *The Lord of the Rings*, shown with each franchise's own logo
 - **Browse with filters**: type, genre, year or decade, language, rating, streaming service and sort order (popular, newest, oldest, top rated, A–Z, revenue…)
+- **Steady endless scroll**: Trending with a language picked shows the most popular titles in that language, and Browse / View all pages stop loading after a few pages with nothing new instead of fetching page after page
 - **Recommended for You** row on Home, seeded from your real Continue Watching / My List history (hidden until you have some)
 - **Shuffle button** in the header to jump straight to a random trending title
 - **Smooth scrolling**, and Back always returns you to exactly where you were on the page
