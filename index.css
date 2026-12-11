@@ -498,6 +498,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* ============ Logo ============ */
 .sf-logo { display: block; height: clamp(19px, 1.5vw, 26px); width: auto; overflow: visible; filter: drop-shadow(0 2px 8px theme(colors.black / 45%)); transition: transform 0.35s var(--nf-out), filter 0.35s ease; }
+/* Narrow phones (iPhone SE / mini): a slightly smaller logo, so "Browse" doesn't run under the search button. */
+@media (max-width: 429px) { .sf-logo { height: 16px; } }
 .sf-logo-btn:hover .sf-logo { transform: scale(1.04); filter: drop-shadow(0 2px 12px theme(colors.netflix-red / 35%)) brightness(1.06); }
 
 /* ============ IMDb badge ============ */

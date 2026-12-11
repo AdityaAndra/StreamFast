@@ -111,6 +111,8 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - Keyboard friendly: windows close with Escape, focus stays inside open windows, rows slide to the card you Tab to, and every card and button can be reached without a mouse
 - Clear focus outlines and labels for screen readers
 - On touch screens, small links and buttons get a 44px tap area; the nav and footer are real links, so they open in a new tab too
+- The Reset window starts on Cancel, the account forms jump to the first field that needs fixing, and every page (the player too) has a heading for screen readers
+- On narrow phones (iPhone SE / mini) the header tightens up so *Browse* never runs under the search button
 
 ---
 
