@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AuthShell, FormError, FormNotice, PasswordField, SubmitButton } from '../components/AuthForm';
+import { AuthShell, FormError, FormNotice, PasswordField, SubmitButton, focusField } from '../components/AuthForm';
 import { SpinnerIcon } from '../components/Icons';
 import { useAuth } from '../contexts/AuthContext';
 import { useAppContext } from '../contexts/AppContext';
@@ -29,7 +29,10 @@ const ResetPasswordPage: React.FC = () => {
     else if (confirm !== password) found.confirm = "The passwords don't match.";
     setErrors(found);
     setFormError(null);
-    if (found.password || found.confirm) return;
+    if (found.password || found.confirm) {
+      focusField(found.password ? 'reset-password' : 'reset-confirm');
+      return;
+    }
     setBusy(true);
     try {
       await updatePassword(password);
@@ -44,7 +47,7 @@ const ResetPasswordPage: React.FC = () => {
   if (loading && !session) {
     return (
       <AuthShell title="Reset password">
-        <p className="flex items-center gap-3 text-[15px] text-[#b3b3b3]">
+        <p className="flex items-center gap-3 text-[15px] text-netflix-muted">
           <SpinnerIcon className="h-5 w-5" />
           Checking your link…
         </p>
@@ -60,10 +63,10 @@ const ResetPasswordPage: React.FC = () => {
         ) : (
           <FormNotice>To choose a new password, open the link in the email we sent you. If you don't have one, ask for a new link.</FormNotice>
         )}
-        <Link to="/forgot-password" className="mt-2 flex h-11 w-full items-center justify-center rounded bg-netflix-red text-base font-semibold text-white transition-colors hover:bg-[#c11119]">
+        <Link to="/forgot-password" className="mt-2 flex h-11 w-full items-center justify-center rounded bg-netflix-red text-base font-semibold text-white transition-colors hover:bg-netflix-red-hover">
           Get a new link
         </Link>
-        <p className="mt-8 text-base text-[#b3b3b3]">
+        <p className="mt-8 text-base text-netflix-muted">
           <Link to="/login" className="font-semibold text-white hover:underline">
             Back to Sign In.
           </Link>

@@ -15,13 +15,20 @@ const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({ isOpen,
   const onCancelRef = useRef(onCancel);
   onCancelRef.current = onCancel;
   useCloseOnBack(isOpen, onCancel);
+  // Focus moves to Cancel when the window opens (the safe choice) and back where it was when it closes.
+  const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!isOpen) return;
+    const before = document.activeElement as HTMLElement | null;
+    cancelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCancelRef.current();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      before?.focus?.();
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -39,12 +46,12 @@ const ResetConfirmationModal: React.FC<ResetConfirmationModalProps> = ({ isOpen,
                 </div>
             </div>
             <h2 id="reset-modal-title" className="text-2xl font-bold mb-2">Are you sure?</h2>
-            <p className="text-neutral-400 mb-6">
+            <p className="text-netflix-grey-300 mb-6">
                 This will permanently delete your Continue Watching list, My List and player theme from this browser. This action cannot be undone.
                 {user && ' You\'re signed in, so they are also cleared from your account on your other devices.'}
             </p>
             <div className="flex justify-center space-x-4">
-                <button type="button" onClick={onCancel} className="bg-neutral-700 hover:bg-neutral-600 text-white font-bold py-2 px-6 rounded-md transition-colors w-32">
+                <button ref={cancelRef} type="button" onClick={onCancel} className="bg-netflix-line hover:bg-netflix-grey-550 text-white font-bold py-2 px-6 rounded-md transition-colors w-32">
                     Cancel
                 </button>
                 <button type="button" onClick={onConfirm} className="bg-netflix-red-dark hover:bg-red-700 text-white font-bold py-2 px-6 rounded-md transition-colors w-32">

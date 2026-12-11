@@ -39,7 +39,7 @@ const SectionTitle: React.FC<{ children: React.ReactNode; action?: React.ReactNo
 );
 
 const MoreLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
-  <button type="button" onClick={onClick} className="flex items-center gap-1 text-[max(13px,0.95vw)] font-semibold text-[#54b9c5] hover:underline">
+  <button type="button" onClick={onClick} className="flex items-center gap-1 text-[max(13px,0.95vw)] font-semibold text-netflix-link hover:underline">
     {children}
     <ChevronRightIcon className="h-4 w-4" />
   </button>
@@ -48,8 +48,8 @@ const MoreLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = (
 const Detail: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) =>
   children ? (
     <div className="grid grid-cols-[minmax(7.5rem,34%)_1fr] gap-3 border-b border-white/[0.07] py-[0.7em] last:border-0">
-      <dt className="text-[#8c8c8c]">{label}</dt>
-      <dd className="min-w-0 text-[#e5e5e5]">{children}</dd>
+      <dt className="text-netflix-grey-400">{label}</dt>
+      <dd className="min-w-0 text-netflix-text">{children}</dd>
     </div>
   ) : null;
 
@@ -79,15 +79,15 @@ const CreditItem: React.FC<{ row: CreditRow }> = ({ row }) => {
   return (
     <li className="border-b border-white/[0.07]">
       <Link to={titlePath(c as any)} className="group grid grid-cols-[3.4rem_2.9rem_1fr] items-center gap-x-[max(12px,1vw)] rounded-md px-2 py-2.5 transition-colors duration-150 hover:bg-white/[0.05] sm:grid-cols-[4rem_3.2rem_1fr_auto]">
-        <span className={`text-[max(13px,0.95vw)] tabular-nums ${upcoming ? 'font-semibold text-netflix-red' : 'text-[#bcbcbc]'}`}>
+        <span className={`text-[max(13px,0.95vw)] tabular-nums ${upcoming ? 'font-semibold text-netflix-red' : 'text-netflix-grey-200'}`}>
           {creditYear(c) || '—'}
         </span>
-        <span className="aspect-[2/3] overflow-hidden rounded-[4px] bg-[#232323]">
+        <span className="aspect-[2/3] overflow-hidden rounded-[4px] bg-netflix-elevated">
           {c.poster_path && <img src={tmdbImage(c.poster_path, 'w92') || ''} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
         </span>
         <span className="min-w-0">
           <span className="block truncate text-[max(14px,1.02vw)] font-semibold text-white group-hover:underline">{creditTitle(c)}</span>
-          <span className="block truncate text-[max(13px,0.9vw)] text-[#a3a3a3]">
+          <span className="block truncate text-[max(13px,0.9vw)] text-netflix-grey-300">
             <span className="mr-1.5 rounded-[3px] border border-white/25 px-1 text-[0.82em]">{c.media_type === 'movie' ? 'Movie' : 'TV'}</span>
             {roleText && (row.dept === 'Acting' ? `as ${roleText}` : roleText)}
             {row.episodes ? ` · ${row.episodes} episode${row.episodes === 1 ? '' : 's'}` : ''}
@@ -185,19 +185,18 @@ const CreditsPanel: React.FC<{ person: PersonDetails; media: Media; onMedia: (m:
 
   return (
     <div>
-      <div className="mb-[max(14px,1.2vw)] flex flex-wrap gap-2" role="tablist" aria-label="Department">
+      <div className="mb-[max(14px,1.2vw)] flex flex-wrap gap-2" role="group" aria-label="Department">
         {depts.map(([d, n]) => (
           <button
             key={d}
             type="button"
-            role="tab"
-            aria-selected={dept === d}
+            aria-pressed={dept === d}
             onClick={() => setDept(d)}
             className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors duration-150 ${
               dept === d ? 'border-white bg-white text-black' : 'border-white/25 text-netflix-text hover:border-white'
             }`}
           >
-            {deptLabel(d, person.gender)} <span className={dept === d ? 'text-black/55' : 'text-[#8c8c8c]'}>{n}</span>
+            {deptLabel(d, person.gender)} <span className={dept === d ? 'text-black/55' : 'text-netflix-grey-400'}>{n}</span>
           </button>
         ))}
       </div>
@@ -205,10 +204,10 @@ const CreditsPanel: React.FC<{ person: PersonDetails; media: Media; onMedia: (m:
         {sortSelect}
         <label className="relative min-w-[12rem] flex-1 sm:max-w-[20rem]">
           <span className="sr-only">Search credits</span>
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8c8c8c]" />
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-netflix-grey-400" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search titles or roles" className="nf-input" />
         </label>
-        <span className="text-sm text-[#8c8c8c]">{shown.length} credits</span>
+        <span className="text-sm text-netflix-grey-400">{shown.length} credits</span>
       </div>
       <ol>{shown.slice(0, limit).map((r) => <CreditItem key={r.key} row={r} />)}</ol>
       {shown.length > limit && (
@@ -263,8 +262,8 @@ const AwardsPanel: React.FC<{ extra?: PersonExtra; loading: boolean; hasWikidata
         <ul className="space-y-2">
           {awards.filter((a) => a.won).slice(0, 5).map((a, i) => (
             <li key={i} className="flex items-baseline gap-3 text-[max(14px,0.98vw)]">
-              <span className="w-12 flex-shrink-0 tabular-nums text-[#8c8c8c]">{a.y || ''}</span>
-              <span className="text-[#e5e5e5]">{a.a}{a.f ? <span className="text-[#8c8c8c]"> — {a.f}</span> : null}</span>
+              <span className="w-12 flex-shrink-0 tabular-nums text-netflix-grey-400">{a.y || ''}</span>
+              <span className="text-netflix-text">{a.a}{a.f ? <span className="text-netflix-grey-400"> — {a.f}</span> : null}</span>
             </li>
           ))}
         </ul>
@@ -279,7 +278,7 @@ const AwardsPanel: React.FC<{ extra?: PersonExtra; loading: boolean; hasWikidata
         <div className="rounded-xl bg-white/[0.05] px-5 py-3 ring-1 ring-white/10">
           <span className="text-[max(22px,1.8vw)] font-bold text-[#f5c518]">{won}</span>
           <span className="ml-1.5 text-netflix-muted">{won === 1 ? 'win' : 'wins'}</span>
-          <span className="mx-3 text-[#4d4d4d]">|</span>
+          <span className="mx-3 text-netflix-grey-600">|</span>
           <span className="text-[max(22px,1.8vw)] font-bold text-white">{awards.length - won}</span>
           <span className="ml-1.5 text-netflix-muted">nominations</span>
         </div>
@@ -301,13 +300,13 @@ const AwardsPanel: React.FC<{ extra?: PersonExtra; loading: boolean; hasWikidata
                 const category = idx > 0 ? a.a.slice(idx + 5) : '';
                 return (
                   <li key={i} className="flex items-baseline gap-3 px-4 py-2.5 text-[max(14px,0.95vw)]">
-                    <span className="w-11 flex-shrink-0 tabular-nums text-[#8c8c8c]">{a.y || '—'}</span>
+                    <span className="w-11 flex-shrink-0 tabular-nums text-netflix-grey-400">{a.y || '—'}</span>
                     <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${a.won ? 'bg-[#f5c518] text-black' : 'bg-white/10 text-[#cfcfcf]'}`}>
                       {a.won ? 'Winner' : 'Nominee'}
                     </span>
-                    <span className="min-w-0 text-[#e5e5e5]">
+                    <span className="min-w-0 text-netflix-text">
                       {category ? category.charAt(0).toUpperCase() + category.slice(1) : a.a}
-                      {a.f && <span className="text-[#8c8c8c]"> — {a.f}</span>}
+                      {a.f && <span className="text-netflix-grey-400"> — {a.f}</span>}
                     </span>
                   </li>
                 );
@@ -316,7 +315,7 @@ const AwardsPanel: React.FC<{ extra?: PersonExtra; loading: boolean; hasWikidata
           </section>
         ))}
       </div>
-      <p className="mt-6 text-xs text-[#6b6b6b]">Awards data from Wikidata (CC0). It may be incomplete for some people.</p>
+      <p className="mt-6 text-xs text-netflix-grey-400">Awards data from Wikidata (CC0). It may be incomplete for some people.</p>
     </div>
   );
 };
@@ -360,7 +359,7 @@ const PhotosPanel: React.FC<{ person: PersonDetails; compact?: boolean; onSeeAll
     <>
       <div className={`grid gap-[max(8px,0.6vw)] ${compact ? 'grid-cols-4 sm:grid-cols-8' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6'}`}>
         {list.map((ph, i) => (
-          <button key={ph.file_path} type="button" onClick={() => setOpen(i)} className="group aspect-[2/3] overflow-hidden rounded-lg bg-[#232323]" aria-label={`Photo ${i + 1}`}>
+          <button key={ph.file_path} type="button" onClick={() => setOpen(i)} className="group aspect-[2/3] overflow-hidden rounded-lg bg-netflix-elevated" aria-label={`Photo ${i + 1}`}>
             <img src={tmdbImage(ph.file_path, 'w342') || ''} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-out-expo group-hover:scale-105" />
           </button>
         ))}
@@ -406,18 +405,18 @@ const VideosPanel: React.FC<{ person: PersonDetails; media: Media }> = ({ person
 
   return (
     <>
-      <p className="mb-3 text-sm text-[#8c8c8c]">Trailers and clips from {person.name.split(' ')[0]}&apos;s best-known work.</p>
+      <p className="mb-3 text-sm text-netflix-grey-400">Trailers and clips from {person.name.split(' ')[0]}&apos;s best-known work.</p>
       <div className="grid grid-cols-1 gap-[max(10px,0.8vw)] sm:grid-cols-2 lg:grid-cols-4">
         {data.map((v) => (
           <button key={v.key} type="button" onClick={() => setPlaying(v)} className="group text-left">
-            <span className="relative block aspect-video overflow-hidden rounded-lg bg-[#232323]">
+            <span className="relative block aspect-video overflow-hidden rounded-lg bg-netflix-elevated">
               <img src={`https://i.ytimg.com/vi/${v.key}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-out-expo group-hover:scale-105" />
               <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/35">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-black/50"><PlayIcon className="ml-0.5 h-5 w-5 text-white" /></span>
               </span>
             </span>
             <span className="mt-2 block truncate text-sm font-semibold text-white">{v.title}</span>
-            <span className="block truncate text-xs text-[#8c8c8c]">{v.name}</span>
+            <span className="block truncate text-xs text-netflix-grey-400">{v.name}</span>
           </button>
         ))}
       </div>
@@ -506,7 +505,7 @@ const PersonPage: React.FC<{ id: number }> = ({ id }) => {
       <Detail label="Known for">{role}</Detail>
       <Detail label="Born">
         {person.birthday ? `${fmtDate(person.birthday)}${!person.deathday && age !== null ? ` (age ${age})` : ''}` : ''}
-        {person.place_of_birth ? <span className="block text-[#a3a3a3]">{person.place_of_birth}</span> : null}
+        {person.place_of_birth ? <span className="block text-netflix-grey-300">{person.place_of_birth}</span> : null}
       </Detail>
       <Detail label="Died">{person.deathday ? `${fmtDate(person.deathday)}${age !== null ? ` (aged ${age})` : ''}` : ''}</Detail>
       <Detail label="Birth name">{f?.birthName && f.birthName !== person.name ? f.birthName : ''}</Detail>
@@ -518,7 +517,7 @@ const PersonPage: React.FC<{ id: number }> = ({ id }) => {
           ? f.spouses.map((s) => (
               <span key={s.name} className="block">
                 {s.name}
-                {s.from || s.to ? <span className="text-[#8c8c8c]"> ({s.from || '?'}–{s.to || 'present'})</span> : null}
+                {s.from || s.to ? <span className="text-netflix-grey-400"> ({s.from || '?'}–{s.to || 'present'})</span> : null}
               </span>
             ))
           : ''}
@@ -545,7 +544,7 @@ const PersonPage: React.FC<{ id: number }> = ({ id }) => {
             className={`absolute inset-0 h-full w-full object-cover object-[center_25%] transition-opacity duration-700 ${heroLoaded ? 'opacity-30' : 'opacity-0'}`}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/40 via-[#141414]/75 to-[#141414]" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-b from-netflix-bg/40 via-netflix-bg/75 to-netflix-bg" aria-hidden="true" />
         <div className="relative px-[4%] pb-[max(22px,2vw)] pt-[5.25rem] sm:pt-[5.9rem]">
           {/* Back sits on its own row: 1rem under the header and above the photo, lined up with the page edge. */}
           <button type="button" onClick={() => goBack('/')} aria-label="Back" className="nf-circle relative z-[4] mb-[max(14px,1.1vw)] text-base">
@@ -553,16 +552,16 @@ const PersonPage: React.FC<{ id: number }> = ({ id }) => {
           </button>
           <div className="flex gap-[max(20px,3vw)] max-md:flex-col max-md:items-center max-md:text-center">
           <div className="w-[clamp(150px,16vw,280px)] flex-shrink-0 animate-fade-in">
-            <div className="aspect-[2/3] overflow-hidden rounded-2xl bg-[#232323] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] ring-1 ring-white/10">
+            <div className="aspect-[2/3] overflow-hidden rounded-2xl bg-netflix-elevated shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] ring-1 ring-white/10">
               {person.profile_path && <img src={tmdbImage(person.profile_path, 'w500') || ''} alt={person.name} decoding="async" className="h-full w-full object-cover" />}
             </div>
           </div>
           <div className="min-w-0 flex-1 animate-fade-in-up self-end">
-            <p className="mb-1 text-[max(12px,0.85vw)] font-semibold uppercase tracking-[0.22em] text-[#a3a3a3]">{role}</p>
+            <p className="mb-1 text-[max(12px,0.85vw)] font-semibold uppercase tracking-[0.22em] text-netflix-grey-300">{role}</p>
             <h1 className="text-[clamp(2.1rem,4.4vw,4.8rem)] font-black leading-[0.98] tracking-[-0.035em] text-white">{person.name}</h1>
-            <div className="mt-[max(10px,0.9vw)] flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[max(14px,1vw)] font-medium text-[#e5e5e5] max-md:justify-center">
+            <div className="mt-[max(10px,0.9vw)] flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[max(14px,1vw)] font-medium text-netflix-text max-md:justify-center">
               {person.birthday && <span>Born {fmtDate(person.birthday)}{!person.deathday && age !== null ? ` (${age})` : ''}</span>}
-              {person.place_of_birth && <><span className="nf-dot" aria-hidden="true" /><span className="text-[#bcbcbc]">{person.place_of_birth}</span></>}
+              {person.place_of_birth && <><span className="nf-dot" aria-hidden="true" /><span className="text-netflix-grey-200">{person.place_of_birth}</span></>}
               {person.deathday && <><span className="nf-dot" aria-hidden="true" /><span>Died {fmtDate(person.deathday)}</span></>}
             </div>
             <div className="mt-[max(10px,0.9vw)] flex flex-wrap gap-2 max-md:justify-center">
@@ -572,7 +571,7 @@ const PersonPage: React.FC<{ id: number }> = ({ id }) => {
             </div>
             {bio && (
               <div className="mt-[max(12px,1.1vw)] max-w-[60rem] text-left">
-                <p className={`text-[max(14px,1.02vw)] leading-[1.6] text-[#d2d2d2] ${bioOpen ? 'whitespace-pre-line' : 'line-clamp-4'}`}>
+                <p className={`text-[max(14px,1.02vw)] leading-[1.6] text-netflix-grey-150 ${bioOpen ? 'whitespace-pre-line' : 'line-clamp-4'}`}>
                   {/* Collapsed: paragraphs run together so the 4th line ends in a clean "…" (not a lone "..." line). */}
                   {bioOpen ? bio : bio.replace(/\s*\n+\s*/g, ' ').replace(/(\s*\.{3}|\s*…)\s*$/, '')}
                 </p>
@@ -604,17 +603,16 @@ const PersonPage: React.FC<{ id: number }> = ({ id }) => {
       </section>
 
       {/* ---------- tabs + main filter ---------- */}
-      <div ref={tabsRef} className="sticky top-[4.25rem] z-30 border-b border-white/10 bg-[#141414]/[0.97] sm:top-[4.9rem]">
+      <div ref={tabsRef} className="sticky top-[4.25rem] z-30 border-b border-white/10 bg-netflix-bg/[0.97] sm:top-[4.9rem]">
         <div className="flex flex-wrap items-center justify-between gap-3 px-[4%] py-2">
-          <div className="-mx-1 flex overflow-x-auto scrollbar-hide" role="tablist" aria-label="Profile sections">
+          <div className="-mx-1 flex overflow-x-auto scrollbar-hide" role="group" aria-label="Profile sections">
             {TABS.map(([t, l]) => (
               <button
                 key={t}
                 type="button"
-                role="tab"
-                aria-selected={tab === t}
+                aria-pressed={tab === t}
                 onClick={() => go(t)}
-                className={`relative whitespace-nowrap px-3 py-2 text-[max(14px,1vw)] font-semibold transition-colors ${tab === t ? 'text-white' : 'text-[#8c8c8c] hover:text-white'}`}
+                className={`relative whitespace-nowrap px-3 py-2 text-[max(14px,1vw)] font-semibold transition-colors ${tab === t ? 'text-white' : 'text-netflix-grey-400 hover:text-white'}`}
               >
                 {l}
                 {tab === t && <span className="absolute inset-x-3 -bottom-[9px] h-[3px] rounded-full bg-netflix-red" />}
@@ -661,7 +659,7 @@ const PersonPage: React.FC<{ id: number }> = ({ id }) => {
                 {trivia.length > 0 && (
                   <section>
                     <SectionTitle action={<MoreLink onClick={() => go('trivia')}>More</MoreLink>}>Trivia</SectionTitle>
-                    <ul className="space-y-2.5 text-[max(14px,0.98vw)] text-[#d2d2d2]">
+                    <ul className="space-y-2.5 text-[max(14px,0.98vw)] text-netflix-grey-150">
                       {trivia.slice(0, 3).map((t) => <li key={t} className="border-l-2 border-netflix-red/70 pl-3">{t}</li>)}
                     </ul>
                   </section>
@@ -689,13 +687,13 @@ const PersonPage: React.FC<{ id: number }> = ({ id }) => {
           <div className="max-w-4xl px-[4%]">
             <SectionTitle>Trivia</SectionTitle>
             {trivia.length ? (
-              <ul className="space-y-3 text-[max(15px,1.05vw)] leading-relaxed text-[#d2d2d2]">
+              <ul className="space-y-3 text-[max(15px,1.05vw)] leading-relaxed text-netflix-grey-150">
                 {trivia.map((t) => <li key={t} className="rounded-lg bg-white/[0.04] px-4 py-3 ring-1 ring-white/[0.06]">{t}</li>)}
               </ul>
             ) : (
               <p className="text-netflix-muted">No trivia yet.</p>
             )}
-            <p className="mt-5 text-xs text-[#6b6b6b]">Facts worked out from TMDB filmography data and Wikidata.</p>
+            <p className="mt-5 text-xs text-netflix-grey-400">Facts worked out from TMDB filmography data and Wikidata.</p>
           </div>
         )}
 

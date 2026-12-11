@@ -140,7 +140,7 @@ const FranchisePage: React.FC<{ id: number }> = ({ id }) => {
           )}
           <label className="relative min-w-[12rem] flex-1 sm:max-w-[18rem]">
             <span className="sr-only">Search in this franchise</span>
-            <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8c8c8c]" />
+            <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-netflix-grey-400" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${name || 'this franchise'}`} className="nf-input" />
           </label>
         </div>

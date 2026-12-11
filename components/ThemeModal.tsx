@@ -85,7 +85,7 @@ const Swatch: React.FC<{ theme: ColorInfo; selected: boolean; onSelect: (t: Colo
     >
         <span
             className={`relative flex aspect-square w-full items-center justify-center rounded-md transition-transform duration-200 ease-out-expo group-hover:scale-[1.06] ${
-                selected ? 'ring-2 ring-white ring-offset-2 ring-offset-[#181818]' : 'ring-1 ring-white/10'
+                selected ? 'ring-2 ring-white ring-offset-2 ring-offset-netflix-card' : 'ring-1 ring-white/10'
             }`}
             style={{ backgroundColor: theme.hex }}
         >
@@ -167,7 +167,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ isOpen, onClose }) => {
                 aria-modal="true"
                 aria-labelledby="theme-modal-title"
                 onClick={(e) => e.stopPropagation()}
-                className="flex max-h-[92vh] w-full max-w-[640px] flex-col overflow-hidden rounded-t-xl bg-[#181818] text-white shadow-[0_24px_64px_rgba(0,0,0,0.75)] outline-none animate-zoom-in sm:rounded-lg"
+                className="flex max-h-[92vh] w-full max-w-[640px] flex-col overflow-hidden rounded-t-xl bg-netflix-card text-white shadow-[0_24px_64px_rgba(0,0,0,0.75)] outline-none animate-zoom-in sm:rounded-lg"
             >
                 {/* Header */}
                 <div className="flex items-start gap-4 px-6 pb-4 pt-6 sm:px-8">
@@ -181,7 +181,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ isOpen, onClose }) => {
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
-                        className="-mr-2 -mt-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#181818] text-white ring-1 ring-white/20 transition-colors hover:bg-white/10"
+                        className="-mr-2 -mt-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-netflix-card text-white ring-1 ring-white/20 transition-colors hover:bg-white/10"
                     >
                         <CloseIcon className="h-5 w-5" />
                     </button>
@@ -229,7 +229,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ isOpen, onClose }) => {
                                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                                 />
                             </label>
-                            <div className="flex h-11 min-w-[9rem] flex-1 items-center rounded-md bg-[#2a2a2a] px-3 ring-1 ring-white/10 focus-within:ring-2 focus-within:ring-white">
+                            <div className="flex h-11 min-w-[9rem] flex-1 items-center rounded-md bg-netflix-grey-850 px-3 ring-1 ring-white/10 focus-within:ring-2 focus-within:ring-white">
                                 <span className="mr-2 text-sm text-netflix-muted">Hex</span>
                                 <input
                                     type="text"
@@ -262,7 +262,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ isOpen, onClose }) => {
                         {!customValid && hexText.trim() !== '' && <p className="mt-2 text-xs text-[#e87c03]">Enter a 6-digit hex code, like #E50914.</p>}
 
                         {/* Search named colours */}
-                        <div className="mt-4 flex h-11 items-center gap-2 rounded-md bg-[#2a2a2a] px-3 ring-1 ring-white/10 focus-within:ring-2 focus-within:ring-white">
+                        <div className="mt-4 flex h-11 items-center gap-2 rounded-md bg-netflix-grey-850 px-3 ring-1 ring-white/10 focus-within:ring-2 focus-within:ring-white">
                             <SearchIcon className="h-4 w-4 flex-shrink-0 text-netflix-muted" />
                             <input
                                 type="search"
@@ -290,7 +290,7 @@ const ThemeModal: React.FC<ThemeModalProps> = ({ isOpen, onClose }) => {
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#141414] px-6 py-4 sm:px-8">
+                <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-netflix-bg px-6 py-4 sm:px-8">
                     <button
                         type="button"
                         onClick={() => select(DEFAULT_THEME)}
