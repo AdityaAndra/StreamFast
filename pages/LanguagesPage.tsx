@@ -29,17 +29,16 @@ const LanguagesPage: React.FC<{ search: string }> = ({ search }) => {
     <div className="mb-[1.6vw]">
       <h1 className="mb-[1.2vw] text-[clamp(1.6rem,2.6vw,2.75rem)] font-bold tracking-[-0.02em] text-white">Browse by Languages</h1>
       <div className="mb-[1.2vw] flex flex-wrap items-center gap-3">
-        <span className="text-[max(14px,1vw)] text-netflix-muted">Select your preferences</span>
-        <select aria-label="Original language" className="nf-select is-active !text-[15px] !font-semibold" value="original" onChange={() => {}}>
-          <option value="original">Original Language</option>
-        </select>
-        <select aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)} className="nf-select is-active !text-[15px] !font-semibold">
+        {/* Only original language is supported (TMDB has no dubbing or subtitle data), so there's no second, dead dropdown. */}
+        <label htmlFor="sf-lang" className="text-[max(14px,1vw)] text-netflix-muted">Original language</label>
+        <select id="sf-lang" value={lang} onChange={(e) => setLang(e.target.value)} className="nf-select is-active !text-[15px] !font-semibold">
           {LANGUAGES.map(([c, n]) => (
             <option key={c} value={c}>{n}</option>
           ))}
         </select>
       </div>
-      <div className="flex flex-wrap gap-2">
+      {/* Phones: one line you swipe through, like the genre chips on Categories. */}
+      <div className="flex flex-wrap gap-2 max-sm:-mx-[4vw] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-[4vw] max-sm:pb-1 scrollbar-hide">
         {POPULAR.map((c) => {
           const n = LANGUAGES.find(([x]) => x === c)?.[1] || c;
           const on = c === lang;
@@ -49,7 +48,7 @@ const LanguagesPage: React.FC<{ search: string }> = ({ search }) => {
               type="button"
               onClick={() => setLang(c)}
               aria-pressed={on}
-              className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
+              className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
                 on ? 'border-white bg-white text-black' : 'border-white/25 text-netflix-text hover:border-white'
               }`}
             >
