@@ -217,7 +217,7 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
               <img src={posterUrl} alt={`Poster for ${title}`} className="w-full h-full object-cover md:rounded-l-xl"/>
             </div>
             <div className="w-full md:w-2/3 p-6 flex flex-col overflow-y-auto">
-              <button type="button" onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-10 text-neutral-500 hover:text-white transition-colors bg-black/30 rounded-full p-1">
+              <button type="button" onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-10 text-netflix-grey-400 hover:text-white transition-colors bg-black/30 rounded-full p-1">
                 <CloseIcon className="w-6 h-6" />
               </button>
               {/* Details Section */}
@@ -226,25 +226,25 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                   <h2 className="text-2xl sm:text-3xl font-bold mb-2 pr-8">{title}</h2>
                 </div>
                 {item.release_date && (
-                  <p className="text-md text-neutral-400 mb-4 flex-shrink-0">
+                  <p className="text-md text-netflix-grey-300 mb-4 flex-shrink-0">
                     Aired: {new Date(item.release_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                   </p>
                 )}
                 <div className="overflow-y-auto pr-2 flex-grow">
-                  <p className="text-sm text-neutral-300">{item.overview || 'No description available.'}</p>
+                  <p className="text-sm text-netflix-grey-150">{item.overview || 'No description available.'}</p>
                 </div>
               </div>
               
               {/* Actions Section / Tabs */}
               <div className="flex-shrink-0 flex flex-col">
-                <div className="flex border-b border-neutral-800 mb-4 overflow-x-auto no-scrollbar">
+                <div className="flex border-b border-netflix-grey-880 mb-4 overflow-x-auto no-scrollbar">
                   <button type="button" 
                     onClick={() => setActiveTab('actions')} 
-                    className={`px-4 py-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'actions' ? 'text-white border-b-2 border-netflix-red' : 'text-neutral-400 hover:text-white'}`}
+                    className={`px-4 py-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'actions' ? 'text-white border-b-2 border-netflix-red' : 'text-netflix-grey-300 hover:text-white'}`}
                   ><ExternalLinkIcon className="w-4 h-4" /> Quick Actions</button>
                   <button type="button" 
                     onClick={() => setActiveTab('watch')} 
-                    className={`px-4 py-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'watch' ? 'text-white border-b-2 border-netflix-red' : 'text-neutral-400 hover:text-white'}`}
+                    className={`px-4 py-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'watch' ? 'text-white border-b-2 border-netflix-red' : 'text-netflix-grey-300 hover:text-white'}`}
                   ><PlayIcon className="w-4 h-4" /> Watch Now</button>
                 </div>
 
@@ -252,10 +252,10 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                   <div className="flex flex-col min-h-[300px]">
                     {activeTab === 'actions' && (
                       <div className="flex-grow">
-                        <label htmlFor="player-link" className="block text-sm font-medium text-neutral-400 mb-2">Player link</label>
+                        <label htmlFor="player-link" className="block text-sm font-medium text-netflix-grey-300 mb-2">Player link</label>
                         <div className="flex items-center space-x-2">
-                          <input id="player-link" type="text" readOnly value={embedLink} className="flex-grow bg-black/50 text-neutral-300 border border-neutral-700 rounded-md py-2 px-3 text-sm" />
-                          <button type="button" onClick={handleCopy} className={`p-2 rounded-md transition-colors ${isCopied ? 'bg-green-600' : 'bg-neutral-700 hover:bg-neutral-600'}`} aria-label={isCopied ? 'Copied' : 'Copy link'}>
+                          <input id="player-link" type="text" readOnly value={embedLink} className="flex-grow bg-black/50 text-netflix-grey-150 border border-netflix-line rounded-md py-2 px-3 text-sm" />
+                          <button type="button" onClick={handleCopy} className={`p-2 rounded-md transition-colors ${isCopied ? 'bg-green-600' : 'bg-netflix-line hover:bg-netflix-grey-550'}`} aria-label={isCopied ? 'Copied' : 'Copy link'}>
                             <CopyIcon className="w-5 h-5" />
                           </button>
                         </div>
@@ -264,16 +264,16 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                             <BookmarkIcon className="w-5 h-5 mr-2 flex-shrink-0" />
                             Open player in a new tab & save to Continue Watching
                           </a>
-                          <button type="button" onClick={handleToggleMyList} className={`w-full flex items-center justify-center font-bold py-3 px-4 rounded-md transition-colors text-center text-sm ${isInMyList ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-neutral-700 hover:bg-neutral-600 text-white'}`}>
+                          <button type="button" onClick={handleToggleMyList} className={`w-full flex items-center justify-center font-bold py-3 px-4 rounded-md transition-colors text-center text-sm ${isInMyList ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-netflix-line hover:bg-netflix-grey-550 text-white'}`}>
                               {isInMyList ? <CheckStaticIcon className="w-5 h-5 mr-2 flex-shrink-0" /> : <PlusIcon className="w-5 h-5 mr-2 flex-shrink-0" />}
                               {isInMyList ? 'Added to My List' : 'Add to My List'}
                           </button>
-                          <a href={embedLink} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-center bg-neutral-700 hover:bg-neutral-600 text-white font-bold py-3 px-4 rounded-md transition-colors text-center text-sm">
+                          <a href={embedLink} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-center bg-netflix-line hover:bg-netflix-grey-550 text-white font-bold py-3 px-4 rounded-md transition-colors text-center text-sm">
                             <ExternalLinkIcon className="w-5 h-5 mr-2 flex-shrink-0" />
                             Open player in a new tab (without saving)
                           </a>
                           {isSaved && (
-                            <button type="button" onClick={handleRemove} className="w-full flex items-center justify-center bg-transparent border border-neutral-700 hover:bg-neutral-800 text-neutral-400 hover:text-white font-bold py-2 px-3 rounded-md transition-colors text-sm">
+                            <button type="button" onClick={handleRemove} className="w-full flex items-center justify-center bg-transparent border border-netflix-line hover:bg-netflix-grey-880 text-netflix-grey-300 hover:text-white font-bold py-2 px-3 rounded-md transition-colors text-sm">
                               <TrashIcon className="w-5 h-5 mr-2" />
                               Remove from List
                             </button>
@@ -296,7 +296,7 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
         ) : (
           <>
             {/* TV SHOW LAYOUT - REDESIGNED */}
-            <button type="button" onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-30 text-neutral-500 hover:text-white transition-colors bg-black/30 rounded-full p-1">
+            <button type="button" onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-30 text-netflix-grey-400 hover:text-white transition-colors bg-black/30 rounded-full p-1">
               <CloseIcon className="w-6 h-6" />
             </button>
             {/* Left Pane: Show Info */}
@@ -308,20 +308,20 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
               <div className="p-5 flex-grow flex flex-col min-h-0">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-2">{title}</h2>
                 {item.first_air_date && (
-                  <p className="text-sm text-neutral-400 mb-3 flex-shrink-0">
+                  <p className="text-sm text-netflix-grey-300 mb-3 flex-shrink-0">
                     First Aired: {new Date(item.first_air_date).getFullYear()}
                   </p>
                 )}
-                <div className="overflow-y-auto text-sm text-neutral-300 pr-2">
+                <div className="overflow-y-auto text-sm text-netflix-grey-150 pr-2">
                   {item.overview || 'No description available.'}
                 </div>
               </div>
             </div>
 
             {/* Right Pane: Episodes & Actions */}
-            <div className="w-full md:w-2/3 flex flex-col bg-neutral-900/50 md:overflow-hidden">
+            <div className="w-full md:w-2/3 flex flex-col bg-netflix-grey-950/50 md:overflow-hidden">
                {/* Top: Season & Episode Selectors */}
-              <div className="p-3 sm:p-4 flex-shrink-0 border-b border-neutral-800/70">
+              <div className="p-3 sm:p-4 flex-shrink-0 border-b border-netflix-grey-880/70">
                 {isLoadingDetails && <div className="text-center p-2">Loading...</div>}
                 {error && <div className="text-center p-2 text-red-400">{error}</div>}
                 {tvDetails && (
@@ -329,12 +329,12 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                     {availableSeasons.length > 0 ? (
                       <>
                         <div className="flex items-center gap-2 w-full sm:w-auto flex-1 min-w-0">
-                          <label htmlFor="season" className="text-base sm:text-lg font-bold text-neutral-300 flex-shrink-0">Season</label>
+                          <label htmlFor="season" className="text-base sm:text-lg font-bold text-netflix-grey-150 flex-shrink-0">Season</label>
                           <select
                             id="season"
                             value={selectedSeason}
                             onChange={handleSeasonChange}
-                            className="bg-neutral-800 border border-neutral-700 rounded-md py-2 px-3 focus:ring-netflix-red focus:border-netflix-red w-full"
+                            className="bg-netflix-grey-880 border border-netflix-line rounded-md py-2 px-3 focus:ring-netflix-red focus:border-netflix-red w-full"
                           >
                             {availableSeasons.map(season => (
                               <option key={season.id} value={season.season_number}>
@@ -344,12 +344,12 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                           </select>
                         </div>
                          <div className="flex items-center gap-2 w-full sm:w-auto flex-1 min-w-0">
-                          <label htmlFor="episode" className="text-base sm:text-lg font-bold text-neutral-300 flex-shrink-0">Episode</label>
+                          <label htmlFor="episode" className="text-base sm:text-lg font-bold text-netflix-grey-150 flex-shrink-0">Episode</label>
                           <select
                             id="episode"
                             value={selectedEpisode}
                             onChange={handleEpisodeChange}
-                            className="bg-neutral-800 border border-neutral-700 rounded-md py-2 px-3 focus:ring-netflix-red focus:border-netflix-red w-full truncate"
+                            className="bg-netflix-grey-880 border border-netflix-line rounded-md py-2 px-3 focus:ring-netflix-red focus:border-netflix-red w-full truncate"
                             disabled={isLoadingSeason || !seasonDetails?.episodes.length}
                           >
                             {!isLoadingSeason && seasonDetails?.episodes.map(episode => (
@@ -361,32 +361,32 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                         </div>
                       </>
                     ) : (
-                      <p className="text-neutral-400 w-full">No seasons available for this show.</p>
+                      <p className="text-netflix-grey-300 w-full">No seasons available for this show.</p>
                     )}
                   </div>
                 )}
               </div>
               
               {/* Tabs */}
-              <div className="flex border-b border-neutral-800 bg-neutral-900 overflow-x-auto no-scrollbar flex-shrink-0">
+              <div className="flex border-b border-netflix-grey-880 bg-netflix-grey-950 overflow-x-auto no-scrollbar flex-shrink-0">
                   <button type="button" 
                     onClick={() => setActiveTab('episodes')} 
-                    className={`px-4 py-3 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'episodes' ? 'text-white border-b-2 border-netflix-red bg-neutral-800/50' : 'text-neutral-400 hover:text-white hover:bg-neutral-800/30'}`}
+                    className={`px-4 py-3 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'episodes' ? 'text-white border-b-2 border-netflix-red bg-netflix-grey-880/50' : 'text-netflix-grey-300 hover:text-white hover:bg-netflix-grey-880/30'}`}
                   ><BookmarkIcon className="w-4 h-4" /> Episodes</button>
                   <button type="button" 
                     onClick={() => setActiveTab('watch')} 
-                    className={`px-4 py-3 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'watch' ? 'text-white border-b-2 border-netflix-red bg-neutral-800/50' : 'text-neutral-400 hover:text-white hover:bg-neutral-800/30'}`}
+                    className={`px-4 py-3 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${activeTab === 'watch' ? 'text-white border-b-2 border-netflix-red bg-netflix-grey-880/50' : 'text-netflix-grey-300 hover:text-white hover:bg-netflix-grey-880/30'}`}
                   ><PlayIcon className="w-4 h-4" /> Watch Now</button>
               </div>
 
               {/* Middle: Content */}
-              <div ref={episodeListRef} className="flex-grow overflow-y-auto p-2 sm:p-4 bg-neutral-900/50 relative">
+              <div ref={episodeListRef} className="flex-grow overflow-y-auto p-2 sm:p-4 bg-netflix-grey-950/50 relative">
                   {activeTab === 'episodes' && (
                     <div className="space-y-2 sm:space-y-3 animate-fade-in-fast">
                       {isLoadingSeason && <div className="flex items-center justify-center h-full py-10"><SpinnerIcon className="w-8 h-8 text-netflix-red" /></div>}
                       {seasonError && <div className="text-center p-4 text-red-400">{seasonError}</div>}
                       {seasonDetails && !isLoadingSeason && !seasonDetails.episodes.length && (
-                          <div className="text-center text-neutral-500 py-10">
+                          <div className="text-center text-netflix-grey-400 py-10">
                             No episodes listed for this season.
                           </div>
                       )}
@@ -408,17 +408,17 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                                           setSelectedEpisode(episode.episode_number);
                                       }
                                   }}
-                                  className={`flex items-start p-2 rounded-lg cursor-pointer transition-all duration-200 border-2 ${isSelected ? 'bg-netflix-red/20 border-netflix-red' : 'bg-neutral-800/80 border-transparent hover:bg-neutral-700/80'}`}
+                                  className={`flex items-start p-2 rounded-lg cursor-pointer transition-all duration-200 border-2 ${isSelected ? 'bg-netflix-red/20 border-netflix-red' : 'bg-netflix-grey-880/80 border-transparent hover:bg-netflix-line/80'}`}
                               >
                                   <div className="w-10 text-center flex-shrink-0 mr-3">
-                                      <span className={`font-bold text-xl ${isSelected ? 'text-white' : 'text-neutral-500'}`}>{episode.episode_number}</span>
+                                      <span className={`font-bold text-xl ${isSelected ? 'text-white' : 'text-netflix-grey-400'}`}>{episode.episode_number}</span>
                                   </div>
                                   <img src={stillUrl} alt={`Still from ${episode.name}`} className="w-32 flex-shrink-0 rounded-md mr-4 aspect-video object-cover bg-black" loading="lazy" />
                                   <div className="flex-grow min-w-0">
                                       <div className="flex justify-between items-baseline pr-4">
                                         <h4 className="font-bold text-white truncate flex-1">{episode.name}</h4>
                                         {episode.air_date && (
-                                            <p className="text-xs text-neutral-500 flex-shrink-0 ml-2">
+                                            <p className="text-xs text-netflix-grey-400 flex-shrink-0 ml-2">
                                                 {new Date(episode.air_date).toLocaleDateString('en-US', {
                                                     year: 'numeric',
                                                     month: 'short',
@@ -427,7 +427,7 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                                             </p>
                                         )}
                                       </div>
-                                      <p className="text-xs text-neutral-400 line-clamp-2 mt-1 pr-4">
+                                      <p className="text-xs text-netflix-grey-300 line-clamp-2 mt-1 pr-4">
                                           {episode.overview || 'No description available.'}
                                       </p>
                                   </div>
@@ -444,25 +444,25 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                   )}
                   
                   {!embedLink && activeTab !== 'episodes' && (
-                    <div className="text-center p-8 text-neutral-500">Select an episode to view {activeTab} options.</div>
+                    <div className="text-center p-8 text-netflix-grey-400">Select an episode to view {activeTab} options.</div>
                   )}
               </div>
 
               {/* Quick Actions Footer for TV Shows */}
               {embedLink && (
-                <div className="flex-shrink-0 p-4 border-t border-neutral-800/70 bg-neutral-900 animate-fade-in-fast">
-                  <h3 className="text-sm font-bold text-neutral-400 mb-3 uppercase tracking-wider">Quick Actions</h3>
+                <div className="flex-shrink-0 p-4 border-t border-netflix-grey-880/70 bg-netflix-grey-950 animate-fade-in-fast">
+                  <h3 className="text-sm font-bold text-netflix-grey-300 mb-3 uppercase tracking-wider">Quick Actions</h3>
                   <div className="flex items-center space-x-2 mb-3">
                     <input
                       type="text"
                       readOnly
                       value={embedLink}
                       aria-label="Player link"
-                      className="flex-grow bg-black/50 text-neutral-300 border border-neutral-700 rounded-md py-2 px-3 text-sm"
+                      className="flex-grow bg-black/50 text-netflix-grey-150 border border-netflix-line rounded-md py-2 px-3 text-sm"
                     />
                     <button type="button"
                       onClick={handleCopy}
-                      className={`p-2 rounded-md transition-colors ${isCopied ? 'bg-green-600' : 'bg-neutral-700 hover:bg-neutral-600'}`}
+                      className={`p-2 rounded-md transition-colors ${isCopied ? 'bg-green-600' : 'bg-netflix-line hover:bg-netflix-grey-550'}`}
                       aria-label={isCopied ? 'Copied' : 'Copy link'}
                     >
                       <CopyIcon className="w-5 h-5" />
@@ -479,7 +479,7 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                         <BookmarkIcon className="w-4 h-4 mr-2 flex-shrink-0" />
                         Open & Save
                       </a>
-                      <button type="button" onClick={handleToggleMyList} className={`w-full flex items-center justify-center font-bold py-2 px-4 rounded-md transition-colors text-center text-sm ${isInMyList ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-neutral-700 hover:bg-neutral-600 text-white'}`}>
+                      <button type="button" onClick={handleToggleMyList} className={`w-full flex items-center justify-center font-bold py-2 px-4 rounded-md transition-colors text-center text-sm ${isInMyList ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-netflix-line hover:bg-netflix-grey-550 text-white'}`}>
                           {isInMyList ? <CheckStaticIcon className="w-4 h-4 mr-2 flex-shrink-0" /> : <PlusIcon className="w-4 h-4 mr-2 flex-shrink-0" />}
                           {isInMyList ? 'In My List' : 'Add to List'}
                       </button>
@@ -487,7 +487,7 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                         href={embedLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center bg-neutral-700 hover:bg-neutral-600 text-white font-bold py-2 px-4 rounded-md transition-colors text-center text-sm"
+                        className="w-full flex items-center justify-center bg-netflix-line hover:bg-netflix-grey-550 text-white font-bold py-2 px-4 rounded-md transition-colors text-center text-sm"
                       >
                         <ExternalLinkIcon className="w-4 h-4 mr-2 flex-shrink-0" />
                         Open (No Save)
@@ -495,7 +495,7 @@ const EmbedLinkModal: React.FC<EmbedLinkModalProps> = ({ item, onClose, initialP
                       {isSaved && (
                         <button type="button"
                             onClick={handleRemove}
-                            className="w-full flex items-center justify-center bg-transparent border border-neutral-700 hover:bg-neutral-800 text-neutral-400 hover:text-white font-bold py-2 px-3 rounded-md transition-colors text-sm"
+                            className="w-full flex items-center justify-center bg-transparent border border-netflix-line hover:bg-netflix-grey-880 text-netflix-grey-300 hover:text-white font-bold py-2 px-3 rounded-md transition-colors text-sm"
                            
                         >
                             <TrashIcon className="w-4 h-4 mr-2" />
