@@ -117,7 +117,9 @@ const SearchResultsPage: React.FC<{ query: string }> = ({ query }) => {
         {shownQ && !stale && !error
           ? filter === 'person'
             ? `${people.length} ${people.length === 1 ? 'person' : 'people'} found`
-            : `${filtered.length} title${filtered.length === 1 ? '' : 's'} found`
+            : `${filtered.length} title${filtered.length === 1 ? '' : 's'}${
+                filter === 'all' && rowPeople.length ? ` and ${rowPeople.length} ${rowPeople.length === 1 ? 'person' : 'people'}` : ''
+              } found`
           : ''}
       </p>
       {explore.length > 0 && !error && (
@@ -142,6 +144,7 @@ const SearchResultsPage: React.FC<{ query: string }> = ({ query }) => {
             type="button"
             onClick={() => setFilter(tab.id)}
             aria-pressed={filter === tab.id}
+            aria-label={results.length > 0 ? `${tab.label}, ${counts[tab.id]} ${tab.id === 'person' ? (counts[tab.id] === 1 ? 'person' : 'people') : counts[tab.id] === 1 ? 'result' : 'results'}` : undefined}
             className={`flex-shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 ${
               filter === tab.id ? 'border-white bg-white text-black' : 'border-white/30 text-netflix-text hover:border-white'
             }`}
@@ -169,7 +172,7 @@ const SearchResultsPage: React.FC<{ query: string }> = ({ query }) => {
             <div className={`transition-opacity duration-200 ${stale ? 'opacity-60' : 'opacity-100'}`}>
               <ResultsGrid results={filtered} />
             </div>
-          ) : people.length > 0 ? null : (
+          ) : rowPeople.length > 0 ? null : (
             <div className="py-16 text-center animate-fade-in">
               <p className="mb-2 text-lg text-white">Your search for "{query.trim()}" did not have any matches.</p>
               <p className="text-netflix-muted">Suggestions:</p>
