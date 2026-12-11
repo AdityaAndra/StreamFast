@@ -71,7 +71,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({ search, base, locked = [
         seen.add(k);
         return true;
       });
-      const dry = n === 1 || fresh.length ? 0 : (live.current.state.dry || 0) + 1;
+      const dry = fresh.length ? 0 : (n === 1 ? 0 : live.current.state.dry || 0) + 1;
       const next = { items: [...prev, ...fresh], page: n, total: res.totalPages, dry };
       live.current.state = next;
       stateCache.set(key, next);
@@ -147,7 +147,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({ search, base, locked = [
 
       {error && state.items.length === 0 ? (
         <ErrorState message={error} onRetry={() => loadPage(1)} />
-      ) : initialLoading ? (
+      ) : initialLoading || (state.items.length === 0 && canLoadMore) ? (
         <SkeletonGrid />
       ) : visible.length > 0 ? (
         <ResultsGrid results={visible} />
