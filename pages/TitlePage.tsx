@@ -119,7 +119,7 @@ const shortRole = (character?: string | null): string => {
 const TextCredits: React.FC<{ label: string; items: (string | Person)[]; onMore?: () => void }> = ({ label, items, onMore }) =>
   items.length ? (
     <p className="leading-[1.45]">
-      <span className="text-[#777]">{label}: </span>
+      <span className="text-netflix-grey-400">{label}: </span>
       {items.map((it, i) => (
         <React.Fragment key={typeof it === 'string' ? it : it.id}>
           {i > 0 && <span className="text-white">, </span>}
@@ -131,15 +131,15 @@ const TextCredits: React.FC<{ label: string; items: (string | Person)[]; onMore?
               <Link to={it.to || personPath(it)} className="text-white transition-colors hover:text-white hover:underline">
                 {it.name}
               </Link>
-              {it.role && <span className="text-[#a3a3a3]"> as {it.role}</span>}
+              {it.role && <span className="text-netflix-grey-300"> as {it.role}</span>}
             </span>
           )}
         </React.Fragment>
       ))}
       {onMore && (
         <>
-          <span className="text-[#ddd]">, </span>
-          <button type="button" onClick={onMore} className="italic text-[#ddd] hover:text-white hover:underline">
+          <span className="text-netflix-grey-100">, </span>
+          <button type="button" onClick={onMore} className="italic text-netflix-grey-100 hover:text-white hover:underline">
             more
           </button>
         </>
@@ -151,7 +151,7 @@ const TextCredits: React.FC<{ label: string; items: (string | Person)[]; onMore?
 const PeopleCredits: React.FC<{ label: string; people: Person[] }> = ({ label, people }) =>
   people.length ? (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
-      <span className="flex-shrink-0 pt-[7px] text-[#777] sm:w-[7.5rem]">{label}:</span>
+      <span className="flex-shrink-0 pt-[7px] text-netflix-grey-400 sm:w-[7.5rem]">{label}:</span>
       <div className="flex flex-wrap gap-2">
         {people.map((p) => (
           <Link key={`${p.id}-${p.sub || ''}`} to={personPath(p)} className="nf-chip">
@@ -166,14 +166,14 @@ const PeopleCredits: React.FC<{ label: string; people: Person[] }> = ({ label, p
   ) : null;
 
 const ExpandToggle: React.FC<{ open: boolean; onToggle: () => void; label: string }> = ({ open, onToggle, label }) => (
-  <div className="relative mt-2 flex h-[2px] items-center justify-center bg-[#404040]">
+  <div className="relative mt-2 flex h-[2px] items-center justify-center bg-netflix-line">
     <span className="absolute top-1/2 -translate-y-1/2">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         aria-label={open ? `Show fewer ${label}` : `Show more ${label}`}
-        className="nf-circle !bg-[#2a2a2a] text-[15px]"
+        className="nf-circle !bg-netflix-grey-850 text-[15px]"
       >
         <ChevronDownIcon className={`h-[1.2em] w-[1.2em] transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -253,7 +253,7 @@ const Episodes: React.FC<{ item: SearchResult; seasons: TitleDetails['seasons'];
       </div>
 
       {error ? (
-        <button type="button" onClick={reload} className="py-6 text-[#bcbcbc] underline">Couldn't load episodes. Tap to retry.</button>
+        <button type="button" onClick={reload} className="py-6 text-netflix-grey-200 underline">Couldn't load episodes. Tap to retry.</button>
       ) : !data ? (
         <div className="space-y-2" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => <div key={i} className="nf-skel h-[104px] w-full" style={{ ['--i' as any]: i }} />)}
@@ -266,15 +266,15 @@ const Episodes: React.FC<{ item: SearchResult; seasons: TitleDetails['seasons'];
             const still = tmdbImage(ep.still_path, 'w300');
             const runtime = (ep as any).runtime as number | undefined;
             return (
-              <li key={ep.id} className="border-b border-[#404040] last:border-b-0">
+              <li key={ep.id} className="border-b border-netflix-line last:border-b-0">
                 <button
                   type="button"
                   onClick={() => openPlayer(item, { tab: 'watch', progress: isCur ? saved : { season, episode: ep.episode_number } })}
-                  className={`group/ep grid w-full grid-cols-[8rem_1fr] items-center gap-4 rounded-[4px] px-3 py-5 text-left transition-colors hover:bg-white/[0.05] sm:grid-cols-[2.5rem_9.5rem_1fr] sm:px-5 ${isCur ? '!bg-[#333]' : ''}`}
+                  className={`group/ep grid w-full grid-cols-[8rem_1fr] items-center gap-4 rounded-[4px] px-3 py-5 text-left transition-colors hover:bg-white/[0.05] sm:grid-cols-[2.5rem_9.5rem_1fr] sm:px-5 ${isCur ? '!bg-netflix-grey-750' : ''}`}
                   aria-label={`Play episode ${ep.episode_number}: ${ep.name}`}
                 >
-                  <span className="hidden text-center text-[24px] text-[#d2d2d2] sm:block">{ep.episode_number}</span>
-                  <span className="relative block aspect-video overflow-hidden rounded-[4px] bg-[#232323]">
+                  <span className="hidden text-center text-[24px] text-netflix-grey-150 sm:block">{ep.episode_number}</span>
+                  <span className="relative block aspect-video overflow-hidden rounded-[4px] bg-netflix-elevated">
                     {still && <img src={still} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
                     <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover/ep:opacity-100">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white bg-black/50">
@@ -282,7 +282,7 @@ const Episodes: React.FC<{ item: SearchResult; seasons: TitleDetails['seasons'];
                       </span>
                     </span>
                     {pct !== null && (
-                      <span className="absolute inset-x-[6%] bottom-[8%] h-[3px] bg-[#4d4d4d]">
+                      <span className="absolute inset-x-[6%] bottom-[8%] h-[3px] bg-netflix-grey-600">
                         <span className="block h-full bg-netflix-red" style={{ width: `${pct}%` }} />
                       </span>
                     )}
@@ -295,7 +295,7 @@ const Episodes: React.FC<{ item: SearchResult; seasons: TitleDetails['seasons'];
                       </span>
                       {runtime ? <span className="flex-shrink-0 text-[16px] text-white">{hm(runtime)}</span> : null}
                     </span>
-                    <span className="mt-1.5 overflow-hidden text-[14px] leading-[1.45] text-[#d2d2d2] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] [display:-webkit-box]">
+                    <span className="mt-1.5 overflow-hidden text-[14px] leading-[1.45] text-netflix-grey-150 [-webkit-box-orient:vertical] [-webkit-line-clamp:3] [display:-webkit-box]">
                       {ep.overview || 'No description available.'}
                     </span>
                   </span>
@@ -318,10 +318,10 @@ const MoreCard: React.FC<{ r: SearchResult }> = ({ r }) => {
   const img = tmdbImage(r.backdrop_path, 'w500') || tmdbImage(r.poster_path, 'w500');
   const title = getTitle(r);
   return (
-    <div className="group/mc relative overflow-hidden rounded-[4px] bg-[#2f2f2f] transition-colors hover:bg-[#383838] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-white">
+    <div className="group/mc relative overflow-hidden rounded-[4px] bg-netflix-grey-800 transition-colors hover:bg-netflix-grey-700 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-white">
       {/* A real link covering the whole card; the My List button sits above it (not inside it). */}
       <Link to={titlePath(r)} aria-label={title} className="absolute inset-0 z-[1] outline-none" />
-      <div className="relative aspect-video overflow-hidden bg-[#232323]">
+      <div className="relative aspect-video overflow-hidden bg-netflix-elevated">
         {img && <img src={img} alt="" loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover ${r.backdrop_path ? '' : 'object-[center_25%]'}`} />}
         <span className="nf-card-shade" />
         <CardLogo item={r} />
@@ -329,7 +329,7 @@ const MoreCard: React.FC<{ r: SearchResult }> = ({ r }) => {
       <div className="p-[0.9rem]">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-[#bcbcbc]">
+            <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-netflix-grey-200">
               <ImdbRating item={r} size="sm" />
               <span className="border border-white/40 px-1 leading-[1.5]">{r.media_type === 'movie' ? 'Movie' : 'Series'}</span>
               <QualityPill item={r} className="rounded-[3px] border border-white/40 px-1 text-[10px] font-bold leading-[1.6]" />
@@ -346,7 +346,7 @@ const MoreCard: React.FC<{ r: SearchResult }> = ({ r }) => {
             {inList ? <CheckStaticIcon className="h-[1em] w-[1em]" /> : <PlusIcon className="h-[1.1em] w-[1.1em]" />}
           </button>
         </div>
-        <p className="mt-3 overflow-hidden text-[13px] leading-[1.45] text-[#d2d2d2] [-webkit-box-orient:vertical] [-webkit-line-clamp:5] [display:-webkit-box]">
+        <p className="mt-3 overflow-hidden text-[13px] leading-[1.45] text-netflix-grey-150 [-webkit-box-orient:vertical] [-webkit-line-clamp:5] [display:-webkit-box]">
           {r.overview || 'No description available.'}
         </p>
       </div>
@@ -495,6 +495,8 @@ const TitleContent: React.FC<{ mediaType: 'movie' | 'tv'; id: number; autoPlay?:
         {data.backdrop_path && (
           <img
             src={tmdbImage(data.backdrop_path, 'w1280') || ''}
+            srcSet={`${tmdbImage(data.backdrop_path, 'w780')} 780w, ${tmdbImage(data.backdrop_path, 'w1280')} 1280w`}
+            sizes="(min-width: 900px) 850px, 100vw"
             alt=""
             fetchPriority="high"
             decoding="async"
@@ -516,23 +518,26 @@ const TitleContent: React.FC<{ mediaType: 'movie' | 'tv'; id: number; autoPlay?:
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,#181818_0%,rgba(24,24,24,0.55)_22%,rgba(24,24,24,0)_50%)]" />
         <div className="absolute inset-x-[5%] bottom-[7%] z-[2]">
           <div className={`sf-rise sf-title-logo mb-[4%] w-[min(42%,380px)] max-sm:w-[60%] ${trailerPlaying ? 'is-small' : ''}`}>
+            {/* The title is the window's heading (and its name for screen readers), logo or not. */}
             {logo ? (
-              <img
-                src={tmdbImage(logo.file_path, 'w500') || ''}
-                alt={title}
-                decoding="async"
-                className={`w-full object-contain object-left drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)] ${logo.aspect_ratio < 1.8 ? 'max-h-[clamp(70px,12vw,170px)]' : 'max-h-[clamp(52px,8vw,120px)]'}`}
-              />
+              <h2 id="nf-title-h">
+                <img
+                  src={tmdbImage(logo.file_path, 'w500') || ''}
+                  alt={title}
+                  decoding="async"
+                  className={`w-full object-contain object-left drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)] ${logo.aspect_ratio < 1.8 ? 'max-h-[clamp(70px,12vw,170px)]' : 'max-h-[clamp(52px,8vw,120px)]'}`}
+                />
+              </h2>
             ) : (
-              <h2 className="text-[clamp(1.6rem,4vw,2.8rem)] font-black leading-[1] tracking-[-0.02em] text-white text-shadow-netflix">{title}</h2>
+              <h2 id="nf-title-h" className="text-[clamp(1.6rem,4vw,2.8rem)] font-black leading-[1] tracking-[-0.02em] text-white text-shadow-netflix">{title}</h2>
             )}
           </div>
           {pct !== null && (
             <div className="mb-3 flex w-[min(100%,360px)] items-center gap-3">
-              <div className="h-[3px] flex-1 bg-[#4d4d4d]" aria-hidden="true">
+              <div className="h-[3px] flex-1 bg-netflix-grey-600" aria-hidden="true">
                 <div className="h-full bg-netflix-red" style={{ width: `${pct}%` }} />
               </div>
-              <span className="flex-shrink-0 text-[13px] text-[#ddd]">{pText}</span>
+              <span className="flex-shrink-0 text-[13px] text-netflix-grey-100">{pText}</span>
             </div>
           )}
           <div className="sf-rise flex flex-wrap items-center gap-2" style={{ ['--d' as any]: 1 }}>
@@ -582,7 +587,7 @@ const TitleContent: React.FC<{ mediaType: 'movie' | 'tv'; id: number; autoPlay?:
       {/* ---- details ---- */}
       <div className="sf-rise grid gap-x-8 gap-y-5 px-[5%] pb-2 pt-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" style={{ ['--d' as any]: 2 }}>
         <div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-[#bcbcbc]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-netflix-grey-200">
             <ImdbRating item={item} size="sm" />
             {year && <span>{year}</span>}
             {length && <span>{length}</span>}
@@ -632,7 +637,7 @@ const TitleContent: React.FC<{ mediaType: 'movie' | 'tv'; id: number; autoPlay?:
           <div className="grid grid-cols-2 gap-[1em] sm:grid-cols-3">
             {videos.map((v) => (
               <button key={v.key} type="button" onClick={() => setVideo(v.key)} className="group/v text-left" aria-label={`Play ${v.name}`}>
-                <span className="relative block aspect-video overflow-hidden rounded-[4px] bg-[#232323]">
+                <span className="relative block aspect-video overflow-hidden rounded-[4px] bg-netflix-elevated">
                   <img src={`https://i.ytimg.com/vi/${v.key}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-[1.34] object-cover" />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition duration-200 group-hover/v:bg-black/25 group-hover/v:opacity-100">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white bg-black/50">
@@ -641,7 +646,7 @@ const TitleContent: React.FC<{ mediaType: 'movie' | 'tv'; id: number; autoPlay?:
                   </span>
                 </span>
                 <span className="mt-2 block truncate text-[14px] font-medium text-white">{v.name}</span>
-                <span className="block text-[12px] text-[#a3a3a3]">{v.type}</span>
+                <span className="block text-[12px] text-netflix-grey-300">{v.type}</span>
               </button>
             ))}
           </div>
@@ -662,8 +667,8 @@ const TitleContent: React.FC<{ mediaType: 'movie' | 'tv'; id: number; autoPlay?:
           <PeopleCredits label="Music" people={composers} />
           <PeopleCredits label="Cinematography" people={dop} />
           <div className="flex flex-col gap-1 sm:flex-row sm:gap-3">
-            <span className="flex-shrink-0 text-[#777] sm:w-[7.5rem]">Genres:</span>
-            <span className="text-[#ddd]">
+            <span className="flex-shrink-0 text-netflix-grey-400 sm:w-[7.5rem]">Genres:</span>
+            <span className="text-netflix-grey-100">
               {genres.length
                 ? genres.map((g, i) => (
                     <React.Fragment key={g.id}>
@@ -676,7 +681,7 @@ const TitleContent: React.FC<{ mediaType: 'movie' | 'tv'; id: number; autoPlay?:
           </div>
           {rating && (
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-              <span className="flex-shrink-0 text-[#777] sm:w-[7.5rem]">Maturity Rating:</span>
+              <span className="flex-shrink-0 text-netflix-grey-400 sm:w-[7.5rem]">Maturity Rating:</span>
               <span><span className="border border-white/40 px-1.5 py-px text-[12px] text-white">{rating}</span></span>
             </div>
           )}
@@ -884,7 +889,7 @@ const TitlePage: React.FC<TitlePageProps> = ({ mediaType, id, autoPlay, onClose 
       onTouchStart={() => (stopRestore.current = true)}
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
-      <div ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Title details" className={`nf-title-modal outline-none ${origin ? 'is-from-card' : ''}`}>
+      <div ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="nf-title-h" aria-label="Title details" className={`nf-title-modal outline-none ${origin ? 'is-from-card' : ''}`}>
         <button type="button" onClick={close} className="nf-title-close" aria-label="Close">
           <CloseIcon className="h-5 w-5" />
         </button>
