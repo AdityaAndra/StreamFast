@@ -16,11 +16,15 @@ interface Loaded {
   items: SearchResult[];
   page: number;
   total: number;
+  /** Pages in a row that added nothing new (e.g. Trending in Telugu: most trending pages have no Telugu titles). */
+  dry: number;
 }
 
 /** Remembers loaded pages so Back returns to the same spot instantly. */
 const stateCache = new Map<string, Loaded>();
-const EMPTY: Loaded = { items: [], page: 0, total: 1 };
+const EMPTY: Loaded = { items: [], page: 0, total: 1, dry: 0 };
+/** Stop loading more after this many empty pages in a row, instead of fetching (and flashing) page after page. */
+const MAX_DRY_PAGES = 3;
 const SEARCH_PAGE_CAP = 5;
 
 interface BrowseViewProps {
@@ -67,7 +71,8 @@ export const BrowseView: React.FC<BrowseViewProps> = ({ search, base, locked = [
         seen.add(k);
         return true;
       });
-      const next = { items: [...prev, ...fresh], page: n, total: res.totalPages };
+      const dry = n === 1 || fresh.length ? 0 : (live.current.state.dry || 0) + 1;
+      const next = { items: [...prev, ...fresh], page: n, total: res.totalPages, dry };
       live.current.state = next;
       stateCache.set(key, next);
       setState(next);
@@ -98,11 +103,11 @@ export const BrowseView: React.FC<BrowseViewProps> = ({ search, base, locked = [
 
   const q = (params.q || '').trim().toLowerCase();
   const visible = useMemo(() => (q ? state.items.filter((i) => getTitle(i).toLowerCase().includes(q)) : state.items), [state.items, q]);
-  const canLoadMore = state.page > 0 && state.page < state.total && !error;
+  const canLoadMore = state.page > 0 && state.page < state.total && (state.dry || 0) < MAX_DRY_PAGES && !error;
 
   const loadMore = useCallback(() => {
     const s = live.current.state;
-    if (!live.current.loading && s.page > 0 && s.page < s.total) loadPage(s.page + 1);
+    if (!live.current.loading && s.page > 0 && s.page < s.total && (s.dry || 0) < MAX_DRY_PAGES) loadPage(s.page + 1);
   }, [loadPage]);
 
   // Infinite scroll
@@ -154,10 +159,14 @@ export const BrowseView: React.FC<BrowseViewProps> = ({ search, base, locked = [
         </div>
       ) : null}
 
-      {loading && state.items.length > 0 && (
+      {/* Stays up for as long as more can load, so it doesn't flash on and off between pages. */}
+      {(loading || canLoadMore) && state.items.length > 0 && (
         <div className="mt-[3vw]">
           <SkeletonGrid count={6} />
         </div>
+      )}
+      {!loading && (state.dry || 0) >= MAX_DRY_PAGES && visible.length > 0 && (
+        <p className="mt-8 text-center text-netflix-muted">That's everything that matches these filters right now.</p>
       )}
       {error && state.items.length > 0 && (
         <button type="button" onClick={loadMore} className="mx-auto mt-8 block text-netflix-muted underline">Couldn't load more. Tap to retry.</button>
