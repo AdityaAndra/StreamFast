@@ -28,6 +28,8 @@ const FILTERS = [
 const HEADER_SPACE = 96;
 
 const dt = (iso: string) => new Date(`${iso}T00:00:00`);
+/** "Friday 11 December", for screen readers. */
+const longDate = (iso: string) => dt(iso).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const chip = (on: boolean) =>
   `rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 ${on ? 'border-white bg-white text-black' : 'border-white/25 text-netflix-text hover:border-white'}`;
@@ -45,7 +47,7 @@ const Card: React.FC<{ item: CalItem; mine: boolean }> = ({ item, mine }) => {
   return (
     <div className="relative overflow-hidden rounded-md bg-netflix-card transition-transform duration-200 ease-out hover:scale-[1.02]">
       <Link to={titlePath(item.media)} className="block" aria-label={`${name}, ${item.label}${item.badge ? `, ${item.badge}` : ''}`}>
-        <div className="relative aspect-video bg-[#2a2a2a]">
+        <div className="relative aspect-video bg-netflix-grey-850">
           {item.img && <img src={tmdbImage(item.img, 'w500') || ''} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
           <span className="absolute left-0 top-0 flex flex-wrap">
             <span className={`px-[7px] py-[3px] text-[11px] font-bold ${tv ? 'bg-white text-black' : 'bg-netflix-red text-white'}`}>{item.label}</span>
@@ -64,7 +66,7 @@ const Card: React.FC<{ item: CalItem; mine: boolean }> = ({ item, mine }) => {
         aria-pressed={on}
         aria-label={on ? `Remove reminder for ${name}` : `Remind me about ${name}`}
         title={on ? 'Reminder set' : 'Remind me'}
-        className={`absolute bottom-2.5 right-3 flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 ${on ? 'bg-white text-black' : 'bg-[#2f2f2f] text-white hover:bg-[#3d3d3d]'}`}
+        className={`absolute bottom-2.5 right-3 flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 ${on ? 'bg-white text-black' : 'bg-netflix-grey-800 text-white hover:bg-netflix-grey-700'}`}
       >
         <BellIcon className="h-[16px] w-[16px]" />
       </button>
@@ -89,10 +91,10 @@ const Peek: React.FC<{ k: string; rect: DOMRect; items: CalItem[] }> = ({ k, rec
   return (
     <div
       role="tooltip"
-      className="pointer-events-none fixed z-[60] rounded-lg bg-[#181818]/[0.98] p-3 shadow-[0_18px_50px_rgba(0,0,0,0.7)] ring-1 ring-white/10 animate-fade-in-fast"
+      className="pointer-events-none fixed z-[60] rounded-lg bg-netflix-card/[0.98] p-3 shadow-menu ring-1 ring-white/10 animate-fade-in-fast"
       style={{ width: PEEK_W, left, ...(below ? { top: rect.bottom + 8 } : { bottom: window.innerHeight - rect.top + 8 }) }}
     >
-      <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#8c8c8c]">
+      <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-netflix-grey-400">
         {WD[d.getDay()]} {d.getDate()} {MO[d.getMonth()]} · {items.length} release{items.length === 1 ? '' : 's'}
       </p>
       <ul className="space-y-1.5">
@@ -260,7 +262,11 @@ const CalendarPage: React.FC = () => {
       const isToday = d === today;
       return (
         <section key={d} data-cal-day={d} className="grid grid-cols-[54px_1fr] gap-3 border-t border-white/[0.08] py-4 sm:grid-cols-[76px_1fr] sm:gap-4">
-          <div className="self-start text-center sm:sticky sm:top-[5.5rem]">
+          <h2 className="sr-only">
+            {longDate(d)}
+            {isToday ? ', today' : ''}
+          </h2>
+          <div aria-hidden="true" className="self-start text-center sm:sticky sm:top-[5.5rem]">
             <p className="text-[12px] uppercase tracking-[0.06em] text-netflix-muted">{WD[date.getDay()]}</p>
             <p className={`text-[30px] font-bold leading-tight sm:text-[40px] ${isToday ? 'text-netflix-red' : 'text-white'}`}>{date.getDate()}</p>
             <p className="text-[12px] text-netflix-muted">{MO[date.getMonth()]}</p>
@@ -298,10 +304,10 @@ const CalendarPage: React.FC = () => {
           </button>
           {!monthLoaded && <span className="text-[13px] text-netflix-muted">Loading…</span>}
         </div>
-        <div className="overflow-x-auto">
-          <div className="grid min-w-[700px] grid-cols-7 gap-1">
+        <div className="sm:overflow-x-auto">
+          <div className="grid grid-cols-7 gap-1 sm:min-w-[700px]">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((w) => (
-              <p key={w} className="px-1.5 pb-1.5 text-[12px] uppercase tracking-[0.06em] text-netflix-muted">{w}</p>
+              <p key={w} className="px-1 pb-1.5 text-[11px] uppercase tracking-[0.06em] text-netflix-muted sm:px-1.5 sm:text-[12px]">{w}</p>
             ))}
             {cells.map((k) => {
               const its = byDay.get(k) || [];
@@ -322,13 +328,20 @@ const CalendarPage: React.FC = () => {
                     setPeek((p) => (p?.k === k ? null : p));
                   }}
                   aria-pressed={k === selected}
-                  aria-label={`${dt(k).getDate()} ${MO[dt(k).getMonth()]}, ${its.length} release${its.length === 1 ? '' : 's'}`}
-                  className={`flex min-h-[118px] flex-col items-start justify-start rounded p-1.5 text-left transition-colors ${out ? 'opacity-35' : ''} ${k === selected ? 'bg-[#262626]' : 'bg-[#1a1a1a] hover:bg-[#202020]'} ${k === today ? 'ring-1 ring-netflix-red' : ''}`}
+                  aria-label={`${longDate(k)}${k === today ? ', today' : ''}, ${its.length} release${its.length === 1 ? '' : 's'}`}
+                  className={`flex min-h-[60px] flex-col items-start justify-start rounded p-1.5 text-left transition-colors sm:min-h-[118px] ${out ? 'opacity-35' : ''} ${k === selected ? 'bg-netflix-grey-880' : 'bg-netflix-grey-920 hover:bg-netflix-elevated'} ${k === today ? 'ring-1 ring-netflix-red' : ''}`}
                 >
                   <span className={`mb-1.5 block text-[13px] font-semibold ${k === today ? 'text-netflix-red' : 'text-white'}`}>{dt(k).getDate()}</span>
-                  <span className="flex flex-wrap gap-[3px]">
+                  {/* Phones: a dot per title (red = movie, white = show), as posters don't fit 7 across. */}
+                  <span className="flex flex-wrap items-center gap-[3px] sm:hidden">
+                    {its.slice(0, 3).map((x) => (
+                      <span key={x.key} className={`h-1.5 w-1.5 rounded-full ${x.media.media_type === 'tv' ? 'bg-white' : 'bg-netflix-red'}`} />
+                    ))}
+                    {its.length > 3 && <span className="text-[10px] leading-none text-netflix-muted">+{its.length - 3}</span>}
+                  </span>
+                  <span className="hidden flex-wrap gap-[3px] sm:flex">
                     {its.slice(0, 4).map((x) => (
-                      <img key={x.key} src={tmdbImage(x.media.poster_path || x.img, 'w92') || ''} alt="" loading="lazy" className="h-[45px] w-[30px] rounded-sm bg-[#2a2a2a] object-cover" />
+                      <img key={x.key} src={tmdbImage(x.media.poster_path || x.img, 'w92') || ''} alt="" loading="lazy" className="h-[45px] w-[30px] rounded-sm bg-netflix-grey-850 object-cover" />
                     ))}
                     {its.length > 4 && <span className="self-center pl-0.5 text-[11px] text-netflix-muted">+{its.length - 4}</span>}
                   </span>
@@ -353,23 +366,26 @@ const CalendarPage: React.FC = () => {
     <div className="px-[4%] pb-10 sf-page-top">
       <h1 className="nf-row-title">Calendar</h1>
       <p className="mb-4 mt-1 text-[14px] text-netflix-muted">Movies coming to cinemas in {regionName(region)} and new episodes of shows. Click a title to open it.</p>
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <div className="mr-2 flex rounded-full bg-[#262626] p-[3px]" role="group" aria-label="Calendar view">
-          {[
-            ['agenda', 'Agenda'],
-            ['month', 'Month'],
-          ].map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setView(id)} aria-pressed={view === id} className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${view === id ? 'bg-white text-black' : 'text-netflix-muted hover:text-white'}`}>
-              {label}
+      <div className="mb-5 flex flex-wrap items-center gap-2 max-sm:block">
+        {/* Phones: view switch and filters on one line you can swipe, like the genre chips. */}
+        <div className="flex items-center gap-2 max-sm:-mx-[4vw] max-sm:overflow-x-auto max-sm:px-[4vw] max-sm:pb-1 scrollbar-hide">
+          <div className="mr-2 flex flex-shrink-0 rounded-full bg-netflix-grey-880 p-[3px]" role="group" aria-label="Calendar view">
+            {[
+              ['agenda', 'Agenda'],
+              ['month', 'Month'],
+            ].map(([id, label]) => (
+              <button key={id} type="button" onClick={() => setView(id)} aria-pressed={view === id} className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${view === id ? 'bg-white text-black' : 'text-netflix-muted hover:text-white'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {FILTERS.map((f) => (
+            <button key={f.id} type="button" onClick={() => setFilter(f.id)} aria-pressed={filter === f.id} className={`flex-shrink-0 ${chip(filter === f.id)}`}>
+              {f.label}
             </button>
           ))}
         </div>
-        {FILTERS.map((f) => (
-          <button key={f.id} type="button" onClick={() => setFilter(f.id)} aria-pressed={filter === f.id} className={chip(filter === f.id)}>
-            {f.label}
-          </button>
-        ))}
-        <label className="ml-auto flex items-center gap-2 text-[13px] text-netflix-muted">
+        <label className="ml-auto flex items-center gap-2 text-[13px] text-netflix-muted max-sm:mt-3 max-sm:justify-end">
           Country
           <select aria-label="Country" value={region} onChange={(e) => changeRegion(e.target.value)} className="nf-select is-active !text-[14px] !font-semibold">
             {REGIONS.map(([c, n]) => (
@@ -385,7 +401,7 @@ const CalendarPage: React.FC = () => {
       ) : !parts.length ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
           {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="aspect-video animate-pulse rounded-md bg-[#232323]" />
+            <div key={i} className="aspect-video animate-pulse rounded-md bg-netflix-elevated" />
           ))}
         </div>
       ) : view === 'month' ? (
