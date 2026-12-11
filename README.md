@@ -63,6 +63,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Season Premiere, Series Premiere, Season Finale and Midseason Finale** badges
 - **Show more** loads the next two months and scrolls down to them; the month arrows keep going as far ahead as TMDB has dates
 - In Month view, **hover a day** to peek at its titles; click it, or keep hovering for 3 seconds, to glide down to that day's list
+- On phones the whole month fits on screen (a dot per title: red = movie, white = show), and the view switch and filters sit on one line you can swipe
 - **Remind me** (bell button on each card) puts the title in the notifications bell, and on the day it turns into *Out Now* / *New Episode*
 - Loads two months at a time and keeps them in the browser for 6 hours, so it costs few requests
 
