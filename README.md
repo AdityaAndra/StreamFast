@@ -71,6 +71,8 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Live search** in the top bar (press `/` or `Ctrl + K`), with recent searches. As the box opens, nav links that no longer fit fold smoothly into **More**, and More's list opens without closing the search
 - Best matches first, then titles related to the top result, with **Movies / TV Shows / People** tabs
 - Searching a person ("Christopher Nolan") shows their work first
+- The People row above the results only shows people with a photo (everyone is on the People tab); screen readers hear how many results were found
+- On phones the tabs and the *Explore titles related to* links sit on one line you can swipe, so results start higher up
 
 ### 🎞️ Title window
 - Opens over the page you were on, like Netflix's *More Info*: the trailer plays behind the logo and buttons (muted, with sound and replay buttons), plus cast, genres, maturity rating and description
