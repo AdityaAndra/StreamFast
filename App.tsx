@@ -17,36 +17,59 @@ import { PlayerContext, PlayerTab } from './contexts/PlayerContext';
 import { consumeScrollRestore, navigate, Route, useLocationString, useRoute, titleBackground, closeTitleWindow, parseRoute, AUTH_ROUTES } from './utils/router';
 import { holdPreviews, PREVIEW_LEVEL } from './utils/previews';
 
+/* After a new deploy, a tab that was already open still asks for the old page files, which are gone, and the
+   page would crash. When a page file fails to load, reload once to pick up the new version (at most once every
+   30 seconds, so a real network problem can't cause a reload loop; then the normal error screen shows). */
+const RELOAD_KEY = 'sf_reloaded_for_update';
+const orReload = <T,>(load: () => Promise<T>) => (): Promise<T> =>
+  load().catch((err) => {
+    let last = 0;
+    try {
+      last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
+    } catch {
+      /* storage blocked: still reload once below */
+    }
+    if (Date.now() - last < 30000) throw err;
+    try {
+      sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+    } catch {
+      /* ignore */
+    }
+    window.location.reload();
+    return new Promise<T>(() => {});
+  });
+
 /* Home, the title window and Not Found load with the app; every other page loads the first time it's opened. */
-const MoviesPage = React.lazy(() => import('./pages/MoviesPage'));
-const TvShowsPage = React.lazy(() => import('./pages/TvShowsPage'));
-const LatestPage = React.lazy(() => import('./pages/LatestPage'));
-const MyContentPage = React.lazy(() => import('./pages/MyContentPage'));
-const LanguagesPage = React.lazy(() => import('./pages/LanguagesPage'));
-const CalendarPage = React.lazy(() => import('./pages/CalendarPage'));
-const SearchResultsPage = React.lazy(() => import('./pages/SearchResultsPage'));
-const ExplorePage = React.lazy(() => import('./pages/ExplorePage'));
-const FranchisePage = React.lazy(() => import('./pages/FranchisePage'));
-const PersonPage = React.lazy(() => import('./pages/PersonPage'));
-const WatchPage = React.lazy(() => import('./pages/WatchPage'));
-const LoginPage = React.lazy(() => import('./pages/LoginPage'));
-const SignUpPage = React.lazy(() => import('./pages/SignUpPage'));
-const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage'));
-const ResetPasswordPage = React.lazy(() => import('./pages/ResetPasswordPage'));
-const BrowsePage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.BrowsePage })));
-const CompanyPage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.CompanyPage })));
-const ProviderPage = React.lazy(() => import('./pages/BrowsePage').then((m) => ({ default: m.ProviderPage })));
+const MoviesPage = React.lazy(orReload(() => import('./pages/MoviesPage')));
+const TvShowsPage = React.lazy(orReload(() => import('./pages/TvShowsPage')));
+const LatestPage = React.lazy(orReload(() => import('./pages/LatestPage')));
+const MyContentPage = React.lazy(orReload(() => import('./pages/MyContentPage')));
+const LanguagesPage = React.lazy(orReload(() => import('./pages/LanguagesPage')));
+const CalendarPage = React.lazy(orReload(() => import('./pages/CalendarPage')));
+const SearchResultsPage = React.lazy(orReload(() => import('./pages/SearchResultsPage')));
+const ExplorePage = React.lazy(orReload(() => import('./pages/ExplorePage')));
+const FranchisePage = React.lazy(orReload(() => import('./pages/FranchisePage')));
+const PersonPage = React.lazy(orReload(() => import('./pages/PersonPage')));
+const WatchPage = React.lazy(orReload(() => import('./pages/WatchPage')));
+const LoginPage = React.lazy(orReload(() => import('./pages/LoginPage')));
+const SignUpPage = React.lazy(orReload(() => import('./pages/SignUpPage')));
+const ForgotPasswordPage = React.lazy(orReload(() => import('./pages/ForgotPasswordPage')));
+const ResetPasswordPage = React.lazy(orReload(() => import('./pages/ResetPasswordPage')));
+const BrowsePage = React.lazy(orReload(() => import('./pages/BrowsePage').then((m) => ({ default: m.BrowsePage }))));
+const CompanyPage = React.lazy(orReload(() => import('./pages/BrowsePage').then((m) => ({ default: m.CompanyPage }))));
+const ProviderPage = React.lazy(orReload(() => import('./pages/BrowsePage').then((m) => ({ default: m.ProviderPage }))));
 /* The title window, the link panel and the two dialogs also load the first time they open. They're fetched
    in the background once the page is idle (warmUp below), so opening one is still instant. */
 const loadTitlePage = () => import('./pages/TitlePage');
 const loadEmbedLinkModal = () => import('./components/EmbedLinkModal');
-const TitlePage = React.lazy(loadTitlePage);
-const EmbedLinkModal = React.lazy(loadEmbedLinkModal);
-const ThemeModal = React.lazy(() => import('./components/ThemeModal'));
-const ResetConfirmationModal = React.lazy(() => import('./components/ResetConfirmationModal'));
+const TitlePage = React.lazy(orReload(loadTitlePage));
+const EmbedLinkModal = React.lazy(orReload(loadEmbedLinkModal));
+const ThemeModal = React.lazy(orReload(() => import('./components/ThemeModal')));
+const ResetConfirmationModal = React.lazy(orReload(() => import('./components/ResetConfirmationModal')));
 const warmUp = () => {
-  void loadTitlePage();
-  void loadEmbedLinkModal();
+  // Only a head start: if it fails, opening the window tries again (and reloads if the files changed).
+  loadTitlePage().catch(() => {});
+  loadEmbedLinkModal().catch(() => {});
 };
 
 /** Search engines and share links: every page names its own address (index.html only knows the home page's). */
