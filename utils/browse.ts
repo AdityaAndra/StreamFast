@@ -185,9 +185,6 @@ const discoverParams = (type: 'movie' | 'tv', p: BrowseParams): Record<string, s
     if (!g) return null; // genre doesn't exist for this media type
     out.with_genres = g;
   }
-  // Talk and news shows top TMDB's popular TV lists but Netflix never features them (same rule as the rows).
-  // Left in when a genre is picked (the Talk genre still works) and on TV network pages.
-  if (!isMovie && !p.genre && !p.network) out.without_genres = '10767|10763';
   if (p.lang) out.with_original_language = p.lang;
   if (p.rating) {
     out['vote_average.gte'] = p.rating;
@@ -343,9 +340,10 @@ export const fetchBrowsePage = async (p: BrowseParams, page: number, signal?: Ab
 };
 
 const fetchBrowsePageRaw = async (p: BrowseParams, page: number, signal?: AbortSignal): Promise<BrowsePage> => {
-  // Trending can't be narrowed by streaming service / studio / network / keyword, so those views use
-  // TMDB's discover instead (most popular first), which supports every filter.
-  if (p.list === 'trending' && !(p.provider || p.company || p.network || p.keyword)) {
+  // Trending can't be narrowed by streaming service / studio / network / keyword or language, so those views use
+  // TMDB's discover instead (most popular first), which supports every filter. (Filtering trending by language
+  // ourselves found almost nothing: no Telugu show in the first 40 of its 500 pages.)
+  if (p.list === 'trending' && !(p.provider || p.company || p.network || p.keyword || p.lang)) {
     const t = p.type === 'all' ? 'all' : p.type;
     const data = await tmdbGet(`/trending/${t}/${p.window || 'week'}`, { page: String(page) }, signal);
     const items = withType(data.results, p.type === 'tv' ? 'tv' : 'movie').filter(

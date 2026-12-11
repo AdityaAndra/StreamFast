@@ -1,3 +1,4 @@
+- **Steady endless scroll**: Trending with a language picked shows the most popular titles in that language, and Browse / View all pages stop loading after a few pages with nothing new instead of fetching page after page
 <div align="center">
 
 <p>
@@ -46,7 +47,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Top 10** rows with big outlined rank numbers, plus *Recently added* and *New episode* badges
 - **Title logos and IMDb ratings** on cards, like Netflix shows them
 - **Pages for everything**: Home, Movies, TV Shows, Categories, New & Popular, My Content, Browse by Languages and Calendar
-- **Genres list** on Movies and TV Shows (languages, holidays and every genre), which fits phone screens and works with the keyboard; the TV Shows billboard, Bingeworthy TV Shows (Home and TV Shows), the New Episodes / Airing Today rows on New & Popular, Popular TV Shows on Categories, and Browse by Languages / Browse results (unless you pick a genre) leave out talk and news shows
+- **Genres list** on Movies and TV Shows (languages, holidays and every genre), which fits phone screens and works with the keyboard; the TV Shows billboard, Bingeworthy TV Shows (Home and TV Shows), the New Episodes / Airing Today rows on New & Popular and Popular TV Shows on Categories leave out talk and news shows
 - **New & Popular** always opens with *New on StreamFast* (the other rows still reshuffle each visit), and its header turns solid black like the other pages without a banner
 - **Brand pages** for studios, TV networks and streaming services (Netflix, Prime Video, Disney+, Marvel Studios, HBO…) and **franchise pages** for collections like *The Lord of the Rings*, shown with each franchise's own logo
 - **Browse with filters**: type, genre, year or decade, language, rating, streaming service and sort order (popular, newest, oldest, top rated, A–Z, revenue…)
@@ -54,7 +55,6 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - **Shuffle button** in the header to jump straight to a random trending title
 - **Smooth scrolling**, and Back always returns you to exactly where you were on the page
 - **Fast first load**: Home loads first; every other page, the title window and the dialogs load when needed (fetched quietly in the background so they still open instantly)
-- **Updates without errors**: if a tab was open during a new release and a page file it asks for is gone, the site reloads once to pick up the new version instead of showing an error
 - **Your country, found for you**: on a first visit the site reads your country from your IP (Cloudflare's `/cdn-cgi/trace`, no function call) instead of guessing from your browser's language, and uses it everywhere — release dates, streaming services, age ratings. Pick another country any time on the Calendar or Streaming services page and it's saved for the whole site
 
 ### 📅 Calendar
