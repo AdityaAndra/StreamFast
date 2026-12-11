@@ -95,7 +95,7 @@ const NavSearch: React.FC<{
     const showRecent = open && focused && !value && recent.length > 0;
 
     return (
-        <div ref={wrapRef} className="relative">
+        <div ref={wrapRef} role="search" className="relative">
             <div
                 ref={boxRef}
                 className={`flex h-9 items-center overflow-hidden border transition-[width,background-color,border-color] duration-300 ease-netflix ${
@@ -133,6 +133,7 @@ const NavSearch: React.FC<{
                     }}
                     tabIndex={open ? 0 : -1}
                     placeholder="Titles, movies, TV shows"
+                    enterKeyHint="search"
                     aria-label="Search titles"
                     className={`min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-netflix-grey-400 focus:outline-none ${open ? 'pr-1 opacity-100' : 'w-0 opacity-0'}`}
                 />
