@@ -92,6 +92,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### 📚 Your stuff
 - **Continue Watching** with progress bars, filters (All / Movies / TV) and A–Z or recent sort
 - **My List** to save titles for later
+- On phones the Autoplay previews / Player theme / Export history buttons sit on one line you can swipe
 - **Notifications bell**: new episodes and seasons of shows you watch, release dates of titles on your list, your Calendar reminders, and what's new on StreamFast, with optional desktop alerts
 - **Export and import** your lists as a file, or reset everything
 - Saved in your browser (local storage) — and, if you sign in, synced to your account

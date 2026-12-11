@@ -18,8 +18,10 @@ const MyContentPage: React.FC<MyContentPageProps> = ({ onBrowse, onThemeSelect, 
 
   return (
     <div className="sf-page-top">
-      <div className="mb-[2vw] flex flex-wrap justify-end gap-4 px-[4%]">
-        <div className="flex flex-wrap gap-2">
+      <h1 className="sr-only">My Content</h1>
+      <div className="mb-[2vw] flex flex-wrap justify-end gap-4 px-[4%] max-sm:mb-6 max-sm:block">
+        {/* Phones: the three settings buttons sit on one line you can swipe, so Continue Watching starts higher. */}
+        <div className="flex flex-wrap gap-2 max-sm:-mx-[4vw] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-[4vw] max-sm:pb-1 scrollbar-hide max-sm:[&>*]:flex-shrink-0">
           <AutoplayPreviewsSwitch />
           {onThemeSelect && (
             <button type="button" onClick={onThemeSelect} className="nf-btn nf-btn-grey !px-4 !py-2 !text-sm">
@@ -44,7 +46,7 @@ const MyContentPage: React.FC<MyContentPageProps> = ({ onBrowse, onThemeSelect, 
           <ResultsGrid results={myList.map((i) => i.media)} onRemove={toggleMyListItem} />
         ) : (
           <div className="flex flex-col items-center py-16 text-center animate-fade-in">
-            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#808080] text-[#808080]">
+            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full border-2 border-netflix-gray text-netflix-gray">
               <PlusIcon className="h-8 w-8" />
             </div>
             <p className="mb-2 text-xl font-bold text-white">{empty ? 'Nothing saved yet' : 'Your list is empty'}</p>
