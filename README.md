@@ -1,4 +1,4 @@
-- **Steady endless scroll**: Browse and View all pages stop loading after a few pages with nothing new (e.g. Trending in a smaller language), instead of fetching page after page
+- **Steady endless scroll**: Trending with a language picked shows the most popular titles in that language, and Browse / View all pages stop loading after a few pages with nothing new instead of fetching page after page
 <div align="center">
 
 <p>
