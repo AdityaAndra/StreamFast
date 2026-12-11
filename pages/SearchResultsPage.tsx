@@ -96,6 +96,10 @@ const SearchResultsPage: React.FC<{ query: string }> = ({ query }) => {
     [results, people]
   );
   const filtered = useMemo(() => (filter === 'all' ? results : results.filter((r) => r.media_type === filter)), [results, filter]);
+  // The People row above the titles only shows people with a photo: a search for "breaking" used to put
+  // unknown names ("breaking images") above Breaking Bad. Everyone is still on the People tab.
+  const rowPeople = useMemo(() => people.filter((p) => p.profile_path), [people]);
+  const shownQ = query.trim();
   const stale = loading || q !== query.trim();
 
   const tabs: { id: Filter; label: string }[] = [
@@ -107,12 +111,22 @@ const SearchResultsPage: React.FC<{ query: string }> = ({ query }) => {
 
   return (
     <div className="px-[4%] sf-page-top" onClickCapture={() => q && saveRecentSearch(q)}>
+      <h1 className="sr-only">{shownQ ? `Search results for "${shownQ}"` : 'Search'}</h1>
+      {/* Tells screen readers how many results there are once a search settles (results change as you type). */}
+      <p className="sr-only" role="status">
+        {shownQ && !stale && !error
+          ? filter === 'person'
+            ? `${people.length} ${people.length === 1 ? 'person' : 'people'} found`
+            : `${filtered.length} title${filtered.length === 1 ? '' : 's'} found`
+          : ''}
+      </p>
       {explore.length > 0 && !error && (
-        <p className="mb-[1.5vw] flex flex-wrap items-center gap-x-1 gap-y-1 text-[max(14px,1.05vw)] text-[#808080]">
+        // Phones: one line you can swipe, so the results start higher up the screen.
+        <p className="mb-[1.5vw] flex flex-wrap items-center gap-x-1 gap-y-1 text-[max(14px,1.05vw)] text-netflix-gray max-sm:-mx-[4vw] max-sm:mb-3 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:whitespace-nowrap max-sm:px-[4vw] max-sm:pb-1 scrollbar-hide">
           <span className="mr-1">Explore titles related to:</span>
           {explore.map((t, i) => (
             <React.Fragment key={`${t.to}-${i}`}>
-              {i > 0 && <span className="text-[#4d4d4d]">|</span>}
+              {i > 0 && <span aria-hidden="true" className="text-netflix-grey-600">|</span>}
               <Link to={t.to} className="px-1 text-netflix-text transition-colors hover:text-white hover:underline">
                 {t.label}
               </Link>
@@ -121,19 +135,19 @@ const SearchResultsPage: React.FC<{ query: string }> = ({ query }) => {
         </p>
       )}
 
-      <div className="mb-[2vw] flex flex-wrap items-center gap-2">
+      <div className="mb-[2vw] flex flex-wrap items-center gap-2 max-sm:-mx-[4vw] max-sm:mb-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-[4vw] max-sm:pb-1 scrollbar-hide">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
             aria-pressed={filter === tab.id}
-            className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 ${
+            className={`flex-shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 ${
               filter === tab.id ? 'border-white bg-white text-black' : 'border-white/30 text-netflix-text hover:border-white'
             }`}
           >
             {tab.label}
-            {results.length > 0 && <span className={`ml-1.5 text-xs ${filter === tab.id ? 'text-black/60' : 'text-[#808080]'}`}>{counts[tab.id]}</span>}
+            {results.length > 0 && <span className={`ml-1.5 text-xs ${filter === tab.id ? 'text-black/60' : 'text-netflix-gray'}`}>{counts[tab.id]}</span>}
           </button>
         ))}
       </div>
@@ -142,9 +156,9 @@ const SearchResultsPage: React.FC<{ query: string }> = ({ query }) => {
         people.length ? <PeopleGrid people={people} /> : <p className="py-16 text-center text-netflix-muted">No people match "{query.trim()}".</p>
       ) : (
         <>
-          {filter === 'all' && people.length > 0 && (
+          {filter === 'all' && rowPeople.length > 0 && (
             <div className="-mx-[4.3478%] mb-[2vw]">{/* full page width (4 / 92), so the row lines up with the 4% page edge */}
-              <PeopleRow title="People" people={people.slice(0, 20)} />
+              <PeopleRow title="People" people={rowPeople.slice(0, 20)} />
             </div>
           )}
           {error ? (
