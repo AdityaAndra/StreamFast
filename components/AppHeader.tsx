@@ -450,7 +450,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
         <header className="sf-header fixed inset-x-0 top-0 z-40">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-transparent" />
             <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-netflix-bg transition-opacity duration-500 ${solid ? 'opacity-100' : 'opacity-0'}`} />
-            <div className="relative flex h-[4.25rem] items-center gap-5 px-[4%] max-[429px]:gap-3 sm:h-[4.9rem] lg:gap-6 xl:gap-9">
+            <div className="relative flex h-[4.25rem] items-center gap-5 px-[4%] max-[429px]:gap-2 sm:h-[4.9rem] lg:gap-6 xl:gap-9">
                 <Link to="/" className="sf-logo-btn flex-shrink-0 py-1" aria-label="StreamFast home">
                     <StreamFastLogo />
                 </Link>
