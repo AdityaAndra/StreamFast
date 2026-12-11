@@ -76,6 +76,7 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 - Opens over the page you were on, like Netflix's *More Info*: the trailer plays behind the logo and buttons (muted, with sound and replay buttons), plus cast, genres, maturity rating and description
 - **Episodes** list per season with stills, descriptions, air dates and your progress on each episode
 - **More Like This**, trailers and full cast
+- Screen readers announce the window by the title's name, and the Cast / Genres / Creators labels are light enough to read easily (WCAG AA contrast)
 
 ### 👤 People
 - Full **person pages**: biography, photos, known-for titles, every credit (filter by department, movie or TV, search and sort), videos from their titles, and **awards and nominations** from Wikidata
@@ -92,7 +93,6 @@ StreamFast is a Netflix replica: the same dark look, billboard banner, sliding r
 ### 📚 Your stuff
 - **Continue Watching** with progress bars, filters (All / Movies / TV) and A–Z or recent sort
 - **My List** to save titles for later
-- On phones the Autoplay previews / Player theme / Export history buttons sit on one line you can swipe
 - **Notifications bell**: new episodes and seasons of shows you watch, release dates of titles on your list, your Calendar reminders, and what's new on StreamFast, with optional desktop alerts
 - **Export and import** your lists as a file, or reset everything
 - Saved in your browser (local storage) — and, if you sign in, synced to your account
