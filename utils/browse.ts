@@ -185,6 +185,9 @@ const discoverParams = (type: 'movie' | 'tv', p: BrowseParams): Record<string, s
     if (!g) return null; // genre doesn't exist for this media type
     out.with_genres = g;
   }
+  // Talk and news shows top TMDB's popular TV lists but Netflix never features them (same rule as the rows).
+  // Left in when a genre is picked (the Talk genre still works) and on TV network pages.
+  if (!isMovie && !p.genre && !p.network) out.without_genres = '10767|10763';
   if (p.lang) out.with_original_language = p.lang;
   if (p.rating) {
     out['vote_average.gte'] = p.rating;
