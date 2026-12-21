@@ -225,6 +225,6 @@ StreamFast is a personal, non-commercial project made to recreate the Netflix ex
 
 <div align="center">
 
-Made with ❤️ by [Aditya Andra](https://github.com/AdityaAndra) · [streamfast.pages.dev](https://streamfast.pages.dev) · [Discord](https://discord.gg/ZRVPz8238F)
+Made with [Claude](https://github.com/claude) by [Aditya Andra](https://github.com/AdityaAndra) · [streamfast.pages.dev](https://streamfast.pages.dev) · [Discord](https://discord.gg/ZRVPz8238F)
 
 </div>
